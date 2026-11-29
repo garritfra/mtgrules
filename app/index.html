@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14161a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Regelbuch</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <button id="back" class="icon" aria-label="Zurück" hidden>‹</button>
+  <h1 id="title">Regelbuch</h1>
+  <button id="cmpBtn" class="pill" hidden>Vergleich <b id="cmpN">0</b></button>
+</header>
+<div id="searchWrap"><input id="q" type="search" placeholder="Karte, Keyword oder Regel suchen" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+<main id="view"></main>
+<div id="sheet" class="sheet" hidden><div class="scrim"></div><div class="panel" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div></div>
+<div id="toast" hidden></div>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

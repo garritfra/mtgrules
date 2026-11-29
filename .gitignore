@@ -1,0 +1,8 @@
+build/*.jsonl.gz
+build/*.gz
+build/cr.txt
+build/t2.js
+build/t3.js
+build/precon*
+node_modules/
+*.log
