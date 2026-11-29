@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.1.0';
+const VERSION = '2.1.1';
 /* interface languages: add locales/<code>.json and one entry here */
 const LOCALES = { en: 'English', de: 'Deutsch' };
 /* card languages (Scryfall) */
@@ -352,7 +352,7 @@ function pCard() {
   const faces = c ? (showOracle || !p ? c.faces.map(f => ({ name: f.name, type: f.type, text: f.oracle, img: f.img })) : p.faces) : null;
   const image = c ? ((p && p.faces[0].img) || c.faces[0].img) : null;
   const scry = (p && p.uri) || (c && c.uri) || scryfallSearch('!"' + en + '"');
-  return `<div class="cardhead"><div>${image ? `<img class="cardimg" src="${esc(image)}" alt="">${c.faces.length > 1 && c.faces[1].img ? `<img class="cardimg" style="margin-top:8px" src="${esc((p && p.faces[1] && p.faces[1].img) || c.faces[1].img)}" alt="">` : ''}` : ''}</div><div>
+  return `<div class="cardhead"><div>${image ? `<img class="cardimg" src="${esc(image)}" alt="">${c.faces.length > 1 && c.faces[1].img && c.faces[1].img !== c.faces[0].img ? `<img class="cardimg" style="margin-top:8px" src="${esc((p && p.faces[1] && p.faces[1].img) || c.faces[1].img)}" alt="">` : ''}` : ''}</div><div>
     <div class="kicker">${t('card')}</div><h1>${esc(locN)} ${mana(row ? row[2] : c.faces[0].mana)}</h1>
     <p class="sub">${locN !== en ? esc(en) + ' · ' : ''}${esc(row ? row[1] : c.faces.map(f => f.type).join(' // '))}</p>
     <div class="langs">${langs.map(x => `<a class="chip${x === l ? ' on' : ''}" href="#/card/${enc(en)}/${x}" data-replace="1">${SHORT[x]}</a>`).join('')}</div>
