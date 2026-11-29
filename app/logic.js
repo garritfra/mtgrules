@@ -269,6 +269,8 @@
   }
 
   /* ---------- search ---------- */
+  /* link slug, must match build_data.py slug(): 'Akroma's Memorial' -> akromas-memorial */
+  function slug(s) { return String(s || '').toLowerCase().replace(/æ/g, 'ae').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/['’`´]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
   function norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’'`´]/g, '').replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim(); }
   function scoreName(nm, q) {   // 0 best; -1 no match
     if (!nm) return -1;
@@ -300,7 +302,7 @@
     return res.slice(0, limit || 30);
   }
   function makeCardIndex(json) {
-    return { cards: json.cards, kw: json.kw, n: json.cards.map(function (c) { return norm(c[0]); }), loc: {}, raw: {} };
+    return { cards: json.cards, kw: json.kw, slugs: json.slugs || {}, n: json.cards.map(function (c) { return norm(c[0]); }), loc: {}, raw: {} };
   }
   function addLang(idx, lang, names) { idx.raw[lang] = names; idx.loc[lang] = names.map(function (x) { return x ? norm(x) : 0; }); }
 
@@ -316,6 +318,6 @@
   var api = { init: init, section: section, subtree: subtree, parentOf: parentOf, crName: crName, isAbilityWord: isAbilityWord,
     mentions: mentions, connect: connect, overlap: overlap, parseDeck: parseDeck,
     interact: interact, buildLinker: buildLinker, linkify: linkify, norm: norm, searchCards: searchCards,
-    makeCardIndex: makeCardIndex, addLang: addLang, parseQuery: parseQuery };
+    makeCardIndex: makeCardIndex, slug: slug, addLang: addLang, parseQuery: parseQuery };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RB = api;
 })(this);

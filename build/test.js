@@ -56,6 +56,20 @@ if (fs.existsSync(__dirname + '/../app/data/cards.json')) {
   ok(RB.searchCards(idx, 'sonnenring', 1)[0] && idx.cards[RB.searchCards(idx, 'sonnenring', 1)[0].i][0] === 'Sol Ring', 'DE search');
 }
 
+// 3b) link slugs: unique, and the JS slug() agrees with build_data.py
+if (fs.existsSync(__dirname + '/../app/data/cards.json')) {
+  const cj = require('../app/data/cards.json');
+  const all = cj.cards.map((c, i) => cj.slugs[i] || RB.slug(c[0]));
+  const dup = all.filter((x, i) => all.indexOf(x) !== i);
+  ok(!dup.length, 'card slugs unique' + (dup.length ? ': ' + dup.slice(0, 5).join(', ') : ''));
+  ok(all.every(x => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(x)), 'card slugs url-safe');
+  const ex = { "Akroma's Memorial": 'akromas-memorial', 'The Arkenstone // Seek the Heart': 'the-arkenstone-seek-the-heart', 'Jötun Grunt': 'jotun-grunt', 'Lim-Dûl the Necromancer': 'lim-dul-the-necromancer', 'Lava Axe': 'lava-axe' };
+  for (const [n, sl] of Object.entries(ex)) { const i = cj.cards.findIndex(c => c[0] === n); ok(i >= 0 && all[i] === sl, `slug ${n} -> ${all[i]}`); }
+  const kws = Object.keys(R.keywords).map(RB.slug), g = Object.keys(R.glossary).map(RB.slug);
+  ok(new Set(kws).size === kws.length && new Set(g).size === g.length, 'keyword/glossary slugs unique');
+  console.log('slugs:', all.length, 'cards,', Object.keys(cj.slugs).length, 'with suffix');
+}
+
 // 4) query parser + deck parser
 console.log(JSON.stringify(RB.parseQuery('deathtouch + indestructible')), JSON.stringify(RB.parseQuery('kw:ward')));
 const p = RB.parseDeck(fs.readFileSync(__dirname + '/garrit_muldrotha.txt', 'utf8'));

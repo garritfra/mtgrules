@@ -7,7 +7,7 @@ Outputs (../app/data/):
 
 Usage: python3 build_data.py all-cards.jsonl.gz
 """
-import gzip, json, re, sys, collections, os
+import unicodedata, gzip, json, re, sys, collections, os
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else 'all-cards.jsonl.gz'
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'app', 'data')
@@ -92,6 +92,7 @@ def mentions(oracle, own):
 
 # ---- pass ----
 cards = {}            # oracle_id -> entry
+first = {}
 names = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))  # oid -> lang -> Counter(name)
 rem = {}              # cr -> lang -> {...}
 seen_en = set()
@@ -108,6 +109,8 @@ with gzip.open(SRC, 'rt', encoding='utf-8') as f:
         kws = c.get('keywords') or []
         date = c.get('released_at', '')
         if lang == 'en':
+            fp = first.get(oid)   # first printing: stable suffix for ambiguous link slugs
+            if fp is None or (date, c.get('set', ''), c.get('collector_number', '')) < fp: first[oid] = (date, c.get('set', ''), c.get('collector_number', ''))
             e = cards.get(oid)
             if e is None or (date > e['_d'] and c.get('set_type') not in ('funny',)):
                 faces = c.get('card_faces') or [c]
@@ -169,7 +172,27 @@ for oid, e in sorted(cards.items(), key=lambda kv: kv[1]['n']):
         nm = cnt.most_common(1)[0][0] if cnt else None
         per_lang[lang].append(nm if nm and nm != e['n'] else 0)
     rows.append([e['n'], e['t'], e['m'] or '', [kw_idx[k] for k in e['k']], [kw_idx[k] for k in e['g']]] + ([1] if e['f'] else []))
-json.dump({'langs': LANGS, 'kw': kw_list, 'cards': rows}, open(os.path.join(OUT, 'cards.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+# ---- link slugs: 'Lava Axe' -> lava-axe; collisions (mostly Un-cards) get -<set>-<number> of the first printing ----
+def slug(n):
+    n = unicodedata.normalize('NFKD', n.lower().replace('æ', 'ae'))
+    n = ''.join(ch for ch in n if not unicodedata.combining(ch))
+    n = re.sub(r"['’`´]", '', n)
+    return re.sub(r'[^a-z0-9]+', '-', n).strip('-')
+order = [oid for oid, e in sorted(cards.items(), key=lambda kv: kv[1]['n'])]
+groups = collections.defaultdict(list)
+for i, oid in enumerate(order): groups[slug(cards[oid]['n'])].append(i)
+slug_x = {}
+for base, idxs in groups.items():
+    if len(idxs) == 1 and base: continue
+    serious = [i for i in idxs if not cards[order[i]]['f']]
+    # the real card keeps the plain slug: oldest non-joke printing (playtest reprints like 'Glimpse, the Unthinkable' come later)
+    keep = min(serious, key=lambda i: first[order[i]]) if serious and base else None
+    for i in idxs:
+        if i == keep: continue
+        _, st, cn = first[order[i]]
+        slug_x[i] = '-'.join(x for x in (base, st, slug(cn)) if x)
+assert len(set(slug_x.values())) == len(slug_x), 'duplicate suffixed slugs'
+json.dump({'langs': LANGS, 'kw': kw_list, 'cards': rows, 'slugs': slug_x}, open(os.path.join(OUT, 'cards.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 for lang in LANGS:   # names per language, aligned with cards.json (0 = same as English / not printed)
     json.dump(per_lang[lang], open(os.path.join(OUT, f'names-{lang}.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 
