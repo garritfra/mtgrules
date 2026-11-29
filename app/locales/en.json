@@ -1,0 +1,74 @@
+{
+  "_name": "English",
+  "app": "Rulebook",
+  "back": "Back",
+  "cardLangBtn": "Card language",
+  "searchPh": "Card, keyword, rule … in any language",
+  "loadingData": "Loading data …",
+  "storageFull": "Storage full – clear the card cache in Settings",
+
+  "crumb.search": "Search", "crumb.card": "Card", "crumb.kw": "Keyword", "crumb.rule": "Rule", "crumb.gl": "Glossary",
+  "crumb.x": "Interaction", "crumb.book": "Rulebook", "crumb.keywords": "Keywords", "crumb.decks": "Decks", "crumb.deck": "Deck",
+  "crumb.import": "Import", "crumb.settings": "Settings",
+
+  "kind.ability": "Keyword Ability", "kind.action": "Keyword Action", "kind.aw": "Ability Word", "kind.kw": "Keyword",
+  "kind.card": "Card", "kind.rule": "Rule",
+  "rule": "Rule", "ruleN": "Rule {n}", "glossary": "Glossary", "card": "Card", "keywords": "Keywords", "cards": "Cards", "rulings": "Rulings",
+  "open": "Open", "interactsWith": "Interacts with …", "share": "Share", "linkCopied": "Link copied", "showMore": "Show more",
+  "reminder": "Reminder text", "binding": "binding", "loading": "loading …", "offlineNA": "Not available offline.",
+  "aw.noRule": "Ability words have no rule of their own.",
+  "aw.noRuleCard": "Ability words have no rule of their own – the card text applies.",
+
+  "home.book": "Rulebook", "home.bookSub": "Comprehensive Rules · {n} parts",
+  "home.kw": "Keywords", "home.kwSub": "{n} + {aw} ability words",
+  "home.x": "Interaction", "home.xSub": "How does X work with Y?",
+  "home.decks": "Decks", "home.decksSaved": "{n} saved", "home.decksNone": "Import a decklist",
+  "home.recent": "Recently viewed", "home.tips": "Search tips",
+  "tip.cards": "cards in any language", "tip.pair": "interaction", "tip.filters": "only keywords, rules, card type, glossary", "tip.rule": "rule number",
+  "home.foot": "Rules: Comprehensive Rules, effective {date} (English, binding). Cards, translations, rulings and images: Scryfall. Reminder text: printed cards. Unofficial fan tool, not affiliated with Wizards of the Coast.",
+  "settings": "Settings", "version": "Version {v}",
+
+  "s.pairBtn": "Interaction: {a} × {b}", "s.pairHint": "Name both sides for an interaction, e.g. {ex}.",
+  "s.type": "Type a term.", "s.inRules": "In the rules", "s.all": "Show all {n}", "s.none": "Nothing found for “{q}”.", "s.noneShort": "Nothing found.",
+
+  "c.loading": "Loading card …", "c.printed": "{lang} (printed)", "c.oracle": "Oracle (binding)",
+  "c.noPrint": "No {lang} printing – showing Oracle text.", "c.noText": "no text", "c.textLoading": "Loading card text …",
+  "c.textOffline": "Card text not saved for offline use.", "c.mentioned": "mentioned", "c.typeRules": "Rules for the card type",
+  "c.noRulings": "No rulings.", "c.inDecks": "In your decks", "c.scryfall": "Scryfall", "c.scryfallHint": "Prices, printings, legality",
+
+  "k.withIt": "Cards with {k}", "k.grants": "Cards that mention or grant {k}",
+  "k.noSection": "No section in the Comprehensive Rules yet (effective {date}) – probably a new mechanic.",
+  "k.scryfall": "All cards on Scryfall",
+
+  "r.notFound": "Rule not found.", "r.inBook": "In the rulebook", "r.mentionedKw": "Keywords mentioned",
+  "g.notFound": "Term not found.", "g.all": "Whole glossary",
+
+  "x.pick": "+ choose", "x.phA": "First side: card, keyword or rule number", "x.phB": "Second side: card, keyword or rule number",
+  "x.none": "No rules found.", "x.noKw": "“{name}” has no keywords with a rule of their own – the interaction comes from the card text.",
+  "x.ranked": "Possibly relevant rules", "x.more": "{n} more rules",
+  "x.note": "Ranked by cross-references and shared terms – a pointer, not a ruling. The full rules are binding.",
+  "x.sections": "Full sections", "x.swap": "Swap sides",
+  "x.pickHint": "Search for a card, a keyword (in any language) or a rule number.",
+  "why.base": "Basic rule {a}", "why.names": "mentions {a}", "why.namesBoth": "mentions {a} and {b}", "why.bothRef": "both refer to {a}",
+  "why.ref": "refers to {a}", "why.xRef": "{a} refers to {b}", "why.chosen": "selected rule", "why.term": "term “{a}”",
+
+  "b.title": "Rulebook", "b.sub": "English, binding.", "b.terms": "{n} terms", "b.notFound": "Chapter not found.", "b.toc": "Contents ({n})",
+  "kw.abilities": "Abilities", "kw.actions": "Actions", "kw.aw": "Ability Words",
+
+  "d.title": "Decks", "d.cards": "{n} cards", "d.none": "No decks yet.", "d.import": "Import a decklist", "d.kicker": "Deck",
+  "d.commander": "Commander: {name}", "d.tabRules": "Rules in this deck", "d.tabCards": "Cards",
+  "d.kwOwn": "Keywords on the cards", "d.kwMent": "Mentioned or granted in the text", "d.delete": "Delete deck", "d.deleteSure": "Really delete? Tap again",
+  "d.notFound": "Deck not found.", "d.default": "Deck",
+  "grp.Commander": "Commander", "grp.Creature": "Creatures", "grp.Planeswalker": "Planeswalkers", "grp.Battle": "Battles", "grp.Instant": "Instants",
+  "grp.Sorcery": "Sorceries", "grp.Artifact": "Artifacts", "grp.Enchantment": "Enchantments", "grp.Land": "Lands", "grp.Other": "Other", "grp.Sideboard": "Sideboard",
+  "i.title": "Import deck", "i.hint": "One card per line – Archidekt, Moxfield, Arena or just names. Categories like {ex} are recognised.",
+  "i.name": "Deck name", "i.btn": "Import", "i.noCards": "No cards recognised.", "i.lookup": "Looking up unknown cards on Scryfall …",
+  "i.notFound": "Not found: {list}", "i.error": "Error: {msg}",
+  "sync.texts": "Card texts {a}/{b}", "sync.prints": "{lang} printings {a}/{b}", "sync.rulings": "Rulings {a}/{b}",
+
+  "set.ui": "Interface language", "set.uiAuto": "Automatic ({lang})", "set.cardLang": "Card language", "set.cardAuto": "Automatic ({lang})",
+  "set.search": "Search in these languages", "set.searchHint": "English is always searched. Each language downloads about 0.3–0.8 MB once.",
+  "set.storage": "Storage", "set.stored": "{n} cards saved · {kb} KB", "set.clear": "Clear card cache", "set.cleared": "Cache cleared (deck cards kept)",
+  "set.foot": "Rulebook {v} · Rules {date} · {n} cards in the index.<br>Unofficial fan tool. Magic: The Gathering is a trademark of Wizards of the Coast. Card data and images: Scryfall.",
+  "pop.lang": "Language", "pop.langHint": "Rules stay in English (binding).", "pop.more": "More settings"
+}

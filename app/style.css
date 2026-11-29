@@ -138,3 +138,5 @@ input.field{width:100%;background:var(--bg2);color:var(--ink);border:1px solid v
 .opt{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);min-height:46px}
 .opt:last-child{border-bottom:0}
 .opt input{width:20px;height:20px;accent-color:var(--acc)}
+.item.ext{background:var(--bg2);border-radius:10px;margin-top:8px;border:0}
+.list .item.ext{margin:0;border-radius:0}

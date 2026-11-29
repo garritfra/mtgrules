@@ -1,0 +1,74 @@
+{
+  "_name": "Deutsch",
+  "app": "Regelbuch",
+  "back": "Zurück",
+  "cardLangBtn": "Kartensprache",
+  "searchPh": "Karte, Keyword, Regel … in jeder Sprache",
+  "loadingData": "Daten laden …",
+  "storageFull": "Speicher voll – Karten-Cache in den Einstellungen leeren",
+
+  "crumb.search": "Suche", "crumb.card": "Karte", "crumb.kw": "Keyword", "crumb.rule": "Regel", "crumb.gl": "Glossar",
+  "crumb.x": "Interaktion", "crumb.book": "Regelwerk", "crumb.keywords": "Keywords", "crumb.decks": "Decks", "crumb.deck": "Deck",
+  "crumb.import": "Import", "crumb.settings": "Einstellungen",
+
+  "kind.ability": "Keyword Ability", "kind.action": "Keyword Action", "kind.aw": "Ability Word", "kind.kw": "Keyword",
+  "kind.card": "Karte", "kind.rule": "Regel",
+  "rule": "Regel", "ruleN": "Regel {n}", "glossary": "Glossar", "card": "Karte", "keywords": "Keywords", "cards": "Karten", "rulings": "Rulings",
+  "open": "Öffnen", "interactsWith": "Interagiert mit …", "share": "Teilen", "linkCopied": "Link kopiert", "showMore": "Mehr anzeigen",
+  "reminder": "Reminder Text", "binding": "verbindlich", "loading": "laden …", "offlineNA": "Offline nicht verfügbar.",
+  "aw.noRule": "Ability Words haben keine eigene Regel.",
+  "aw.noRuleCard": "Ability Words haben keine eigene Regel – es gilt der Kartentext.",
+
+  "home.book": "Regelwerk", "home.bookSub": "Comprehensive Rules · {n} Teile",
+  "home.kw": "Keywords", "home.kwSub": "{n} + {aw} Ability Words",
+  "home.x": "Interaktion", "home.xSub": "Wie wirkt X mit Y?",
+  "home.decks": "Decks", "home.decksSaved": "{n} gespeichert", "home.decksNone": "Decklist importieren",
+  "home.recent": "Zuletzt angesehen", "home.tips": "Suchtipps",
+  "tip.cards": "Karten in jeder Sprache", "tip.pair": "Interaktion", "tip.filters": "nur Keywords, Regeln, Kartentyp, Glossar", "tip.rule": "Regelnummer",
+  "home.foot": "Regeln: Comprehensive Rules, Stand {date} (englisch, verbindlich). Karten, Übersetzungen, Rulings und Bilder: Scryfall. Reminder Text: gedruckte Karten. Inoffizielles Fan-Werkzeug, nicht von Wizards of the Coast.",
+  "settings": "Einstellungen", "version": "Version {v}",
+
+  "s.pairBtn": "Interaktion: {a} × {b}", "s.pairHint": "Für eine Interaktion beide Seiten angeben, z. B. {ex}.",
+  "s.type": "Tippe einen Begriff.", "s.inRules": "In den Regeln", "s.all": "Alle {n} anzeigen", "s.none": "Nichts gefunden für „{q}“.", "s.noneShort": "Nichts gefunden.",
+
+  "c.loading": "Karte laden …", "c.printed": "{lang} (gedruckt)", "c.oracle": "Oracle (verbindlich)",
+  "c.noPrint": "Keine Ausgabe auf {lang} – Oracle-Text.", "c.noText": "kein Text", "c.textLoading": "Kartentext laden …",
+  "c.textOffline": "Kartentext offline nicht gespeichert.", "c.mentioned": "erwähnt", "c.typeRules": "Regeln zum Kartentyp",
+  "c.noRulings": "Keine Rulings.", "c.inDecks": "In deinen Decks", "c.scryfall": "Scryfall", "c.scryfallHint": "Preise, Drucke, Legalität",
+
+  "k.withIt": "Karten mit {k}", "k.grants": "Karten, die {k} nennen oder verleihen",
+  "k.noSection": "Noch kein Abschnitt in den Comprehensive Rules (Stand {date}) – vermutlich eine neue Mechanik.",
+  "k.scryfall": "Alle Karten auf Scryfall",
+
+  "r.notFound": "Regel nicht gefunden.", "r.inBook": "Im Regelwerk", "r.mentionedKw": "Erwähnte Keywords",
+  "g.notFound": "Begriff nicht gefunden.", "g.all": "Ganzes Glossar",
+
+  "x.pick": "+ wählen", "x.phA": "Erste Seite: Karte, Keyword oder Regelnummer", "x.phB": "Zweite Seite: Karte, Keyword oder Regelnummer",
+  "x.none": "Keine Regeln gefunden.", "x.noKw": "„{name}“ hat keine Keywords mit eigener Regel – die Wechselwirkung ergibt sich aus dem Kartentext.",
+  "x.ranked": "Möglicherweise relevante Regeln", "x.more": "Weitere {n} Regeln",
+  "x.note": "Rangfolge nach Querverweisen und gemeinsamen Begriffen – ein Hinweis, keine Entscheidung. Verbindlich sind die vollständigen Regeln.",
+  "x.sections": "Vollständige Abschnitte", "x.swap": "Seiten tauschen",
+  "x.pickHint": "Suche eine Karte, ein Keyword (auch deutsch) oder eine Regelnummer.",
+  "why.base": "Grundregel {a}", "why.names": "nennt {a}", "why.namesBoth": "nennt {a} und {b}", "why.bothRef": "beide verweisen auf {a}",
+  "why.ref": "verweist auf {a}", "why.xRef": "{a} verweist auf {b}", "why.chosen": "gewählte Regel", "why.term": "Begriff „{a}“",
+
+  "b.title": "Regelwerk", "b.sub": "Englisch, verbindlich.", "b.terms": "{n} Begriffe", "b.notFound": "Kapitel nicht gefunden.", "b.toc": "Inhalt ({n})",
+  "kw.abilities": "Abilities", "kw.actions": "Actions", "kw.aw": "Ability Words",
+
+  "d.title": "Decks", "d.cards": "{n} Karten", "d.none": "Noch keine Decks.", "d.import": "Decklist importieren", "d.kicker": "Deck",
+  "d.commander": "Commander: {name}", "d.tabRules": "Regeln im Deck", "d.tabCards": "Karten",
+  "d.kwOwn": "Keywords der Karten", "d.kwMent": "Im Text erwähnt oder verliehen", "d.delete": "Deck löschen", "d.deleteSure": "Wirklich löschen? Nochmal tippen",
+  "d.notFound": "Deck nicht gefunden.", "d.default": "Deck",
+  "grp.Commander": "Commander", "grp.Creature": "Kreaturen", "grp.Planeswalker": "Planeswalker", "grp.Battle": "Kämpfe", "grp.Instant": "Spontanzauber",
+  "grp.Sorcery": "Hexereien", "grp.Artifact": "Artefakte", "grp.Enchantment": "Verzauberungen", "grp.Land": "Länder", "grp.Other": "Sonstige", "grp.Sideboard": "Sideboard",
+  "i.title": "Deck importieren", "i.hint": "Eine Karte pro Zeile – Archidekt, Moxfield, Arena oder einfach Namen. Kategorien wie {ex} werden erkannt.",
+  "i.name": "Name des Decks", "i.btn": "Importieren", "i.noCards": "Keine Karten erkannt.", "i.lookup": "Unbekannte Karten bei Scryfall suchen …",
+  "i.notFound": "Nicht gefunden: {list}", "i.error": "Fehler: {msg}",
+  "sync.texts": "Kartentexte {a}/{b}", "sync.prints": "Ausgaben ({lang}) {a}/{b}", "sync.rulings": "Rulings {a}/{b}",
+
+  "set.ui": "Sprache der Oberfläche", "set.uiAuto": "Automatisch ({lang})", "set.cardLang": "Kartensprache", "set.cardAuto": "Automatisch ({lang})",
+  "set.search": "Suche in diesen Sprachen", "set.searchHint": "Englisch wird immer durchsucht. Jede Sprache lädt einmalig ca. 0,3–0,8 MB.",
+  "set.storage": "Speicher", "set.stored": "{n} Karten gespeichert · {kb} KB", "set.clear": "Karten-Cache leeren", "set.cleared": "Cache geleert (Deckkarten behalten)",
+  "set.foot": "Regelbuch {v} · Regeln {date} · {n} Karten im Index.<br>Inoffizielles Fan-Werkzeug. Magic: The Gathering ist eine Marke von Wizards of the Coast. Kartendaten und Bilder: Scryfall.",
+  "pop.lang": "Sprache", "pop.langHint": "Regeln bleiben englisch (verbindlich).", "pop.more": "Mehr Einstellungen"
+}

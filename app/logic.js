@@ -145,10 +145,10 @@
     sa.forEach(function (n) { inA[n] = 1; }); sb.forEach(function (n) { inB[n] = 1; });
     function add(n, pts, why) { addScore(acc, n, pts, why); }
     // base: the defining sub-rules of each keyword
-    [[sa, A], [sb, B]].forEach(function (p) { p[0].slice(1, 3).forEach(function (n) { add(n, 2, 'Grundregel ' + p[1]); }); });
+    [[sa, A], [sb, B]].forEach(function (p) { p[0].slice(1, 3).forEach(function (n) { add(n, 2, why('base', p[1])); }); });
     // 1) one section names the other keyword
-    sa.forEach(function (n) { if (n !== sa[0] && namesKw(n, B)) add(n, 6, 'nennt ' + B); });
-    sb.forEach(function (n) { if (n !== sb[0] && namesKw(n, A)) add(n, 6, 'nennt ' + A); });
+    sa.forEach(function (n) { if (n !== sa[0] && namesKw(n, B)) add(n, 6, why('names', B)); });
+    sb.forEach(function (n) { if (n !== sb[0] && namesKw(n, A)) add(n, 6, why('names', A)); });
     // 2) shared reference targets (hierarchy aware) + sub-rules of the target naming either keyword
     var ra = refsOf(sa), rb = refsOf(sb);
     Object.keys(ra).forEach(function (ta) {
@@ -156,10 +156,10 @@
         if (!overlap(ta, tb)) return;
         var target = ta.length <= tb.length ? ta : tb, hit = false;
         subtree(target).forEach(function (n) {
-          if (namesKw(n, A) || namesKw(n, B)) { add(n, 7, 'beide verweisen auf ' + target); hit = true; }
+          if (namesKw(n, A) || namesKw(n, B)) { add(n, 7, why('bothRef', target)); hit = true; }
         });
-        if (!hit) add(target, 3, 'beide verweisen auf ' + target);
-        ra[ta].concat(rb[tb]).forEach(function (n) { add(n, 2, 'verweist auf ' + target); });
+        if (!hit) add(target, 3, why('bothRef', target));
+        ra[ta].concat(rb[tb]).forEach(function (n) { add(n, 2, why('ref', target)); });
       });
     });
     // 3) one-sided references: target sub-rules that name either keyword
@@ -169,9 +169,9 @@
         subtree(t).forEach(function (n) {
           if (inA[n] || inB[n]) return;
           var small = subtree(t).length <= 15;
-          if (namesKw(n, A) && namesKw(n, B)) add(n, 6, 'nennt ' + A + ' und ' + B);
-          else if (namesKw(n, A === p[1] ? B : A)) add(n, 4, p[1] + ' verweist auf ' + t);
-          else if (namesKw(n, p[1])) add(n, small ? 2 : 1, p[1] + ' verweist auf ' + t);
+          if (namesKw(n, A) && namesKw(n, B)) add(n, 6, why('namesBoth', A, B));
+          else if (namesKw(n, A === p[1] ? B : A)) add(n, 4, why('xRef', p[1], t));
+          else if (namesKw(n, p[1])) add(n, small ? 2 : 1, why('xRef', p[1], t));
         });
       });
     });
@@ -179,10 +179,12 @@
     var tb_ = R.terms[B] || [];
     (R.terms[A] || []).filter(function (t) { return tb_.indexOf(t) >= 0; }).forEach(function (t) {
       var re = nameRx(t);
-      sa.concat(sb).forEach(function (n) { if (re.test(R.rules[n].toLowerCase())) add(n, 2, 'Begriff „' + t + '“'); });
+      sa.concat(sb).forEach(function (n) { if (re.test(R.rules[n].toLowerCase())) add(n, 2, why('term', t)); });
     });
     return acc;
   }
+  /* reasons are language-neutral tokens: key + args joined by \u0001; the UI translates them */
+  function why() { return Array.prototype.slice.call(arguments).join('\u0001'); }
   /* each (rule, reason) counts once; reasons keep their weight for display */
   function addScore(acc, n, pts, why) {
     if (!R.rules[n]) return;
@@ -201,17 +203,17 @@
     var kk = R.keywords[K]; if (!kk || !R.rules[num]) return acc;
     function add(n, pts, why) { addScore(acc, n, pts, why); }
     var top = /^\d{3}\.\d+[a-z]$/.test(num) ? parentOf(num) : num;
-    add(num, 3, 'gewählte Regel');
-    subtree(top).forEach(function (n) { if (namesKw(n, K)) add(n, 6, 'nennt ' + K); });
-    section(kk.sec).forEach(function (n) { (R.refs[n] || []).forEach(function (t) { if (overlap(t, num) || overlap(t, top)) add(n, 6, K + ' verweist auf ' + t); }); });
-    section(kk.sec).slice(1, 3).forEach(function (n) { add(n, 1, 'Grundregel ' + K); });
+    add(num, 3, why('chosen'));
+    subtree(top).forEach(function (n) { if (namesKw(n, K)) add(n, 6, why('names', K)); });
+    section(kk.sec).forEach(function (n) { (R.refs[n] || []).forEach(function (t) { if (overlap(t, num) || overlap(t, top)) add(n, 6, why('xRef', K, t)); }); });
+    section(kk.sec).slice(1, 3).forEach(function (n) { add(n, 1, why('base', K)); });
     return acc;
   }
 
   /* Interaction between two "things": {kws:[CR names], rule:num|null} */
   function interact(a, b) {
     var acc = {};
-    if (a.rule && b.rule) { addScore(acc, a.rule, 5, 'gewählte Regel'); addScore(acc, b.rule, 5, 'gewählte Regel'); }
+    if (a.rule && b.rule) { addScore(acc, a.rule, 5, why('chosen')); addScore(acc, b.rule, 5, why('chosen')); }
     if (a.rule) (b.kws || []).forEach(function (k) { rankRuleKw(a.rule, k, acc); });
     if (b.rule) (a.kws || []).forEach(function (k) { rankRuleKw(b.rule, k, acc); });
     (a.kws || []).forEach(function (x) { (b.kws || []).forEach(function (y) { rankPair(x, y, acc); }); });

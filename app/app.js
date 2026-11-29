@@ -1,22 +1,37 @@
 /* Regelbuch v2 – Regeldatenbank mit Karten. Statische PWA, keine Backend-Logik.
    Seiten: #/  #/suche/<q>  #/card/<name>[/<lang>]  #/kw/<name>  #/rule/<n>  #/gl/<term>
-           #/x/<a>/<b> (Interaktion)  #/regeln[/<kap>[/<regel>]]  #/keywords  #/decks  #/deck/<id>  #/import  #/einstellungen */
+           #/x/<a>/<b> (Interaktion)  #/regeln[/<kap>[/<regel>]]  #/keywords  #/decks  #/deck/<id>  #/import  #/einstellungen
+   Interface text lives in locales/<code>.json (see docs/I18N.md). Rules text is always English (CR). */
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.0.0';
+const VERSION = '2.1.0';
+/* interface languages: add locales/<code>.json and one entry here */
+const LOCALES = { en: 'English', de: 'Deutsch' };
+/* card languages (Scryfall) */
 const LANGS = { en: 'English', de: 'Deutsch', fr: 'Français', it: 'Italiano', es: 'Español', pt: 'Português', ja: '日本語', ko: '한국어', ru: 'Русский', zhs: '简体中文', zht: '繁體中文' };
 const SHORT = { en: 'EN', de: 'DE', fr: 'FR', it: 'IT', es: 'ES', pt: 'PT', ja: 'JA', ko: 'KO', ru: 'RU', zhs: '简', zht: '繁' };
 
 /* ---------- storage ---------- */
 const LS = {
   get(k, d) { try { const v = localStorage.getItem('rb2_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('rb2_' + k, JSON.stringify(v)); return true; } catch (e) { toast('Speicher voll – Karten-Cache in den Einstellungen leeren'); return false; } }
+  set(k, v) { try { localStorage.setItem('rb2_' + k, JSON.stringify(v)); return true; } catch (e) { toast(t('storageFull')); return false; } }
 };
-let settings = Object.assign({ lang: 'de', search: Object.keys(LANGS).filter(l => l !== 'en') }, LS.get('settings', {}));
+/* prefs only hold explicit choices; everything else is derived from the browser */
+let prefs = LS.get('settings', {});
+const savePrefs = () => LS.set('settings', prefs);
+const navLangs = () => (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']).map(l => l.toLowerCase());
+function detectUI() { for (const l of navLangs()) { const b = l.split('-')[0]; if (LOCALES[b]) return b; } return 'en'; }
+function toCardLang(l) { const b = l.split('-')[0]; if (b === 'zh') return /tw|hk|mo|hant/.test(l) ? 'zht' : 'zhs'; return LANGS[b] ? b : null; }
+function detectCard() { for (const l of navLangs()) { const c = toCardLang(l); if (c) return c; } return 'en'; }
+const settings = {
+  get ui() { return LOCALES[prefs.ui] ? prefs.ui : detectUI(); },
+  get lang() { return LANGS[prefs.lang] ? prefs.lang : (prefs.ui && LANGS[prefs.ui] ? prefs.ui : detectCard()); },
+  get search() { return prefs.search || Object.keys(LANGS).filter(l => l !== 'en'); }
+};
 let decks = LS.get('decks', []);
 let cache = LS.get('cards', {});          // lower(EN name) -> card details
-let recent = LS.get('recent', []);
+let recent = LS.get('recent', []).filter(r => typeof r === 'string' || (r && r.id)).map(r => typeof r === 'string' ? r : r.id);
 const saveCache = () => {
   const keys = Object.keys(cache);
   if (keys.length > 600) {                // keep deck cards, drop oldest others
@@ -26,8 +41,22 @@ const saveCache = () => {
   LS.set('cards', cache);
 };
 
+/* ---------- i18n ---------- */
+const STR = {};
+async function loadLocale(l) {
+  if (STR[l]) return;
+  try { STR[l] = await loadJSON(`locales/${l}.json`); } catch (e) { STR[l] = {}; }
+}
+/* t('key', {var}) – falls back to English, then to the key itself. Vars are inserted as-is (escape before passing). */
+function t(k, v) {
+  let s = (STR[settings.ui] && STR[settings.ui][k]) || (STR.en && STR.en[k]) || k;
+  if (v) s = s.replace(/\{(\w+)\}/g, (m, x) => v[x] != null ? v[x] : m);
+  return s;
+}
+const num = n => Number(n).toLocaleString(settings.ui);
+
 /* ---------- data ---------- */
-let R = null, REM = {}, IDX = null, KWN = {}, NAMEIDX = null;
+let R = null, REM = {}, IDX = null, NAMEIDX = null;
 const loadedLangs = new Set();
 async function loadJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }
 async function loadLang(l) {
@@ -39,7 +68,7 @@ function kwName(k, l) { return (l && l !== 'en' && REM[k] && REM[k][l] && REM[k]
 function kwLabel(k) { const n = kwName(k, settings.lang); return n && n.toLowerCase() !== k.toLowerCase() ? n : k; }
 function cardIdx(name) {       // EN name -> index row number
   if (!NAMEIDX) { NAMEIDX = new Map(); IDX.cards.forEach((c, i) => { NAMEIDX.set(RB.norm(c[0]), i); if (c[0].includes(' // ')) { const f = RB.norm(c[0].split(' // ')[0]); if (!NAMEIDX.has(f)) NAMEIDX.set(f, i); } }); }
-  return NAMEIDX.get(RB.norm(name));
+  return NAMEIDX.get(RB.norm(name || ''));
 }
 function locName(i, l) { return (l !== 'en' && IDX.raw[l] && IDX.raw[l][i]) || IDX.cards[i][0]; }
 function rowKws(i) { const c = IDX.cards[i]; return { own: c[3].map(x => IDX.kw[x]), ment: (c[4] || []).map(x => IDX.kw[x]) }; }
@@ -50,7 +79,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const enc = encodeURIComponent;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let toastT;
-function toast(m, ms = 2200) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, ms); }
+function toast(m, ms = 2200) { const el = $('#toast'); el.textContent = m; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, ms); }
 const sym = h => h.replace(/\{([^}]+)\}/g, (_, s) => `<span class="sym">${s.replace('/', '')}</span>`);
 function mana(m) { return m ? `<span class="mana">${sym(esc(m))}</span>` : ''; }
 function refs(h) {      // "see rule 704.5g" -> link (input is escaped html)
@@ -65,8 +94,9 @@ function L(text, opts) {
 function ruleHTML(n, o = {}) {
   const parts = R.rules[n].split('\n');
   const head = (/^\d{3}(\.\d+)?$/.test(n)) && parts[0].length < 60 && !/\.$/.test(parts[0]);
-  return `<div class="rule${head ? ' h' : ''}${o.focus ? ' focus' : ''}" id="r-${n}"><a class="num" href="#/rule/${n}">${n}</a>${L(parts[0], { self: o.self, rules: true })}${parts.slice(1).map(p => `<span class="ex">${L(p, { self: o.self, rules: true })}</span>`).join('')}</div>`;
+  return `<div class="rule${head ? ' h' : ''}${o.focus ? ' focus' : ''}" id="r-${n}" lang="en"><a class="num" href="#/rule/${n}">${n}</a>${L(parts[0], { self: o.self, rules: true })}${parts.slice(1).map(p => `<span class="ex">${L(p, { self: o.self, rules: true })}</span>`).join('')}</div>`;
 }
+const kindLabel = kw => kw ? t(kw.kind === 'action' ? 'kind.action' : 'kind.ability') : t('kind.aw');
 let lastReq = 0;
 async function sf(path, opts = {}) {
   const w = lastReq + 110 - Date.now(); if (w > 0) await sleep(w);
@@ -77,15 +107,24 @@ async function sf(path, opts = {}) {
 }
 const faceList = c => (c.card_faces && c.card_faces.length ? c.card_faces : [c]);
 const img = (f, c, size) => (f.image_uris || c.image_uris || {})[size] || null;
-function pushRecent(id, label, sub) {
-  recent = [{ id, label, sub }].concat(recent.filter(r => r.id !== id)).slice(0, 20); LS.set('recent', recent);
+function pushRecent(id) { recent = [id].concat(recent.filter(r => r !== id)).slice(0, 20); LS.set('recent', recent); }
+/* labels are computed at render time so they follow the current languages */
+function recentLabel(id) {
+  const r = parse(id);
+  if (r.p === 'card') { const i = cardIdx(r.name); return i != null ? { label: locName(i, settings.lang), sub: IDX.cards[i][1] } : { label: r.name, sub: t('card') }; }
+  if (r.p === 'kw') return { label: kwLabel(r.k), sub: R.keywords[r.k] ? t('kind.kw') + ' · ' + R.keywords[r.k].sec : t('kind.aw') };
+  if (r.p === 'rule') return { label: t('ruleN', { n: r.n }), sub: R.titles[(r.n || '').slice(0, 3)] || '' };
+  if (r.p === 'gl') return { label: r.g, sub: t('glossary') };
+  if (r.p === 'x') return { label: thingLabel(r.a) + ' × ' + thingLabel(r.b), sub: t('crumb.x') };
+  return { label: id, sub: '' };
 }
+const scryfallSearch = q => 'https://scryfall.com/search?q=' + enc(q);
 
 /* ---------- card details (Scryfall, cached) ---------- */
 function makeCard(c) {
   const fs = faceList(c);
   return {
-    name: c.name, oid: c.oracle_id || fs[0].oracle_id, id: c.id, set: c.set, cn: c.collector_number, t: Date.now(),
+    name: c.name, oid: c.oracle_id || fs[0].oracle_id, id: c.id, set: c.set, cn: c.collector_number, uri: (c.scryfall_uri || '').split('?')[0], t: Date.now(),
     faces: fs.map(f => ({ name: f.name, mana: f.mana_cost || '', type: f.type_line || c.type_line, oracle: f.oracle_text || '',
       pt: f.power != null ? f.power + '/' + f.toughness : (f.loyalty ? '[' + f.loyalty + ']' : (f.defense ? '<' + f.defense + '>' : '')),
       img: img(f, c, 'normal'), sm: img(f, c, 'small') })),
@@ -93,7 +132,7 @@ function makeCard(c) {
   };
 }
 function makePrint(p) {
-  return { name: faceList(p).map(f => f.printed_name || f.name).join(' // '), set: p.set,
+  return { name: faceList(p).map(f => f.printed_name || f.name).join(' // '), set: p.set, uri: (p.scryfall_uri || '').split('?')[0],
     faces: faceList(p).map(f => ({ name: f.printed_name || f.name, type: f.printed_type_line || f.type_line, text: f.printed_text || f.oracle_text || '', img: img(f, p, 'normal'), sm: img(f, p, 'small') })) };
 }
 async function getCard(name) {
@@ -152,46 +191,49 @@ window.addEventListener('popstate', () => { closePop(); render(); });
 
 /* ---------- popover (5etools-style quick look) ---------- */
 function openPop(id) {
-  const [t, ...rest] = id.split(':'), v = rest.join(':');
+  const [ty, ...rest] = id.split(':'), v = rest.join(':');
   let h = '', open = '';
-  if (t === 'kw') {
+  if (ty === 'kw') {
     const kw = R.keywords[v], rem = REM[v] || {}, l = settings.lang;
     const local = kwName(v, l);
-    h = `<div class="kicker">${kw ? (kw.kind === 'action' ? 'Keyword Action' : 'Keyword Ability') + ' · ' + kw.sec : RB.isAbilityWord(v) ? 'Ability Word' : 'Keyword'}</div><h3>${esc(v)}${local ? ` <span class="sub">· ${esc(local)}</span>` : ''}</h3>` +
+    h = `<div class="kicker">${kw ? kindLabel(kw) + ' · ' + kw.sec : RB.isAbilityWord(v) ? t('kind.aw') : t('kind.kw')}</div><h3>${esc(v)}${local ? ` <span class="sub">· ${esc(local)}</span>` : ''}</h3>` +
       (rem[l] && l !== 'en' ? remHTML(rem[l], l, 'kw:' + v) : '') + (rem.en ? remHTML(rem.en, 'en', 'kw:' + v) : '') +
-      (!(rem.en && rem.en.text) && kw ? ruleHTML(RB.section(kw.sec)[1] || kw.sec) : '') + (!kw && RB.isAbilityWord(v) ? '<p class="hint">Ability Words haben keine eigene Regel.</p>' : '');
+      (!(rem.en && rem.en.text) && kw ? ruleHTML(RB.section(kw.sec)[1] || kw.sec) : '') + (!kw && RB.isAbilityWord(v) ? `<p class="hint">${t('aw.noRule')}</p>` : '');
     open = '#/kw/' + enc(v);
-  } else if (t === 'gl') {
-    h = `<div class="kicker">Glossar</div><h3>${esc(v)}</h3><div class="rule">${L(R.glossary[v] || '', { self: id }).replace(/\n/g, '<br>')}</div>`;
+  } else if (ty === 'gl') {
+    h = `<div class="kicker">${t('glossary')}</div><h3>${esc(v)}</h3><div class="rule" lang="en">${L(R.glossary[v] || '', { self: id }).replace(/\n/g, '<br>')}</div>`;
     open = '#/gl/' + enc(v);
-  } else if (t === 'rule') {
+  } else if (ty === 'rule') {
     if (!R.rules[v]) return;
-    h = `<div class="kicker">Regel</div>` + ruleHTML(v);
+    h = `<div class="kicker">${t('rule')}</div>` + ruleHTML(v);
     open = '#/rule/' + v;
-  } else if (t === 'card') { return go('#/card/' + enc(v)); }
+  } else if (ty === 'card') { return go('#/card/' + enc(v)); }
   const pc = $('.pop-card');
-  pc.innerHTML = h + `<div class="actions"><a class="btn primary" href="${open}">Öffnen</a><a class="btn" href="#/x/${enc(id)}">Interagiert mit …</a></div>`;
+  pc.innerHTML = h + `<div class="actions"><a class="btn primary" href="${open}">${t('open')}</a><a class="btn" href="#/x/${enc(id)}">${t('interactsWith')}</a></div>`;
   $('#pop').hidden = false; pc.scrollTop = 0;
 }
 function closePop() { $('#pop').hidden = true; }
-function remHTML(x, l, self) { if (!x || !x.text) return ''; return `<div class="rem"><span class="lang">${SHORT[l]}</span>${L(x.text, { self })}<small>Reminder Text · ${esc(x.card)} (${esc((x.set || '').toUpperCase())}, ${esc((x.date || '').slice(0, 4))})</small></div>`; }
+function remHTML(x, l, self) {
+  if (!x || !x.text) return '';
+  return `<div class="rem" lang="${l}"><span class="lang">${SHORT[l]}</span>${L(x.text, { self })}<small>${t('reminder')} · ${esc(x.card)} (${esc((x.set || '').toUpperCase())}, ${esc((x.date || '').slice(0, 4))})</small></div>`;
+}
 
 /* ---------- pages ---------- */
 function pHome() {
   const n = decks.length;
   return `<div class="tiles">
-    <a class="tile" href="#/regeln"><b>Regelwerk</b><span>Comprehensive Rules · ${Object.keys(R.sections).length} Teile</span></a>
-    <a class="tile" href="#/keywords"><b>Keywords</b><span>${Object.keys(R.keywords).length} + ${ABILITY_WORDS.length} Ability Words</span></a>
-    <a class="tile" href="#/x"><b>Interaktion</b><span>Wie wirkt X mit Y?</span></a>
-    <a class="tile" href="#/decks"><b>Decks</b><span>${n ? n + ' gespeichert' : 'Decklist importieren'}</span></a>
+    <a class="tile" href="#/regeln"><b>${t('home.book')}</b><span>${t('home.bookSub', { n: Object.keys(R.sections).length })}</span></a>
+    <a class="tile" href="#/keywords"><b>${t('home.kw')}</b><span>${t('home.kwSub', { n: Object.keys(R.keywords).length, aw: ABILITY_WORDS.length })}</span></a>
+    <a class="tile" href="#/x"><b>${t('home.x')}</b><span>${t('home.xSub')}</span></a>
+    <a class="tile" href="#/decks"><b>${t('home.decks')}</b><span>${n ? t('home.decksSaved', { n }) : t('home.decksNone')}</span></a>
   </div>` +
-    (recent.length ? `<h2>Zuletzt angesehen</h2><div class="list">${recent.slice(0, 10).map(r => `<a class="item" href="${r.id}"><span class="main"><span class="t">${esc(r.label)}</span>${r.sub ? `<span class="s">${esc(r.sub)}</span>` : ''}</span><span class="r">›</span></a>`).join('')}</div>` : '') +
-    `<h2>Suchtipps</h2><div class="list" style="padding:10px 12px;font-size:14px;color:var(--mut)">
-      <div><span class="kbd">sonnenring</span> Karten in jeder Sprache</div>
-      <div style="margin-top:6px"><span class="kbd">deathtouch + indestructible</span> Interaktion</div>
-      <div style="margin-top:6px"><span class="kbd">kw:</span> <span class="kbd">r:</span> <span class="kbd">t:equipment</span> <span class="kbd">g:</span> nur Keywords, Regeln, Kartentyp, Glossar</div>
-      <div style="margin-top:6px"><span class="kbd">704.5g</span> Regelnummer</div></div>` +
-    `<p class="foot">Regeln: Comprehensive Rules, Stand ${esc(R.effective)} (englisch, verbindlich). Karten, Übersetzungen, Rulings und Bilder: Scryfall. Reminder Text: gedruckte Karten. Inoffizielles Fan-Werkzeug, nicht von Wizards of the Coast. Version ${VERSION} · <a href="#/einstellungen">Einstellungen</a></p>`;
+    (recent.length ? `<h2>${t('home.recent')}</h2><div class="list">${recent.slice(0, 10).map(id => { const r = recentLabel(id); return `<a class="item" href="${esc(id)}"><span class="main"><span class="t">${esc(r.label)}</span>${r.sub ? `<span class="s">${esc(r.sub)}</span>` : ''}</span><span class="r">›</span></a>`; }).join('')}</div>` : '') +
+    `<h2>${t('home.tips')}</h2><div class="list" style="padding:10px 12px;font-size:14px;color:var(--mut)">
+      <div><span class="kbd">${settings.ui === 'de' ? 'sonnenring' : 'sol ring'}</span> ${t('tip.cards')}</div>
+      <div style="margin-top:6px"><span class="kbd">deathtouch + indestructible</span> ${t('tip.pair')}</div>
+      <div style="margin-top:6px"><span class="kbd">kw:</span> <span class="kbd">r:</span> <span class="kbd">t:equipment</span> <span class="kbd">g:</span> ${t('tip.filters')}</div>
+      <div style="margin-top:6px"><span class="kbd">704.5g</span> ${t('tip.rule')}</div></div>` +
+    `<p class="foot">${t('home.foot', { date: esc(R.effective) })} ${t('version', { v: VERSION })} · <a href="#/einstellungen">${t('settings')}</a></p>`;
 }
 
 /* --- search --- */
@@ -213,10 +255,10 @@ function ruleSearch(lc) {
   if (RS[lc]) return RS[lc];
   const words = lc.split(/\s+/).filter(w => w.length >= 3), hits = [];
   R.order.forEach((n, i) => {
-    const t = R.rules[n].toLowerCase(), phrase = t.includes(lc), all = words.length > 1 && words.every(w => t.includes(w));
+    const tx = R.rules[n].toLowerCase(), phrase = tx.includes(lc), all = words.length > 1 && words.every(w => tx.includes(w));
     if (!phrase && !all) return;
     const head = (R.titles[n.slice(0, 3)] || '').toLowerCase();
-    let s = (phrase ? 3 : 1) + (t.split(lc).length - 1);
+    let s = (phrase ? 3 : 1) + (tx.split(lc).length - 1);
     if (words.some(w => head.startsWith(w.slice(0, 5)))) s += 3;
     if (/^\d{3}\.\d+$/.test(n)) s += 1;
     if (n[0] === '8' || n[0] === '9') s -= 1;
@@ -226,109 +268,112 @@ function ruleSearch(lc) {
   if (Object.keys(RS).length > 40) RS = {};
   return (RS[lc] = hits.map(h => h[1]));
 }
-function snippet(t, lc) { t = t.split('\n')[0]; const i = Math.max(0, t.toLowerCase().indexOf(lc)); const a = Math.max(0, i - 40); return (a ? '… ' : '') + t.slice(a, a + 140) + (t.length > a + 140 ? ' …' : ''); }
+function snippet(tx, lc) { tx = tx.split('\n')[0]; const i = Math.max(0, tx.toLowerCase().indexOf(lc)); const a = Math.max(0, i - 40); return (a ? '… ' : '') + tx.slice(a, a + 140) + (tx.length > a + 140 ? ' …' : ''); }
 function cardRow(i, viaLang, viaName) {
   const c = IDX.cards[i], l = settings.lang, ln = locName(i, l);
-  const title = viaLang && viaLang !== 'en' && viaLang !== l ? viaName : ln;
+  const foreign = viaLang && viaLang !== 'en' && viaLang !== l;
+  const title = foreign ? viaName : ln;
   const sub = (title !== c[0] ? c[0] + ' · ' : '') + c[1];
-  return `<a class="item" href="#/card/${enc(c[0])}"><span class="main"><span class="t">${esc(title)}${viaLang && viaLang !== 'en' && viaLang !== l ? `<span class="badge">${SHORT[viaLang]}</span>` : ''}</span><span class="s">${esc(sub)}</span></span><span class="r">${mana(c[2])}</span></a>`;
+  return `<a class="item" href="#/card/${enc(c[0])}"><span class="main"><span class="t">${esc(title)}${foreign ? `<span class="badge">${SHORT[viaLang]}</span>` : ''}</span><span class="s">${esc(sub)}</span></span><span class="r">${mana(c[2])}</span></a>`;
 }
 function kwRow(k, via) {
   const kw = R.keywords[k], local = kwName(k, via && via !== 'en' ? via : settings.lang);
-  return `<a class="item" href="#/kw/${enc(k)}"><span class="main"><span class="t">${esc(k)}${local && local.toLowerCase() !== k.toLowerCase() ? ` <span style="color:var(--mut);font-weight:400">· ${esc(local)}</span>` : ''}</span><span class="s">${kw ? kw.sec + ' · ' + (kw.kind === 'action' ? 'Keyword Action' : 'Keyword Ability') : 'Ability Word'}</span></span><span class="r">›</span></a>`;
+  return `<a class="item" href="#/kw/${enc(k)}"><span class="main"><span class="t">${esc(k)}${local && local.toLowerCase() !== k.toLowerCase() ? ` <span style="color:var(--mut);font-weight:400">· ${esc(local)}</span>` : ''}</span><span class="s">${kw ? kw.sec + ' · ' + kindLabel(kw) : t('kind.aw')}</span></span><span class="r">›</span></a>`;
 }
 function resolveThing(q) {     // free text -> thing id (kw:/card:/rule:)
-  const t = q.trim(); if (!t) return null;
-  if (/^\d{3}(\.\d+[a-z]?)?$/.test(t) && R.rules[t]) return 'rule:' + t;
-  const k = kwSearch(t, 1)[0]; if (k && k.s <= 1) return 'kw:' + k.k;
-  const c = RB.searchCards(IDX, t, 1)[0]; if (c) return 'card:' + IDX.cards[c.i][0];
+  const s = q.trim(); if (!s) return null;
+  if (/^\d{3}(\.\d+[a-z]?)?$/.test(s) && R.rules[s]) return 'rule:' + s;
+  const k = kwSearch(s, 1)[0]; if (k && k.s <= 1) return 'kw:' + k.k;
+  const c = RB.searchCards(IDX, s, 1)[0]; if (c) return 'card:' + IDX.cards[c.i][0];
   return k ? 'kw:' + k.k : null;
 }
 function thingLabel(id) {
   if (!id) return '';
-  const [t, ...r] = id.split(':'), v = r.join(':');
-  if (t === 'card') { const i = cardIdx(v); return i != null ? locName(i, settings.lang) : v; }
-  if (t === 'rule') return 'Regel ' + v;
-  return t === 'kw' ? kwLabel(v) : v;
+  const [ty, ...r] = id.split(':'), v = r.join(':');
+  if (ty === 'card') { const i = cardIdx(v); return i != null ? locName(i, settings.lang) : v; }
+  if (ty === 'rule') return t('ruleN', { n: v });
+  return ty === 'kw' ? kwLabel(v) : v;
 }
 function pSearch() {
   const raw = route.q || '', pq = RB.parseQuery(raw), q = pq.q || '';
   let h = '';
   if (pq.pair) {
     const a = resolveThing(pq.pair[0]), b = resolveThing(pq.pair[1]);
-    if (a && b) h += `<a class="btn primary block" href="#/x/${enc(a)}/${enc(b)}">Interaktion: ${esc(thingLabel(a))} × ${esc(thingLabel(b))} ›</a>`;
-    else h += `<p class="hint">Für eine Interaktion beide Seiten angeben, z. B. <span class="kbd">deathtouch + indestructible</span>.</p>`;
+    if (a && b) h += `<a class="btn primary block" href="#/x/${enc(a)}/${enc(b)}">${t('s.pairBtn', { a: esc(thingLabel(a)), b: esc(thingLabel(b)) })} ›</a>`;
+    else h += `<p class="hint">${t('s.pairHint', { ex: '<span class="kbd">deathtouch + indestructible</span>' })}</p>`;
     return h;
   }
-  if (q.length < 1) return '<p class="hint">Tippe einen Begriff.</p>';
+  if (q.length < 1) return `<p class="hint">${t('s.type')}</p>`;
   const lc = q.toLowerCase(), f = pq.f;
-  if (!f && /^\d{3}(\.\d+[a-z]?)?$/.test(lc) && R.rules[lc]) h += `<h2>Regel</h2><div class="list"><a class="item" href="#/rule/${lc}"><span class="main"><span class="t">${lc} ${esc(heading(lc))}</span><span class="s">${esc(R.rules[lc].slice(0, 120))}</span></span></a></div>`;
-  if (!f || f === 'kw') { const ks = kwSearch(q, f ? 40 : 6); if (ks.length) h += `<h2>Keywords</h2><div class="list">${ks.map(x => kwRow(x.k, x.via)).join('')}</div>`; }
+  if (!f && /^\d{3}(\.\d+[a-z]?)?$/.test(lc) && R.rules[lc]) h += `<h2>${t('rule')}</h2><div class="list"><a class="item" href="#/rule/${lc}"><span class="main"><span class="t">${lc} ${esc(heading(lc))}</span><span class="s">${esc(R.rules[lc].slice(0, 120))}</span></span></a></div>`;
+  if (!f || f === 'kw') { const ks = kwSearch(q, f ? 40 : 6); if (ks.length) h += `<h2>${t('keywords')}</h2><div class="list">${ks.map(x => kwRow(x.k, x.via)).join('')}</div>`; }
   if (!f || f === 't') {
     let cs;
-    if (f === 't') { const t = q.toLowerCase(); cs = []; for (let i = 0; i < IDX.cards.length && cs.length < 60; i++) if (IDX.cards[i][1].toLowerCase().includes(t)) cs.push({ i }); }
+    if (f === 't') { const ty = q.toLowerCase(); cs = []; for (let i = 0; i < IDX.cards.length && cs.length < 60; i++) if (IDX.cards[i][1].toLowerCase().includes(ty)) cs.push({ i }); }
     else cs = RB.searchCards(IDX, q, 40);
-    if (cs.length) h += `<h2>Karten <span class="n">${cs.length >= 40 ? '40+' : cs.length}</span></h2><div class="list">${cs.slice(0, route.more ? 40 : 10).map(x => cardRow(x.i, x.lang, x.name)).join('')}${cs.length > 10 && !route.more ? `<button class="more" data-act="more">Alle ${cs.length >= 40 ? '40+' : cs.length} anzeigen</button>` : ''}</div>`;
+    const cnt = cs.length >= 40 ? '40+' : cs.length;
+    if (cs.length) h += `<h2>${t('cards')} <span class="n">${cnt}</span></h2><div class="list">${cs.slice(0, route.more ? 40 : 10).map(x => cardRow(x.i, x.lang, x.name)).join('')}${cs.length > 10 && !route.more ? `<button class="more" data-act="more">${t('s.all', { n: cnt })}</button>` : ''}</div>`;
   }
   if ((!f || f === 'r') && q.length >= 3) {
     const rs = ruleSearch(lc);
-    if (rs.length) h += `<h2>In den Regeln <span class="n">${rs.length}</span></h2><div class="list">${rs.slice(0, f ? 30 : 6).map(n => `<a class="item" href="#/rule/${n}"><span class="main"><span class="t">${n} ${esc(heading(n))}</span><span class="s">${esc(snippet(R.rules[n], lc))}</span></span></a>`).join('')}</div>`;
+    if (rs.length) h += `<h2>${t('s.inRules')} <span class="n">${rs.length}</span></h2><div class="list" lang="en">${rs.slice(0, f ? 30 : 6).map(n => `<a class="item" href="#/rule/${n}"><span class="main"><span class="t">${n} ${esc(heading(n))}</span><span class="s">${esc(snippet(R.rules[n], lc))}</span></span></a>`).join('')}</div>`;
   }
   if ((!f || f === 'g') && q.length >= 3) {
     const gs = Object.keys(R.glossary).filter(g => g.toLowerCase().includes(lc) || lc.split(' ').includes(g.toLowerCase())).slice(0, f ? 40 : 5);
-    if (gs.length) h += `<h2>Glossar</h2><div class="list">${gs.map(g => `<a class="item" href="#/gl/${enc(g)}"><span class="main"><span class="t">${esc(g)}</span><span class="s">${esc(R.glossary[g].split('\n')[0])}</span></span></a>`).join('')}</div>`;
+    if (gs.length) h += `<h2>${t('glossary')}</h2><div class="list" lang="en">${gs.map(g => `<a class="item" href="#/gl/${enc(g)}"><span class="main"><span class="t">${esc(g)}</span><span class="s">${esc(R.glossary[g].split('\n')[0])}</span></span></a>`).join('')}</div>`;
   }
-  return h || `<p class="empty">Nichts gefunden für „${esc(q)}“.</p>`;
+  return h || `<p class="empty">${t('s.none', { q: esc(q) })}</p>`;
 }
 function heading(n) {
   const top = n.slice(0, 3), mid = (n.match(/^\d{3}\.\d+/) || [])[0];
-  const t = mid && R.rules[mid] && R.rules[mid].length < 45 && !/\.$/.test(R.rules[mid]) ? R.rules[mid] : '';
-  return '· ' + (R.titles[top] || '') + (t && t !== R.titles[top] ? ' › ' + t : '');
+  const tt = mid && R.rules[mid] && R.rules[mid].length < 45 && !/\.$/.test(R.rules[mid]) ? R.rules[mid] : '';
+  return '· ' + (R.titles[top] || '') + (tt && tt !== R.titles[top] ? ' › ' + tt : '');
 }
 
 /* --- card --- */
 const TYPE_RULES = [['Equipment', '301.5'], ['Vehicle', '301.7'], ['Fortification', '301.6'], ['Aura', '303.4'], ['Saga', '714'], ['Class', '716'], ['Case', '719'], ['Room', '709.5'], ['Siege', '310.11'],
   ['Artifact', '301'], ['Creature', '302'], ['Enchantment', '303'], ['Instant', '304'], ['Land', '305'], ['Planeswalker', '306'], ['Sorcery', '307'], ['Kindred', '308'], ['Battle', '310'], ['Legendary', '205.4d']];
-function typeRules(typeLine) { return TYPE_RULES.filter(([t, n]) => new RegExp('\\b' + t + '\\b').test(typeLine) && R.rules[n]).map(([t, n]) => [t, n]); }
+function typeRules(typeLine) { return TYPE_RULES.filter(([ty, n]) => new RegExp('\\b' + ty + '\\b').test(typeLine) && R.rules[n]); }
 function pCard() {
   const name = route.name, i = cardIdx(name), c = cache[(name || '').toLowerCase()];
   const l = route.lang || settings.lang;
-  if (i == null && !c) { loadCardThenRender(name); return `<p class="empty"><span class="spin"></span>Karte laden …</p>`; }
+  if (i == null && !c) { loadCardThenRender(name); return `<p class="empty"><span class="spin"></span>${t('c.loading')}</p>`; }
   const row = i != null ? IDX.cards[i] : null, en = row ? row[0] : c.name;
   const p = c && l !== 'en' ? c.prints[l] : null;
   if (!c) loadCardThenRender(en);
   else if (l !== 'en' && p === undefined) getPrint(c, l).then(() => isRoute('card', name) && render());
   if (c && c.rulings == null) getRulings(c).then(() => isRoute('card', name) && render());
   const locN = p ? p.name : (i != null ? locName(i, l) : en);
-  pushRecent('#/card/' + enc(en), locN, row ? row[1] : '');
+  pushRecent('#/card/' + enc(en));
   const kws = row ? rowKws(i) : { own: (c.kw || []).map(k => RB.crName(k) || k), ment: [] };
   const avail = ['en'].concat(row ? Object.keys(IDX.raw).filter(x => IDX.raw[x][i]) : []).concat(c ? Object.keys(c.prints).filter(x => c.prints[x]) : []);
   const langs = [...new Set(['en', l].concat(avail))];
   const showOracle = l === 'en' || route.oracle || (c && p === 0);
   const faces = c ? (showOracle || !p ? c.faces.map(f => ({ name: f.name, type: f.type, text: f.oracle, img: f.img })) : p.faces) : null;
   const image = c ? ((p && p.faces[0].img) || c.faces[0].img) : null;
-  const extraKw = {};   // link printed keyword names of this language
+  const scry = (p && p.uri) || (c && c.uri) || scryfallSearch('!"' + en + '"');
   return `<div class="cardhead"><div>${image ? `<img class="cardimg" src="${esc(image)}" alt="">${c.faces.length > 1 && c.faces[1].img ? `<img class="cardimg" style="margin-top:8px" src="${esc((p && p.faces[1] && p.faces[1].img) || c.faces[1].img)}" alt="">` : ''}` : ''}</div><div>
-    <div class="kicker">Karte</div><h1>${esc(locN)} ${mana(row ? row[2] : c.faces[0].mana)}</h1>
+    <div class="kicker">${t('card')}</div><h1>${esc(locN)} ${mana(row ? row[2] : c.faces[0].mana)}</h1>
     <p class="sub">${locN !== en ? esc(en) + ' · ' : ''}${esc(row ? row[1] : c.faces.map(f => f.type).join(' // '))}</p>
     <div class="langs">${langs.map(x => `<a class="chip${x === l ? ' on' : ''}" href="#/card/${enc(en)}/${x}" data-replace="1">${SHORT[x]}</a>`).join('')}</div>
-    ${c ? (l !== 'en' && p ? `<div class="seg"><button data-act="txt" data-v="0" class="${!showOracle ? 'on' : ''}">${esc(LANGS[l])} (gedruckt)</button><button data-act="txt" data-v="1" class="${showOracle ? 'on' : ''}">Oracle (verbindlich)</button></div>` : (l !== 'en' && p === 0 ? `<p class="hint">Keine Ausgabe auf ${esc(LANGS[l])} – Oracle-Text.</p>` : ''))
-      + faces.map((f, j) => `<div class="ctext"><span class="tl">${faces.length > 1 ? esc(f.name) + ' · ' : ''}${esc(f.type || '')}</span>${L(f.text, { once: false }) || '<i>kein Text</i>'}${c.faces[j] && c.faces[j].pt ? `<span class="pt">${esc(c.faces[j].pt)}</span>` : ''}</div>`).join('')
-      : `<p class="hint">${navigator.onLine ? '<span class="spin"></span>Kartentext laden …' : 'Kartentext offline nicht gespeichert.'}</p>`}
-    <div class="actions"><a class="btn primary" href="#/x/${enc('card:' + en)}">Interagiert mit …</a><button class="btn" data-act="share">Teilen</button></div>
+    ${c ? (l !== 'en' && p ? `<div class="seg"><button data-act="txt" data-v="0" class="${!showOracle ? 'on' : ''}">${t('c.printed', { lang: esc(LANGS[l]) })}</button><button data-act="txt" data-v="1" class="${showOracle ? 'on' : ''}">${t('c.oracle')}</button></div>` : (l !== 'en' && p === 0 ? `<p class="hint">${t('c.noPrint', { lang: esc(LANGS[l]) })}</p>` : ''))
+      + faces.map((f, j) => `<div class="ctext" lang="${showOracle ? 'en' : l}"><span class="tl">${faces.length > 1 ? esc(f.name) + ' · ' : ''}${esc(f.type || '')}</span>${L(f.text, { once: false }) || `<i>${t('c.noText')}</i>`}${c.faces[j] && c.faces[j].pt ? `<span class="pt">${esc(c.faces[j].pt)}</span>` : ''}</div>`).join('')
+      : `<p class="hint">${navigator.onLine ? `<span class="spin"></span>${t('c.textLoading')}` : t('c.textOffline')}</p>`}
+    <div class="actions"><a class="btn primary" href="#/x/${enc('card:' + en)}">${t('interactsWith')}</a><button class="btn" data-act="share">${t('share')}</button></div>
+    <a class="item ext" href="${esc(scry)}" target="_blank" rel="noopener"><span class="main"><span class="t">${t('c.scryfall')} ↗</span><span class="s">${t('c.scryfallHint')}</span></span></a>
   </div></div>` +
-    (kws.own.length || kws.ment.length ? `<h2>Keywords</h2><div class="list">${kws.own.map(k => kwLine(k, false)).join('')}${kws.ment.map(k => kwLine(k, true)).join('')}</div>` : '') +
-    (row || c ? (() => { const tr = typeRules(row ? row[1] : c.faces[0].type); return tr.length ? `<h2>Regeln zum Kartentyp</h2><div class="chips">${tr.map(([t, n]) => `<a class="chip" href="#/rule/${n}">${esc(t)} <b>${n}</b></a>`).join('')}</div>` : ''; })() : '') +
-    `<h2>Rulings</h2>` + (c && c.rulings ? (c.rulings.length ? `<div class="list" style="padding:0 12px">${c.rulings.map(r => `<div class="ruling"><small>${esc(r.d)}</small>${L(r.t)}</div>`).join('')}</div>` : '<p class="hint">Keine Rulings.</p>') : `<p class="hint">${navigator.onLine ? '<span class="spin"></span>laden …' : 'Offline nicht verfügbar.'}</p>`) +
+    (kws.own.length || kws.ment.length ? `<h2>${t('keywords')}</h2><div class="list">${kws.own.map(k => kwLine(k, false)).join('')}${kws.ment.map(k => kwLine(k, true)).join('')}</div>` : '') +
+    (() => { const tr = typeRules(row ? row[1] : c.faces[0].type); return tr.length ? `<h2>${t('c.typeRules')}</h2><div class="chips">${tr.map(([ty, n]) => `<a class="chip" href="#/rule/${n}">${esc(ty)} <b>${n}</b></a>`).join('')}</div>` : ''; })() +
+    `<h2>${t('rulings')}</h2>` + (c && c.rulings ? (c.rulings.length ? `<div class="list" style="padding:0 12px" lang="en">${c.rulings.map(r => `<div class="ruling"><small>${esc(r.d)}</small>${L(r.t)}</div>`).join('')}</div>` : `<p class="hint">${t('c.noRulings')}</p>`) : `<p class="hint">${navigator.onLine ? `<span class="spin"></span>${t('loading')}` : t('offlineNA')}</p>`) +
     decksWith(en);
 }
 function kwLine(k, m) {
   const rem = REM[k] || {}, l = settings.lang, x = (rem[l] && rem[l].text) ? rem[l] : rem.en, kw = R.keywords[k];
-  return `<a class="item" href="#/kw/${enc(k)}"><span class="main"><span class="t">${esc(kwLabel(k))}${kwLabel(k) !== k ? ` <span style="color:var(--mut);font-weight:400">· ${esc(k)}</span>` : ''}${m ? '<span class="badge">erwähnt</span>' : ''}</span><span class="s">${x && x.text ? esc(x.text.replace(/^[^(（]*[(（]/, '').replace(/[)）]\s*$/, '')) : kw ? 'Regel ' + kw.sec : 'Ability Word'}</span></span><span class="r">›</span></a>`;
+  return `<a class="item" href="#/kw/${enc(k)}"><span class="main"><span class="t">${esc(kwLabel(k))}${kwLabel(k) !== k ? ` <span style="color:var(--mut);font-weight:400">· ${esc(k)}</span>` : ''}${m ? `<span class="badge">${t('c.mentioned')}</span>` : ''}</span><span class="s">${x && x.text ? esc(x.text.replace(/^[^(（]*[(（]/, '').replace(/[)）]\s*$/, '')) : kw ? t('ruleN', { n: kw.sec }) : t('kind.aw')}</span></span><span class="r">›</span></a>`;
 }
 function decksWith(en) {
   const ds = decks.filter(d => d.entries.some(e => e.name === en));
-  return ds.length ? `<h2>In deinen Decks</h2><div class="chips">${ds.map(d => `<a class="chip" href="#/deck/${d.id}">${esc(d.name)}</a>`).join('')}</div>` : '';
+  return ds.length ? `<h2>${t('c.inDecks')}</h2><div class="chips">${ds.map(d => `<a class="chip" href="#/deck/${d.id}">${esc(d.name)}</a>`).join('')}</div>` : '';
 }
 const loading = new Set();
 async function loadCardThenRender(name) {
@@ -342,83 +387,89 @@ const isRoute = (p, v) => route.p === p && (route.name === v || route.k === v);
 function pKw() {
   const k = route.k, kw = R.keywords[k], rem = REM[k] || {}, l = settings.lang;
   const isAW = !kw && (RB.isAbilityWord(k) || ABILITY_WORDS.includes(k));
-  pushRecent('#/kw/' + enc(k), kwLabel(k), kw ? 'Keyword · ' + kw.sec : 'Ability Word');
+  pushRecent('#/kw/' + enc(k));
   const kwi = IDX.kw.indexOf(k);
   const withIt = [], grants = [];
   if (kwi >= 0) IDX.cards.forEach((c, i) => { if (c[3].includes(kwi)) withIt.push(i); else if ((c[4] || []).includes(kwi)) grants.push(i); });
   const names = Object.keys(LANGS).filter(x => x !== 'en' && kwName(k, x)).map(x => `<span class="chip sm${x === l ? ' on' : ''}">${SHORT[x]} · ${esc(kwName(k, x))}</span>`).join('');
   const lim = route.more ? 200 : 12;
-  return `<div class="kicker">${kw ? (kw.kind === 'action' ? 'Keyword Action' : 'Keyword Ability') + ' · Regel ' + kw.sec : isAW ? 'Ability Word' : 'Keyword'}</div><h1>${esc(k)}</h1>` +
+  return `<div class="kicker">${kw ? kindLabel(kw) + ' · ' + t('ruleN', { n: kw.sec }) : isAW ? t('kind.aw') : t('kind.kw')}</div><h1>${esc(k)}</h1>` +
     (names ? `<div class="chips" style="margin:6px 0 10px">${names}</div>` : '') +
     (rem[l] && l !== 'en' ? remHTML(rem[l], l, 'kw:' + k) : '') + (rem.en ? remHTML(rem.en, 'en', 'kw:' + k) : '') +
-    `<div class="actions"><a class="btn primary" href="#/x/${enc('kw:' + k)}">Interagiert mit …</a><button class="btn" data-act="share">Teilen</button></div>` +
-    (kw ? `<h2>Comprehensive Rules <span class="binding">· verbindlich</span></h2>${RB.section(kw.sec).map(n => ruleHTML(n, { self: 'kw:' + k })).join('')}`
-      : isAW ? `<h2>Regel</h2><p class="hint">Ability Words haben keine eigene Regel – es gilt der Kartentext.</p>${ruleHTML('207.2c')}`
-        : `<p class="hint">Noch kein Abschnitt in den Comprehensive Rules (Stand ${esc(R.effective)}) – vermutlich eine neue Mechanik.</p>`) +
-    (withIt.length ? `<h2>Karten mit ${esc(k)} <span class="n">${withIt.length}</span></h2><div class="list">${withIt.slice(0, lim).map(i => cardRow(i)).join('')}${withIt.length > lim ? `<button class="more" data-act="more">Mehr anzeigen</button>` : ''}</div>` : '') +
-    (grants.length ? `<h2>Karten, die ${esc(k)} nennen oder verleihen <span class="n">${grants.length}</span></h2><div class="list">${grants.slice(0, route.more ? 200 : 6).map(i => cardRow(i)).join('')}</div>` : '');
+    `<div class="actions"><a class="btn primary" href="#/x/${enc('kw:' + k)}">${t('interactsWith')}</a><button class="btn" data-act="share">${t('share')}</button></div>` +
+    (kw ? `<h2>Comprehensive Rules <span class="binding">· ${t('binding')}</span></h2>${RB.section(kw.sec).map(n => ruleHTML(n, { self: 'kw:' + k })).join('')}`
+      : isAW ? `<h2>${t('rule')}</h2><p class="hint">${t('aw.noRuleCard')}</p>${ruleHTML('207.2c')}`
+        : `<p class="hint">${t('k.noSection', { date: esc(R.effective) })}</p>`) +
+    (withIt.length ? `<h2>${t('k.withIt', { k: esc(kwLabel(k)) })} <span class="n">${num(withIt.length)}</span></h2><div class="list">${withIt.slice(0, lim).map(i => cardRow(i)).join('')}${withIt.length > lim ? `<button class="more" data-act="more">${t('showMore')}</button>` : ''}</div>` : '') +
+    (grants.length ? `<h2>${t('k.grants', { k: esc(kwLabel(k)) })} <span class="n">${num(grants.length)}</span></h2><div class="list">${grants.slice(0, route.more ? 200 : 6).map(i => cardRow(i)).join('')}</div>` : '') +
+    `<div class="list" style="margin-top:12px"><a class="item ext" href="${esc(scryfallSearch((kw ? 'keyword:"' : 'o:"') + k.toLowerCase() + '"'))}" target="_blank" rel="noopener"><span class="main"><span class="t">${t('k.scryfall')} ↗</span><span class="s">${t('c.scryfallHint')}</span></span></a></div>`;
 }
 
 /* --- rule / glossary --- */
 function pRule() {
   const n = route.n;
-  if (!R.rules[n]) return '<p class="empty">Regel nicht gefunden.</p>';
+  if (!R.rules[n]) return `<p class="empty">${t('r.notFound')}</p>`;
   const par = /^\d{3}\.\d+[a-z]$/.test(n) ? RB.parentOf(n) : n, nums = RB.subtree(par);
-  pushRecent('#/rule/' + n, 'Regel ' + n, (R.titles[n.slice(0, 3)] || ''));
+  pushRecent('#/rule/' + n);
   const big = /^\d{3}$/.test(par) && nums.length > 40;
   const kws = Object.keys(R.keywords).filter(k => !R.keywords[k].sec.startsWith(n.slice(0, 3) + '.') && new RegExp('\\b' + k.toLowerCase() + '\\b').test(nums.map(x => R.rules[x]).join(' ').toLowerCase())).slice(0, 16);
-  return `<div class="kicker">Regel · ${esc(R.titles[n.slice(0, 3)] || '')}</div><h1>${n}</h1>
-    <div class="actions"><a class="btn primary" href="#/x/${enc('rule:' + n)}">Interagiert mit …</a><a class="btn" href="#/regeln/${n.slice(0, 3)}/${n}">Im Regelwerk</a><button class="btn" data-act="share">Teilen</button></div>` +
-    (big ? `<div class="list">${nums.filter(x => /^\d{3}(\.\d+)?$/.test(x)).map(x => `<a class="item" href="#/rule/${x}"><span class="main"><span class="t">${x} ${esc(R.rules[x].split('\n')[0].slice(0, 80))}</span></span></a>`).join('')}</div>`
+  return `<div class="kicker">${t('rule')} · ${esc(R.titles[n.slice(0, 3)] || '')}</div><h1>${n}</h1>
+    <div class="actions"><a class="btn primary" href="#/x/${enc('rule:' + n)}">${t('interactsWith')}</a><a class="btn" href="#/regeln/${n.slice(0, 3)}/${n}">${t('r.inBook')}</a><button class="btn" data-act="share">${t('share')}</button></div>` +
+    (big ? `<div class="list" lang="en">${nums.filter(x => /^\d{3}(\.\d+)?$/.test(x)).map(x => `<a class="item" href="#/rule/${x}"><span class="main"><span class="t">${x} ${esc(R.rules[x].split('\n')[0].slice(0, 80))}</span></span></a>`).join('')}</div>`
       : nums.map(x => ruleHTML(x, { focus: x === n && n !== par })).join('')) +
-    (kws.length ? `<h2>Erwähnte Keywords</h2><div class="chips">${kws.map(k => `<a class="chip" href="#/kw/${enc(k)}">${esc(kwLabel(k))}</a>`).join('')}</div>` : '');
+    (kws.length ? `<h2>${t('r.mentionedKw')}</h2><div class="chips">${kws.map(k => `<a class="chip" href="#/kw/${enc(k)}">${esc(kwLabel(k))}</a>`).join('')}</div>` : '');
 }
 function pGl() {
-  const g = route.g; if (!R.glossary[g]) return '<p class="empty">Begriff nicht gefunden.</p>';
-  pushRecent('#/gl/' + enc(g), g, 'Glossar');
-  return `<div class="kicker">Glossar</div><h1>${esc(g)}</h1><div class="rule">${L(R.glossary[g], { self: 'gl:' + g }).replace(/\n/g, '<br>')}</div>
-    <div class="actions"><a class="btn" href="#/regeln/glossar">Ganzes Glossar</a><button class="btn" data-act="share">Teilen</button></div>`;
+  const g = route.g; if (!R.glossary[g]) return `<p class="empty">${t('g.notFound')}</p>`;
+  pushRecent('#/gl/' + enc(g));
+  return `<div class="kicker">${t('glossary')}</div><h1>${esc(g)}</h1><div class="rule" lang="en">${L(R.glossary[g], { self: 'gl:' + g }).replace(/\n/g, '<br>')}</div>
+    <div class="actions"><a class="btn" href="#/regeln/glossar">${t('g.all')}</a><button class="btn" data-act="share">${t('share')}</button></div>`;
 }
 
 /* --- interaction --- */
-function thing(id) {      // -> {kws, rule, card(index row), label, kind}
+function thing(id) {      // -> {kws, rule, name, label, kind}
   if (!id) return null;
-  const [t, ...r] = id.split(':'), v = r.join(':');
-  if (t === 'kw') return { kind: 'Keyword', label: kwLabel(v), sub: v !== kwLabel(v) ? v : (R.keywords[v] ? R.keywords[v].sec : ''), kws: R.keywords[v] ? [v] : [], aw: !R.keywords[v] ? v : null };
-  if (t === 'rule') return { kind: 'Regel', label: v, sub: (R.titles[v.slice(0, 3)] || ''), kws: [], rule: v };
-  if (t === 'card') {
-    const i = cardIdx(v); if (i == null) return { kind: 'Karte', label: v, kws: [], name: v };
+  const [ty, ...r] = id.split(':'), v = r.join(':');
+  if (ty === 'kw') return { kind: t('kind.kw'), label: kwLabel(v), sub: v !== kwLabel(v) ? v : (R.keywords[v] ? R.keywords[v].sec : ''), kws: R.keywords[v] ? [v] : [], aw: !R.keywords[v] ? v : null };
+  if (ty === 'rule') return { kind: t('kind.rule'), label: v, sub: (R.titles[v.slice(0, 3)] || ''), kws: [], rule: v };
+  if (ty === 'card') {
+    const i = cardIdx(v); if (i == null) return { kind: t('kind.card'), label: v, kws: [], name: v };
     const k = rowKws(i);
-    return { kind: 'Karte', label: locName(i, settings.lang), sub: IDX.cards[i][1], name: IDX.cards[i][0], own: k.own, ment: k.ment, kws: k.own.concat(k.ment).filter(x => R.keywords[x]) };
+    return { kind: t('kind.card'), label: locName(i, settings.lang), sub: IDX.cards[i][1], name: IDX.cards[i][0], own: k.own, ment: k.ment, kws: k.own.concat(k.ment).filter(x => R.keywords[x]) };
   }
   return null;
 }
 function sideHTML(id, which) {
-  const t = thing(id);
-  if (!t) return `<button class="side empty" data-act="pick" data-side="${which}">+ wählen</button>`;
-  const chips = t.own ? t.own.map(k => `<span class="chip sm">${esc(kwLabel(k))}</span>`).concat(t.ment.map(k => `<span class="chip sm m">${esc(kwLabel(k))}</span>`)).join('') : '';
-  return `<button class="side" data-act="pick" data-side="${which}"><span class="k">${t.kind}</span><b>${esc(t.label)}</b>${t.sub ? `<span class="sub" style="display:block;margin:2px 0 0;font-size:12.5px">${esc(t.sub)}</span>` : ''}${chips ? `<span class="chips">${chips}</span>` : ''}</button>`;
+  const th = thing(id);
+  if (!th) return `<button class="side empty" data-act="pick" data-side="${which}">${t('x.pick')}</button>`;
+  const chips = th.own ? th.own.map(k => `<span class="chip sm">${esc(kwLabel(k))}</span>`).concat(th.ment.map(k => `<span class="chip sm m">${esc(kwLabel(k))}</span>`)).join('') : '';
+  return `<button class="side" data-act="pick" data-side="${which}"><span class="k">${th.kind}</span><b>${esc(th.label)}</b>${th.sub ? `<span class="sub" style="display:block;margin:2px 0 0;font-size:12.5px">${esc(th.sub)}</span>` : ''}${chips ? `<span class="chips">${chips}</span>` : ''}</button>`;
+}
+/* reason tokens from logic.js: key \u0001 arg \u0001 arg */
+function whyText(w) {
+  const [k, a, b] = w.split('\u0001'), lab = x => x == null ? '' : esc(R.keywords[x] ? kwLabel(x) : x);
+  return t('why.' + k, { a: lab(a), b: lab(b) });
 }
 function pX() {
   const a = route.a, b = route.b, picking = route.pick || (!a ? 'a' : !b ? 'b' : null);
-  let h = `<div class="kicker">Interaktion</div><div class="pair">${sideHTML(a, 'a')}<span class="times">×</span>${sideHTML(b, 'b')}</div>`;
+  let h = `<div class="kicker">${t('crumb.x')}</div><div class="pair">${sideHTML(a, 'a')}<span class="times">×</span>${sideHTML(b, 'b')}</div>`;
   if (picking) {
     const pq = route.pq || '';
-    h += `<input id="pickq" class="field" placeholder="${picking === 'a' ? 'Erste' : 'Zweite'} Seite: Karte, Keyword oder Regelnummer" value="${esc(pq)}" autocomplete="off">`;
+    h += `<input id="pickq" class="field" placeholder="${esc(t(picking === 'a' ? 'x.phA' : 'x.phB'))}" value="${esc(pq)}" autocomplete="off">`;
     h += `<div id="pickres">${pickResults(pq)}</div>`;
     return h;
   }
   const A = thing(a), B = thing(b);
-  pushRecent(`#/x/${enc(a)}/${enc(b)}`, `${A.label} × ${B.label}`, 'Interaktion');
-  [A, B].forEach(t => { if (t.name && !cache[t.name.toLowerCase()]) loadCardThenRender(t.name); });
+  pushRecent(`#/x/${enc(a)}/${enc(b)}`);
+  [A, B].forEach(th => { if (th.name && !cache[th.name.toLowerCase()]) loadCardThenRender(th.name); });
   const ranked = RB.interact(A, B);
   const lim = route.more ? 30 : 8;
   if (!ranked.length) {
-    h += `<p class="hint">Keine Regeln gefunden. ${[A, B].filter(t => t.kind === 'Karte' && !t.kws.length).map(t => `„${esc(t.label)}“ hat keine Keywords mit eigener Regel – die Wechselwirkung ergibt sich aus dem Kartentext.`).join(' ')}</p>`;
+    h += `<p class="hint">${t('x.none')} ${[A, B].filter(th => th.name && !th.kws.length).map(th => t('x.noKw', { name: esc(th.label) })).join(' ')}</p>`;
   } else {
-    h += `<h2>Möglicherweise relevante Regeln</h2><div class="ranked">${ranked.slice(0, lim).map(r => `<div class="rr"><div class="why">${r.why.slice(0, 2).map(w => `<span>${esc(w)}</span>`).join('')}</div>${ruleHTML(r.n)}</div>`).join('')}</div>` +
-      (ranked.length > lim ? `<button class="btn block ghost" data-act="more">Weitere ${ranked.length - lim} Regeln</button>` : '') +
-      `<p class="note">Rangfolge nach Querverweisen und gemeinsamen Begriffen – ein Hinweis, keine Entscheidung. Verbindlich sind die vollständigen Regeln.</p>`;
+    h += `<h2>${t('x.ranked')}</h2><div class="ranked">${ranked.slice(0, lim).map(r => `<div class="rr"><div class="why">${r.why.slice(0, 2).map(w => `<span>${whyText(w)}</span>`).join('')}</div>${ruleHTML(r.n)}</div>`).join('')}</div>` +
+      (ranked.length > lim ? `<button class="btn block ghost" data-act="more">${t('x.more', { n: ranked.length - lim })}</button>` : '') +
+      `<p class="note">${t('x.note')}</p>`;
   }
   // rulings that mention the other side
   const rul = [];
@@ -426,46 +477,47 @@ function pX() {
     const c = x.name && cache[x.name.toLowerCase()]; if (!c) return;
     if (c.rulings == null) { getRulings(c).then(() => route.p === 'x' && render()); return; }
     const terms = (y.kws || []).concat(y.aw ? [y.aw] : []).map(k => k.toLowerCase()).concat(y.name ? [y.name.toLowerCase()] : []).concat(y.rule ? [y.rule] : []);
-    c.rulings.filter(r => terms.some(t => r.t.toLowerCase().includes(t))).forEach(r => rul.push([x.label, r]));
+    c.rulings.filter(r => terms.some(tt => r.t.toLowerCase().includes(tt))).forEach(r => rul.push([x.label, r]));
   });
-  if (rul.length) h += `<h2>Rulings</h2><div class="list" style="padding:0 12px">${rul.map(([who, r]) => `<div class="ruling"><small>${esc(who)} · ${esc(r.d)}</small>${L(r.t)}</div>`).join('')}</div>`;
+  if (rul.length) h += `<h2>${t('rulings')}</h2><div class="list" style="padding:0 12px">${rul.map(([who, r]) => `<div class="ruling"><small>${esc(who)} · ${esc(r.d)}</small><span lang="en">${L(r.t)}</span></div>`).join('')}</div>`;
   const secs = [...new Set(A.kws.concat(B.kws))];
-  if (secs.length || A.rule || B.rule) h += `<h2>Vollständige Abschnitte</h2>` + secs.map(k => `<details class="box"><summary>${esc(k)} · ${R.keywords[k].sec}</summary><div class="in">${RB.section(R.keywords[k].sec).map(n => ruleHTML(n, { self: 'kw:' + k })).join('')}</div></details>`).join('') +
-    [A.rule, B.rule].filter(Boolean).map(n => `<details class="box"><summary>Regel ${n}</summary><div class="in">${RB.subtree(/^\d{3}\.\d+[a-z]$/.test(n) ? RB.parentOf(n) : n).slice(0, 60).map(x => ruleHTML(x, { focus: x === n })).join('')}</div></details>`).join('');
-  h += `<div class="actions"><button class="btn" data-act="swap">Seiten tauschen</button><button class="btn" data-act="share">Teilen</button></div>`;
+  if (secs.length || A.rule || B.rule) h += `<h2>${t('x.sections')}</h2>` + secs.map(k => `<details class="box"><summary>${esc(kwLabel(k))} · ${R.keywords[k].sec}</summary><div class="in">${RB.section(R.keywords[k].sec).map(n => ruleHTML(n, { self: 'kw:' + k })).join('')}</div></details>`).join('') +
+    [A.rule, B.rule].filter(Boolean).map(n => `<details class="box"><summary>${t('ruleN', { n })}</summary><div class="in">${RB.subtree(/^\d{3}\.\d+[a-z]$/.test(n) ? RB.parentOf(n) : n).slice(0, 60).map(x => ruleHTML(x, { focus: x === n })).join('')}</div></details>`).join('');
+  h += `<div class="actions"><button class="btn" data-act="swap">${t('x.swap')}</button><button class="btn" data-act="share">${t('share')}</button></div>`;
   return h;
 }
 function pickResults(q) {
   if (!q || q.trim().length < 1) {
-    const sug = recent.filter(r => /^#\/(card|kw|rule)\//.test(r.id)).slice(0, 8);
-    return sug.length ? `<h2>Zuletzt angesehen</h2><div class="list">${sug.map(r => { const id = r.id.replace(/^#\/(card|kw|rule)\//, (m, t) => t + ':'); return `<button class="item" data-pickid="${esc(decodeURIComponent(id))}"><span class="main"><span class="t">${esc(r.label)}</span><span class="s">${esc(r.sub || '')}</span></span></button>`; }).join('')}</div>` : '<p class="hint">Suche eine Karte, ein Keyword (auch deutsch) oder eine Regelnummer.</p>';
+    const sug = recent.filter(r => /^#\/(card|kw|rule)\//.test(r)).slice(0, 8);
+    return sug.length ? `<h2>${t('home.recent')}</h2><div class="list">${sug.map(r => { const id = decodeURIComponent(r.replace(/^#\/(card|kw|rule)\//, (m, ty) => ty + ':')), lb = recentLabel(r); return `<button class="item" data-pickid="${esc(id)}"><span class="main"><span class="t">${esc(lb.label)}</span><span class="s">${esc(lb.sub || '')}</span></span></button>`; }).join('')}</div>` : `<p class="hint">${t('x.pickHint')}</p>`;
   }
   let h = '';
-  if (/^\d{3}(\.\d+[a-z]?)?$/.test(q.trim()) && R.rules[q.trim()]) h += `<div class="list"><button class="item" data-pickid="rule:${q.trim()}"><span class="main"><span class="t">Regel ${q.trim()}</span><span class="s">${esc(R.rules[q.trim()].slice(0, 90))}</span></span></button></div>`;
+  const s = q.trim();
+  if (/^\d{3}(\.\d+[a-z]?)?$/.test(s) && R.rules[s]) h += `<div class="list"><button class="item" data-pickid="rule:${s}"><span class="main"><span class="t">${t('ruleN', { n: s })}</span><span class="s">${esc(R.rules[s].slice(0, 90))}</span></span></button></div>`;
   const ks = kwSearch(q, 6);
-  if (ks.length) h += `<h2>Keywords</h2><div class="list">${ks.map(x => `<button class="item" data-pickid="kw:${esc(x.k)}"><span class="main"><span class="t">${esc(x.k)}</span><span class="s">${esc(kwName(x.k, x.via !== 'en' ? x.via : settings.lang) || '')}</span></span></button>`).join('')}</div>`;
+  if (ks.length) h += `<h2>${t('keywords')}</h2><div class="list">${ks.map(x => `<button class="item" data-pickid="kw:${esc(x.k)}"><span class="main"><span class="t">${esc(x.k)}</span><span class="s">${esc(kwName(x.k, x.via !== 'en' ? x.via : settings.lang) || '')}</span></span></button>`).join('')}</div>`;
   const cs = RB.searchCards(IDX, q, 10);
-  if (cs.length) h += `<h2>Karten</h2><div class="list">${cs.map(x => `<button class="item" data-pickid="card:${esc(IDX.cards[x.i][0])}"><span class="main"><span class="t">${esc(x.lang !== 'en' ? x.name : locName(x.i, settings.lang))}</span><span class="s">${esc(IDX.cards[x.i][0] + ' · ' + IDX.cards[x.i][1])}</span></span></button>`).join('')}</div>`;
-  return h || '<p class="hint">Nichts gefunden.</p>';
+  if (cs.length) h += `<h2>${t('cards')}</h2><div class="list">${cs.map(x => `<button class="item" data-pickid="card:${esc(IDX.cards[x.i][0])}"><span class="main"><span class="t">${esc(x.lang !== 'en' ? x.name : locName(x.i, settings.lang))}</span><span class="s">${esc(IDX.cards[x.i][0] + ' · ' + IDX.cards[x.i][1])}</span></span></button>`).join('')}</div>`;
+  return h || `<p class="hint">${t('s.noneShort')}</p>`;
 }
 
 /* --- rulebook --- */
 function pBook() {
   if (!route.ch) {
     const chapters = R.order.filter(n => /^\d{3}$/.test(n));
-    return `<div class="kicker">Comprehensive Rules · ${esc(R.effective)}</div><h1>Regelwerk</h1><p class="sub">Englisch, verbindlich.</p>` +
-      Object.entries(R.sections).map(([s, name]) => `<details class="box"><summary>${s}. ${esc(name)}</summary><div class="list">${chapters.filter(c => c[0] === s).map(c => `<a class="item" href="#/regeln/${c}"><span class="main"><span class="t">${c}. ${esc(R.rules[c])}</span></span><span class="r">›</span></a>`).join('')}</div></details>`).join('') +
-      `<div class="list" style="margin-top:8px"><a class="item" href="#/regeln/glossar"><span class="main"><span class="t">Glossar</span><span class="s">${Object.keys(R.glossary).length} Begriffe</span></span><span class="r">›</span></a></div>`;
+    return `<div class="kicker">Comprehensive Rules · ${esc(R.effective)}</div><h1>${t('b.title')}</h1><p class="sub">${t('b.sub')}</p>` +
+      Object.entries(R.sections).map(([s, name]) => `<details class="box" lang="en"><summary>${s}. ${esc(name)}</summary><div class="list">${chapters.filter(c => c[0] === s).map(c => `<a class="item" href="#/regeln/${c}"><span class="main"><span class="t">${c}. ${esc(R.rules[c])}</span></span><span class="r">›</span></a>`).join('')}</div></details>`).join('') +
+      `<div class="list" style="margin-top:8px"><a class="item" href="#/regeln/glossar"><span class="main"><span class="t">${t('glossary')}</span><span class="s">${t('b.terms', { n: num(Object.keys(R.glossary).length) })}</span></span><span class="r">›</span></a></div>`;
   }
   if (route.ch === 'glossar') {
-    const terms = Object.keys(R.glossary), letters = [...new Set(terms.map(t => t[0].toUpperCase()))];
-    return `<h1>Glossar</h1><div class="toc">${letters.map(l => `<a class="chip sm" data-jump="g-${l}">${l}</a>`).join('')}</div>` +
-      terms.map((t, i) => `${i === 0 || t[0].toUpperCase() !== terms[i - 1][0].toUpperCase() ? `<h2 id="g-${t[0].toUpperCase()}">${t[0].toUpperCase()}</h2>` : ''}<div class="rule"><a class="num" href="#/gl/${enc(t)}">${esc(t)}</a><br>${L(R.glossary[t], { self: 'gl:' + t }).replace(/\n/g, '<br>')}</div>`).join('');
+    const terms = Object.keys(R.glossary), letters = [...new Set(terms.map(x => x[0].toUpperCase()))];
+    return `<h1>${t('glossary')}</h1><div class="toc">${letters.map(l => `<a class="chip sm" data-jump="g-${l}">${l}</a>`).join('')}</div>` +
+      terms.map((x, i) => `${i === 0 || x[0].toUpperCase() !== terms[i - 1][0].toUpperCase() ? `<h2 id="g-${x[0].toUpperCase()}">${x[0].toUpperCase()}</h2>` : ''}<div class="rule" lang="en"><a class="num" href="#/gl/${enc(x)}">${esc(x)}</a><br>${L(R.glossary[x], { self: 'gl:' + x }).replace(/\n/g, '<br>')}</div>`).join('');
   }
-  const ch = route.ch; if (!R.rules[ch]) return '<p class="empty">Kapitel nicht gefunden.</p>';
+  const ch = route.ch; if (!R.rules[ch]) return `<p class="empty">${t('b.notFound')}</p>`;
   const nums = RB.subtree(ch), subs = nums.filter(n => /^\d{3}\.\d+$/.test(n)), all = R.order.filter(n => /^\d{3}$/.test(n)), i = all.indexOf(ch);
-  return `<div class="kicker">${ch[0]}. ${esc(R.sections[ch[0]] || '')}</div><h1>${ch}. ${esc(R.rules[ch])}</h1>` +
-    (subs.length > 12 ? `<details class="box"><summary>Inhalt (${subs.length})</summary><div class="list">${subs.map(n => { const t = R.rules[n].split('\n')[0]; return `<button class="item" data-jump="r-${n}"><span class="main"><span class="t">${n} ${esc(t.length < 64 ? t : t.slice(0, 64) + '…')}</span></span></button>`; }).join('')}</div></details>` : '') +
+  return `<div class="kicker">${ch[0]}. ${esc(R.sections[ch[0]] || '')}</div><h1 lang="en">${ch}. ${esc(R.rules[ch])}</h1>` +
+    (subs.length > 12 ? `<details class="box"><summary>${t('b.toc', { n: subs.length })}</summary><div class="list" lang="en">${subs.map(n => { const tx = R.rules[n].split('\n')[0]; return `<button class="item" data-jump="r-${n}"><span class="main"><span class="t">${n} ${esc(tx.length < 64 ? tx : tx.slice(0, 64) + '…')}</span></span></button>`; }).join('')}</div></details>` : '') +
     nums.filter(n => n !== ch).map(n => ruleHTML(n, { focus: n === route.focus })).join('') +
     `<div class="pager">${i > 0 ? `<a class="chip" href="#/regeln/${all[i - 1]}">‹ ${all[i - 1]}</a>` : '<span></span>'}${i < all.length - 1 ? `<a class="chip" href="#/regeln/${all[i + 1]}">${all[i + 1]} ›</a>` : ''}</div>`;
 }
@@ -475,46 +527,51 @@ function jumpTo(id) { const el = document.getElementById(id); if (el) window.scr
 function pKeywords() {
   const f = route.kf || 'ability';
   const list = f === 'aw' ? ABILITY_WORDS.slice().sort() : Object.keys(R.keywords).filter(k => R.keywords[k].kind === f).sort();
-  return `<h1>Keywords</h1><div class="seg"><button data-act="kf" data-v="ability" class="${f === 'ability' ? 'on' : ''}">Abilities</button><button data-act="kf" data-v="action" class="${f === 'action' ? 'on' : ''}">Actions</button><button data-act="kf" data-v="aw" class="${f === 'aw' ? 'on' : ''}">Ability Words</button></div>
+  return `<h1>${t('keywords')}</h1><div class="seg"><button data-act="kf" data-v="ability" class="${f === 'ability' ? 'on' : ''}">${t('kw.abilities')}</button><button data-act="kf" data-v="action" class="${f === 'action' ? 'on' : ''}">${t('kw.actions')}</button><button data-act="kf" data-v="aw" class="${f === 'aw' ? 'on' : ''}">${t('kw.aw')}</button></div>
     <div class="list">${list.map(k => kwRow(k)).join('')}</div>`;
 }
 
 /* --- decks --- */
+const deckCount = d => d.entries.reduce((a, e) => a + e.count, 0);
 function pDecks() {
-  return `<h1>Decks</h1>` + (decks.length ? `<div class="list">${decks.map(d => `<a class="item" href="#/deck/${d.id}"><span class="main"><span class="t">${esc(d.name)}</span><span class="s">${d.entries.reduce((a, e) => a + e.count, 0)} Karten${d.cmd ? ' · ' + esc(d.cmd) : ''}</span></span><span class="r">›</span></a>`).join('')}</div>` : '<p class="hint">Noch keine Decks.</p>') +
-    `<a class="btn primary block" href="#/import">Decklist importieren</a>`;
+  return `<h1>${t('d.title')}</h1>` + (decks.length ? `<div class="list">${decks.map(d => `<a class="item" href="#/deck/${d.id}"><span class="main"><span class="t">${esc(d.name)}</span><span class="s">${t('d.cards', { n: deckCount(d) })}${d.cmd ? ' · ' + esc(d.cmd) : ''}</span></span><span class="r">›</span></a>`).join('')}</div>` : `<p class="hint">${t('d.none')}</p>`) +
+    `<a class="btn primary block" href="#/import">${t('d.import')}</a>`;
 }
 function pImport() {
-  return `<h1>Deck importieren</h1><p class="hint">Eine Karte pro Zeile – Archidekt, Moxfield, Arena oder einfach Namen. Kategorien wie <span class="kbd">[Commander]</span> werden erkannt.</p>
-    <input id="dname" class="field" placeholder="Name des Decks"><textarea id="dtext" placeholder="1x Muldrotha, the Gravetide (ecc) 128 [Commander]&#10;1x Sol Ring (c19) 221 [Ramp]&#10;…"></textarea>
-    <button class="btn primary block" data-act="doimport">Importieren</button><p id="istat" class="hint"></p>`;
+  return `<h1>${t('i.title')}</h1><p class="hint">${t('i.hint', { ex: '<span class="kbd">[Commander]</span>' })}</p>
+    <input id="dname" class="field" placeholder="${esc(t('i.name'))}"><textarea id="dtext" placeholder="1x Muldrotha, the Gravetide (ecc) 128 [Commander]&#10;1x Sol Ring (c19) 221 [Ramp]&#10;…"></textarea>
+    <button class="btn primary block" data-act="doimport">${t('i.btn')}</button><p id="istat" class="hint"></p>`;
 }
-const TYPES = [['Creature', 'Kreaturen'], ['Planeswalker', 'Planeswalker'], ['Battle', 'Kämpfe'], ['Instant', 'Spontanzauber'], ['Sorcery', 'Hexereien'], ['Artifact', 'Artefakte'], ['Enchantment', 'Verzauberungen'], ['Land', 'Länder']];
+const TYPES = ['Creature', 'Planeswalker', 'Battle', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Land'];
+function syncText(s) { return Array.isArray(s) ? t(s[0], s[1]) : ''; }
 function pDeck() {
-  const d = decks.find(x => x.id === route.id); if (!d) return '<p class="empty">Deck nicht gefunden.</p>';
+  const d = decks.find(x => x.id === route.id); if (!d) return `<p class="empty">${t('d.notFound')}</p>`;
   const tab = route.tab;
   const ents = d.entries.map(e => Object.assign({ i: cardIdx(e.name) }, e)).filter(e => e.i != null);
-  let h = `<div class="kicker">Deck</div><h1>${esc(d.name)}</h1><p class="sub">${ents.reduce((a, e) => a + e.count, 0)} Karten${d.cmd ? ' · Commander: ' + esc(d.cmd) : ''}${d.sync ? ' · <span class="spin"></span>' + esc(d.sync) : ''}</p>
-    <div class="seg"><a class="${tab === 'regeln' ? 'on' : ''}" href="#/deck/${d.id}/regeln" data-replace="1" style="flex:1;text-align:center;padding:8px;border-radius:8px;font-weight:600;color:${tab === 'regeln' ? 'var(--ink);background:var(--bg3)' : 'var(--mut)'}">Regeln im Deck</a><a href="#/deck/${d.id}/karten" data-replace="1" style="flex:1;text-align:center;padding:8px;border-radius:8px;font-weight:600;color:${tab === 'karten' ? 'var(--ink);background:var(--bg3)' : 'var(--mut)'}">Karten</a></div>`;
+  const segStyle = on => `flex:1;text-align:center;padding:8px;border-radius:8px;font-weight:600;color:${on ? 'var(--ink);background:var(--bg3)' : 'var(--mut)'}`;
+  const cmd = d.cmd && cardIdx(d.cmd) != null ? locName(cardIdx(d.cmd), settings.lang) : d.cmd;
+  let h = `<div class="kicker">${t('d.kicker')}</div><h1>${esc(d.name)}</h1><p class="sub">${t('d.cards', { n: ents.reduce((a, e) => a + e.count, 0) })}${cmd ? ' · ' + t('d.commander', { name: esc(cmd) }) : ''}${d.sync ? ' · <span class="spin"></span>' + esc(syncText(d.sync)) : ''}</p>
+    <div class="seg"><a href="#/deck/${d.id}/regeln" data-replace="1" style="${segStyle(tab === 'regeln')}">${t('d.tabRules')}</a><a href="#/deck/${d.id}/karten" data-replace="1" style="${segStyle(tab === 'karten')}">${t('d.tabCards')}</a></div>`;
   if (tab === 'regeln') {
     const own = {}, ment = {};
     ents.filter(e => e.section !== 'Sideboard').forEach(e => { const k = rowKws(e.i); k.own.forEach(x => own[x] = (own[x] || 0) + e.count); k.ment.forEach(x => ment[x] = (ment[x] || 0) + e.count); });
     Object.keys(own).forEach(k => delete ment[k]);
     const chips = (o, m) => Object.entries(o).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k, n]) => `<a class="chip${m ? ' m' : ''}" href="#/kw/${enc(k)}">${esc(kwLabel(k))} <b>${n}</b></a>`).join('');
-    h += (Object.keys(own).length ? `<h2>Keywords der Karten</h2><div class="chips">${chips(own)}</div>` : '') +
-      (Object.keys(ment).length ? `<h2>Im Text erwähnt oder verliehen</h2><div class="chips">${chips(ment, 1)}</div>` : '');
+    h += (Object.keys(own).length ? `<h2>${t('d.kwOwn')}</h2><div class="chips">${chips(own)}</div>` : '') +
+      (Object.keys(ment).length ? `<h2>${t('d.kwMent')}</h2><div class="chips">${chips(ment, 1)}</div>` : '');
   } else {
     const g = {};
-    ents.forEach(e => { const t = IDX.cards[e.i][1]; const grp = e.section === 'Commander' ? 'Commander' : e.section === 'Sideboard' ? 'Sideboard' : (TYPES.find(x => t.includes(x[0])) || [0, 'Sonstige'])[1]; (g[grp] = g[grp] || []).push(e); });
-    ['Commander'].concat(TYPES.map(t => t[1]), ['Sonstige', 'Sideboard']).filter(x => g[x]).forEach(x => {
-      h += `<h2>${x} <span class="n">${g[x].reduce((a, e) => a + e.count, 0)}</span></h2><div class="list">${g[x].sort((a, b) => locName(a.i, settings.lang).localeCompare(locName(b.i, settings.lang))).map(e => { const c = IDX.cards[e.i], ln = locName(e.i, settings.lang); return `<a class="item" href="#/card/${enc(c[0])}"><span class="main"><span class="t">${e.count > 1 ? e.count + '× ' : ''}${esc(ln)}</span>${ln !== c[0] ? `<span class="s">${esc(c[0])}</span>` : ''}</span><span class="r">${mana(c[2])}</span></a>`; }).join('')}</div>`;
+    ents.forEach(e => { const ty = IDX.cards[e.i][1]; const grp = e.section === 'Commander' ? 'Commander' : e.section === 'Sideboard' ? 'Sideboard' : (TYPES.find(x => ty.includes(x)) || 'Other'); (g[grp] = g[grp] || []).push(e); });
+    const coll = new Intl.Collator(settings.ui);
+    ['Commander'].concat(TYPES, ['Other', 'Sideboard']).filter(x => g[x]).forEach(x => {
+      h += `<h2>${t('grp.' + x)} <span class="n">${g[x].reduce((a, e) => a + e.count, 0)}</span></h2><div class="list">${g[x].sort((a, b) => coll.compare(locName(a.i, settings.lang), locName(b.i, settings.lang))).map(e => { const c = IDX.cards[e.i], ln = locName(e.i, settings.lang); return `<a class="item" href="#/card/${enc(c[0])}"><span class="main"><span class="t">${e.count > 1 ? e.count + '× ' : ''}${esc(ln)}</span>${ln !== c[0] ? `<span class="s">${esc(c[0])}</span>` : ''}</span><span class="r">${mana(c[2])}</span></a>`; }).join('')}</div>`;
     });
   }
-  return h + `<button class="btn danger block" data-act="deldeck">Deck löschen</button>`;
+  return h + `<button class="btn danger block" data-act="deldeck">${t('d.delete')}</button>`;
 }
 async function importDeck(name, text, status) {
   const { entries, bad } = RB.parseDeck(text);
-  if (!entries.length) throw new Error('Keine Karten erkannt.');
+  if (!entries.length) throw new Error(t('i.noCards'));
   const missing = [];
   // 1) offline: match names against the card index (any language)
   entries.forEach(e => {
@@ -524,7 +581,7 @@ async function importDeck(name, text, status) {
   });
   // 2) online fallback for unknown names (set + number)
   if (missing.length && navigator.onLine) {
-    status('Unbekannte Karten bei Scryfall suchen …');
+    status(t('i.lookup'));
     for (let i = 0; i < missing.length; i += 75) {
       const ids = missing.slice(i, i + 75).map(e => e.set && e.cn ? { set: e.set, collector_number: e.cn } : { name: e.name.split(' // ')[0] });
       const r = await sf('/cards/collection', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ identifiers: ids }) });
@@ -532,7 +589,7 @@ async function importDeck(name, text, status) {
     }
   }
   const ok = entries.filter(e => e.en), lost = entries.filter(e => !e.en).map(e => e.name).concat(bad);
-  const deck = { id: Date.now().toString(36), name: name || 'Deck', created: Date.now(), entries: [] };
+  const deck = { id: Date.now().toString(36), name: name || t('d.default'), created: Date.now(), entries: [] };
   ok.forEach(e => { const x = deck.entries.find(y => y.name === e.en && y.section === e.section); if (x) x.count += e.count; else deck.entries.push({ name: e.en, count: e.count, section: e.section, set: e.set, cn: e.cn }); });
   deck.cmd = (deck.entries.find(e => e.section === 'Commander') || {}).name || '';
   decks.push(deck); LS.set('decks', decks);
@@ -541,10 +598,10 @@ async function importDeck(name, text, status) {
 }
 async function syncDeck(deck) {   // background: card texts, prints in the card language, rulings, images -> offline
   if (!navigator.onLine) return;
-  const set = (m) => { deck.sync = m; if (route.p === 'deck' && route.id === deck.id) render(); };
+  const set = (k, v) => { deck.sync = [k, v]; if (route.p === 'deck' && route.id === deck.id) render(); };
   const todo = deck.entries.filter(e => !cache[e.name.toLowerCase()]);
   for (let i = 0; i < todo.length; i += 75) {
-    set(`Kartentexte ${Math.min(i + 75, todo.length)}/${todo.length}`);
+    set('sync.texts', { a: Math.min(i + 75, todo.length), b: todo.length });
     const r = await sf('/cards/collection', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ identifiers: todo.slice(i, i + 75).map(e => ({ name: e.name.split(' // ')[0] })) }) });
     if (r.ok) (await r.json()).data.forEach(c => { const x = makeCard(c); cache[x.name.toLowerCase()] = x; });
     saveCache();
@@ -553,7 +610,7 @@ async function syncDeck(deck) {   // background: card texts, prints in the card 
   if (l !== 'en') {
     const need = cs.filter(c => c.prints[l] === undefined);
     for (let i = 0; i < need.length; i += 15) {
-      set(`${LANGS[l]}e Ausgaben ${Math.min(i + 15, need.length)}/${need.length}`);
+      set('sync.prints', { lang: LANGS[l], a: Math.min(i + 15, need.length), b: need.length });
       const part = need.slice(i, i + 15), byOid = {}; part.forEach(c => byOid[c.oid] = c);
       let url = `/cards/search?unique=prints&order=released&dir=desc&q=${enc('lang:' + l + ' (' + part.map(c => 'oracleid:' + c.oid).join(' or ') + ')')}`;
       while (url) {
@@ -568,38 +625,54 @@ async function syncDeck(deck) {   // background: card texts, prints in the card 
   }
   prefetchImages(cs.flatMap(c => [c.faces[0].img, c.prints[l] && c.prints[l].faces[0].img]));
   const nr = cs.filter(c => c.rulings == null);
-  for (let i = 0; i < nr.length; i++) { if (i % 10 === 0) set(`Rulings ${i}/${nr.length}`); await getRulings(nr[i]); }
+  for (let i = 0; i < nr.length; i++) { if (i % 10 === 0) set('sync.rulings', { a: i, b: nr.length }); await getRulings(nr[i]); }
   delete deck.sync; LS.set('decks', decks); if (route.p === 'deck') render();
 }
 
 /* --- settings --- */
 function pSettings() {
   const kb = Math.round(JSON.stringify(localStorage).length / 1024);
-  return `<h1>Einstellungen</h1><h2>Kartensprache</h2><div class="list">${Object.keys(LANGS).map(l => `<label class="opt"><input type="radio" name="lang" value="${l}" ${settings.lang === l ? 'checked' : ''}> ${LANGS[l]}</label>`).join('')}</div>
-    <h2>Suche in diesen Sprachen</h2><div class="list">${Object.keys(LANGS).filter(l => l !== 'en').map(l => `<label class="opt"><input type="checkbox" name="sl" value="${l}" ${settings.search.includes(l) ? 'checked' : ''}> ${LANGS[l]}</label>`).join('')}</div>
-    <p class="hint">Englisch wird immer durchsucht. Jede Sprache lädt einmalig ca. 0,1–0,3 MB.</p>
-    <h2>Speicher</h2><p class="hint">${Object.keys(cache).length} Karten gespeichert · ${kb} KB</p><button class="btn block" data-act="clearcache">Karten-Cache leeren</button>
-    <p class="foot">Regelbuch ${VERSION} · Regeln ${esc(R.effective)} · ${IDX.cards.length.toLocaleString('de-DE')} Karten im Index.<br>Inoffizielles Fan-Werkzeug. Magic: The Gathering ist eine Marke von Wizards of the Coast. Kartendaten und Bilder: Scryfall.</p>`;
+  const autoUI = LOCALES[detectUI()], autoCard = LANGS[prefs.ui && LANGS[prefs.ui] ? prefs.ui : detectCard()];
+  const radio = (name, val, label, on) => `<label class="opt"><input type="radio" name="${name}" value="${val}" ${on ? 'checked' : ''}> ${label}</label>`;
+  return `<h1>${t('settings')}</h1>
+    <h2>${t('set.ui')}</h2><div class="list">${radio('ui', '', esc(t('set.uiAuto', { lang: autoUI })), !prefs.ui)}${Object.keys(LOCALES).map(l => radio('ui', l, esc(LOCALES[l]), prefs.ui === l)).join('')}</div>
+    <h2>${t('set.cardLang')}</h2><div class="list">${radio('lang', '', esc(t('set.cardAuto', { lang: autoCard })), !prefs.lang)}${Object.keys(LANGS).map(l => radio('lang', l, esc(LANGS[l]), prefs.lang === l)).join('')}</div>
+    <h2>${t('set.search')}</h2><div class="list">${Object.keys(LANGS).filter(l => l !== 'en').map(l => `<label class="opt"><input type="checkbox" name="sl" value="${l}" ${settings.search.includes(l) ? 'checked' : ''}> ${LANGS[l]}</label>`).join('')}</div>
+    <p class="hint">${t('set.searchHint')}</p>
+    <h2>${t('set.storage')}</h2><p class="hint">${t('set.stored', { n: num(Object.keys(cache).length), kb: num(kb) })}</p><button class="btn block" data-act="clearcache">${t('set.clear')}</button>
+    <p class="foot">${t('set.foot', { v: VERSION, date: esc(R.effective), n: num(IDX.cards.length) })}</p>`;
 }
 
 /* ---------- render ---------- */
-const CRUMB = { home: '', search: 'Suche', card: 'Karte', kw: 'Keyword', rule: 'Regel', gl: 'Glossar', x: 'Interaktion', book: 'Regelwerk', keywords: 'Keywords', decks: 'Decks', deck: 'Deck', import: 'Import', einstellungen: 'Einstellungen' };
+const CRUMB = { search: 'crumb.search', card: 'crumb.card', kw: 'crumb.kw', rule: 'crumb.rule', gl: 'crumb.gl', x: 'crumb.x', book: 'crumb.book', keywords: 'crumb.keywords', decks: 'crumb.decks', deck: 'crumb.deck', import: 'crumb.import', einstellungen: 'crumb.settings' };
 let typing = false;
+function chrome() {           // static shell strings
+  document.documentElement.lang = settings.ui;
+  document.title = t('app');
+  $('#logo').textContent = t('app');
+  $('#q').placeholder = t('searchPh');
+  $('#back').setAttribute('aria-label', t('back'));
+  $('#langBtn').setAttribute('aria-label', t('cardLangBtn'));
+  $('#langBtn').textContent = SHORT[settings.lang];
+}
 function render() {
   const prev = route; route = parse(location.hash);
-  if (prev && prev.p === route.p && JSON.stringify(Object.assign({}, prev, { more: 0, oracle: 0, pick: 0, pq: 0, kf: 0 })) === JSON.stringify(Object.assign({}, route, { more: 0, oracle: 0, pick: 0, pq: 0, kf: 0 }))) {
-    ['more', 'oracle', 'pick', 'pq', 'kf'].forEach(k => { if (prev[k]) route[k] = prev[k]; });
-  }
+  const KEEP = ['more', 'oracle', 'pick', 'pq', 'kf'];
+  const strip = r => { const o = Object.assign({}, r); KEEP.forEach(k => delete o[k]); return JSON.stringify(o); };
+  if (prev && strip(prev) === strip(route)) KEEP.forEach(k => { if (prev[k]) route[k] = prev[k]; });
   $('#back').hidden = route.p === 'home';
-  $('#crumb').textContent = CRUMB[route.p] || '';
-  $('#langBtn').textContent = SHORT[settings.lang];
+  if (!STR.en) { $('#view').innerHTML = '<p class="empty"><span class="spin"></span></p>'; return; }
+  chrome();
+  $('#crumb').textContent = CRUMB[route.p] ? t(CRUMB[route.p]) : '';
   if (!typing) $('#q').value = route.p === 'search' ? route.q : '';
-  if (!R || !IDX) { $('#view').innerHTML = '<p class="empty"><span class="spin"></span>Daten laden …</p>'; return; }
+  if (!R || !IDX) { $('#view').innerHTML = `<p class="empty"><span class="spin"></span>${t('loadingData')}</p>`; return; }
   const fn = { home: pHome, search: pSearch, card: pCard, kw: pKw, rule: pRule, gl: pGl, x: pX, book: pBook, keywords: pKeywords, decks: pDecks, deck: pDeck, import: pImport, einstellungen: pSettings }[route.p] || pHome;
   $('#view').innerHTML = fn();
   if (route.p === 'book' && route.focus) requestAnimationFrame(() => jumpTo('r-' + route.focus));
   if (route.p === 'x' && (route.pick || !route.a || !route.b) && !typing) { const pi = $('#pickq'); if (pi && !('ontouchstart' in window)) pi.focus(); }
 }
+async function setUI(l) { if (l) prefs.ui = l; else delete prefs.ui; savePrefs(); await loadLocale(settings.ui); await loadLang(settings.lang); render(); }
+async function setCardLang(l) { if (l) prefs.lang = l; else delete prefs.lang; savePrefs(); await loadLang(settings.lang); if (route.p === 'card') route.lang = null; render(); }
 
 /* ---------- events ---------- */
 document.addEventListener('click', async e => {
@@ -613,10 +686,13 @@ document.addEventListener('click', async e => {
   if (a.id === 'back') return history.length > 1 ? history.back() : go('#/');
   if (a.id === 'langBtn') {
     const pc = $('.pop-card');
-    pc.innerHTML = `<h3>Kartensprache</h3><div class="chips" style="margin-top:8px">${Object.keys(LANGS).map(l => `<button class="chip${l === settings.lang ? ' on' : ''}" data-setlang="${l}">${LANGS[l]}</button>`).join('')}</div><p class="hint">Regeln bleiben englisch (verbindlich). <a href="#/einstellungen">Mehr Einstellungen</a></p>`;
+    pc.innerHTML = `<h3>${t('set.cardLang')}</h3><div class="chips" style="margin-top:8px">${Object.keys(LANGS).map(l => `<button class="chip${l === settings.lang ? ' on' : ''}" data-setlang="${l}">${LANGS[l]}</button>`).join('')}</div>
+      <h3 style="margin-top:16px">${t('set.ui')}</h3><div class="chips" style="margin-top:8px">${Object.keys(LOCALES).map(l => `<button class="chip${l === settings.ui ? ' on' : ''}" data-setui="${l}">${LOCALES[l]}</button>`).join('')}</div>
+      <p class="hint">${t('pop.langHint')} <a href="#/einstellungen">${t('pop.more')}</a></p>`;
     $('#pop').hidden = false; return;
   }
-  if (d.setlang) { settings.lang = d.setlang; LS.set('settings', settings); await loadLang(d.setlang); closePop(); if (route.p === 'card') route.lang = null; return render(); }
+  if (d.setlang) { closePop(); return setCardLang(d.setlang); }
+  if (d.setui) { closePop(); return setUI(d.setui); }
   if (d.jump) { const det = a.closest('details'); if (det) det.open = false; return jumpTo(d.jump); }
   if (d.pickid != null) {
     const side = route.pick || (!route.a ? 'a' : 'b');
@@ -630,26 +706,27 @@ document.addEventListener('click', async e => {
     case 'pick': route.pick = d.side; route.pq = ''; return renderKeep();
     case 'swap': return go(`#/x/${enc(route.b)}/${enc(route.a)}`, true);
     case 'share': return share();
-    case 'clearcache': { const keep = new Set(decks.flatMap(x => x.entries.map(e => e.name.toLowerCase()))); Object.keys(cache).forEach(k => { if (!keep.has(k)) delete cache[k]; }); saveCache(); toast('Cache geleert (Deckkarten behalten)'); return render(); }
+    case 'clearcache': { const keep = new Set(decks.flatMap(x => x.entries.map(en => en.name.toLowerCase()))); Object.keys(cache).forEach(k => { if (!keep.has(k)) delete cache[k]; }); saveCache(); toast(t('set.cleared')); return render(); }
     case 'deldeck': {
-      if (a.dataset.sure !== '1') { a.dataset.sure = '1'; a.textContent = 'Wirklich löschen? Nochmal tippen'; return; }
+      if (a.dataset.sure !== '1') { a.dataset.sure = '1'; a.textContent = t('d.deleteSure'); return; }
       decks = decks.filter(x => x.id !== route.id); LS.set('decks', decks); return go('#/decks', true);
     }
     case 'doimport': {
       const st = $('#istat'); a.disabled = true;
       try {
         const r = await importDeck($('#dname').value.trim(), $('#dtext').value, m => st.innerHTML = '<span class="spin"></span>' + esc(m));
-        if (r.lost.length) toast('Nicht gefunden: ' + r.lost.slice(0, 3).join(', ') + (r.lost.length > 3 ? ' …' : ''), 5000);
+        if (r.lost.length) toast(t('i.notFound', { list: r.lost.slice(0, 3).join(', ') + (r.lost.length > 3 ? ' …' : '') }), 5000);
         go('#/deck/' + r.deck.id, true);
-      } catch (err) { st.textContent = 'Fehler: ' + err.message; a.disabled = false; }
+      } catch (err) { st.textContent = t('i.error', { msg: err.message }); a.disabled = false; }
       return;
     }
   }
 });
 function renderKeep() { const y = window.scrollY; $('#view').innerHTML = ({ search: pSearch, card: pCard, kw: pKw, x: pX, keywords: pKeywords })[route.p](); window.scrollTo(0, y); }
 document.addEventListener('change', e => {
-  if (e.target.name === 'lang') { settings.lang = e.target.value; LS.set('settings', settings); loadLang(settings.lang).then(render); }
-  if (e.target.name === 'sl') { settings.search = [...document.querySelectorAll('input[name=sl]:checked')].map(x => x.value); LS.set('settings', settings); settings.search.forEach(loadLang); }
+  if (e.target.name === 'ui') setUI(e.target.value);
+  if (e.target.name === 'lang') setCardLang(e.target.value);
+  if (e.target.name === 'sl') { prefs.search = [...document.querySelectorAll('input[name=sl]:checked')].map(x => x.value); savePrefs(); settings.search.forEach(loadLang); }
 });
 $('#q').addEventListener('input', () => {
   const q = $('#q').value;
@@ -664,14 +741,16 @@ document.addEventListener('input', e => {
   if (e.target.id === 'pickq') { route.pq = e.target.value; $('#pickres').innerHTML = pickResults(e.target.value); }
 });
 async function share() {
-  const link = location.href, title = document.querySelector('h1') ? document.querySelector('h1').textContent.trim() : 'Regelbuch';
+  const link = location.href, title = document.querySelector('h1') ? document.querySelector('h1').textContent.trim() : t('app');
   try { if (navigator.share) { await navigator.share({ title, url: link }); return; } } catch (e) { if (e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(link); toast('Link kopiert'); } catch (e) { toast(link, 6000); }
+  try { await navigator.clipboard.writeText(link); toast(t('linkCopied')); } catch (e) { toast(link, 6000); }
 }
 
-/* ---------- migration from v1 ---------- */
+/* ---------- migration ---------- */
 function migrate() {
   try {
+    // v2.0 stored every setting (incl. defaults); keep only real choices
+    if (prefs.lang && !prefs.v) { if (prefs.lang === 'de' && detectCard() === 'de') delete prefs.lang; prefs.v = 2; savePrefs(); }
     const old = JSON.parse(localStorage.getItem('rb_decks') || 'null'), oc = JSON.parse(localStorage.getItem('rb_cards') || '{}');
     if (!old || !old.length || LS.get('migrated')) return;
     old.forEach(d => decks.push({ id: d.id, name: d.name, created: d.created, entries: d.entries.filter(e => oc[e.oid]).map(e => ({ name: oc[e.oid].name, count: e.count, section: e.section })) }));
@@ -685,6 +764,9 @@ function migrate() {
   render();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  migrate();
+  await Promise.all([loadLocale('en'), loadLocale(settings.ui)]);
+  render();
   const [rules, rem, cards] = await Promise.all([loadJSON('data/rules.json'), loadJSON('data/reminders.json').catch(() => ({})), loadJSON('data/cards.json')]);
   R = rules; REM = rem; RB.init(R); IDX = RB.makeCardIndex(cards);
   const m = /The ability words are (.+?)\./.exec(R.rules['207.2c'] || '');
@@ -692,7 +774,6 @@ function migrate() {
   ABILITY_WORDS = IDX.kw.filter(k => !R.keywords[k] && aw.has(k.toLowerCase().replace(/’/g, "'")));
   const extra = {}; Object.keys(REM).forEach(k => Object.keys(REM[k]).forEach(l => { if (REM[k][l].name) extra[REM[k][l].name.toLowerCase()] = k; }));
   RB.buildLinker(extra);
-  migrate();
   await loadLang(settings.lang);
   render();
   for (const l of settings.search) await loadLang(l);   // other search languages in the background
