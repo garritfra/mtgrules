@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#14161a">
+<meta name="theme-color" content="#111317">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Regelbuch</title>
@@ -13,14 +13,17 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header id="top">
-  <button id="back" class="icon" aria-label="Zurück" hidden>‹</button>
-  <h1 id="title">Regelbuch</h1>
-  <button id="cmpBtn" class="pill" hidden>Vergleich <b id="cmpN">0</b></button>
+<header id="bar">
+  <div class="row1">
+    <button id="back" class="iconbtn" aria-label="Zurück" hidden>‹</button>
+    <a id="logo" href="#/">Regelbuch</a>
+    <span id="crumb"></span>
+    <button id="langBtn" class="langbtn" aria-label="Kartensprache">DE</button>
+  </div>
+  <div class="row2"><input id="q" type="search" placeholder="Karte, Keyword, Regel … in jeder Sprache" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
 </header>
-<div id="searchWrap"><input id="q" type="search" placeholder="Karte, Keyword oder Regel suchen" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
 <main id="view"></main>
-<div id="sheet" class="sheet" hidden><div class="scrim"></div><div class="panel" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div></div>
+<div id="pop" hidden><div class="pop-scrim"></div><div class="pop-card" role="dialog"></div></div>
 <div id="toast" hidden></div>
 <script src="logic.js"></script>
 <script src="app.js"></script>

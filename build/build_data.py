@@ -72,7 +72,22 @@ def kw_name(pre):
     s = re.split(r'\s[—–-]\s|—|―|－', s)[0]
     s = re.sub(r'[\s　]*(\d+|X|Ｘ|[０-９]+)\b.*$', '', s)
     s = re.sub(r'[\s　]*[0-9０-９X]+$', '', s)
-    return s.strip(' ,　')
+    return s.strip(' ,　').rstrip('.。')
+
+
+NO_MENTION = {'Activate', 'Cast', 'Play', 'Counter', 'Create', 'Reveal', 'Attach', 'Tap and Untap', 'Double', 'Triple', 'Exchange',
+              'Vote', 'Search', 'Shuffle', 'Discard', 'Transform', 'Convert', 'Heal', 'Recruit', 'Support', 'Learn', 'Abandon',
+              'Clash', 'Harness', 'Forage', 'Blight', 'Endure', 'Assemble', 'Behold'}
+MENTION_RX = [(k, re.compile(r'\b' + re.escape(k.lower()) + (r'(s|d|ed|es)?' if v['kind'] == 'action' else '') + r'\b'))
+              for k, v in R['keywords'].items() if k not in NO_MENTION]
+
+
+def mentions(oracle, own):
+    """CR keywords named in the Oracle text that the card doesn't have itself (granted / referenced)."""
+    lc = re.sub(r'\([^)]*\)', ' ', oracle or '').lower()
+    have = {k.lower() for k in own}
+    out = [k for k, rx in MENTION_RX if k.lower() not in have and rx.search(lc)]
+    return [k for k in out if not any(o != k and k.lower() in o.lower() for o in out)]
 
 
 # ---- pass ----
@@ -96,13 +111,29 @@ with gzip.open(SRC, 'rt', encoding='utf-8') as f:
             e = cards.get(oid)
             if e is None or (date > e['_d'] and c.get('set_type') not in ('funny',)):
                 faces = c.get('card_faces') or [c]
+                own = [cr_name(k) or k for k in kws]
                 cards[oid] = {'_d': date, 'n': c['name'], 't': c.get('type_line') or faces[0].get('type_line', ''),
                               'm': c.get('mana_cost') if c.get('mana_cost') is not None else faces[0].get('mana_cost', ''),
-                              'k': [cr_name(k) or k for k in kws], 'f': 1 if c.get('set_type') == 'funny' else 0}
+                              'k': own, 'g': mentions(text_of(c, 'oracle_text'), own),
+                              'f': 1 if c.get('set_type') == 'funny' else 0}
         elif lang in LANGS:
             pn = ' // '.join(fc.get('printed_name') or fc.get('name') for fc in c['card_faces']) if c.get('card_faces') and all(fc.get('printed_name') for fc in c['card_faces']) else c.get('printed_name')
             if pn: names[oid][lang][pn] += 1
         if not kws or c.get('set_type') == 'funny': continue
+        if lang in LANGS:
+            ol, pl = text_of(c, 'oracle_text').split('\n'), text_of(c, 'printed_text').split('\n')
+            if len(ol) == len(pl):
+                kl = {k.lower(): k for k in kws}
+                for a, b in zip(ol, pl):
+                    parts = [x.strip() for x in re.split(r',\s*', a.strip())]
+                    if not parts or not all(x.lower() in kl for x in parts): continue
+                    pparts = [x.strip().rstrip('.。') for x in re.split(r'[,、，]\s*', b.strip())]
+                    if len(pparts) != len(parts): continue
+                    for x, y in zip(parts, pparts):
+                        cr = cr_name(kl[x.lower()])
+                        if cr and y and len(y) < 40:
+                            d = rem.setdefault(cr, {}).setdefault(lang, {'n': 0, 'names': collections.Counter(), 'rank': (False, False, '')})
+                            d['names'][y[0].upper() + y[1:] if lang not in ('ja', 'zhs', 'zht', 'ko') else y] += 1
         osegs = segments(text_of(c, 'oracle_text'))
         if not osegs: continue
         card = c.get('printed_name') or c.get('name')
@@ -122,14 +153,14 @@ with gzip.open(SRC, 'rt', encoding='utf-8') as f:
             d = rem.setdefault(cr, {}).setdefault(lang, {'n': 0, 'names': collections.Counter(), 'rank': (False, False, '')})
             d['n'] += 1
             whole = ewhole and pwhole
-            if whole and lang != 'en': d['names'][kw_name(ppre)] += 1
+            if whole and lang != 'en' and kw_name(epre).lower() == k.lower(): d['names'][kw_name(ppre)] += 1
             rank = (k.lower() == cr.lower(), whole, date)
             if rank >= d['rank']:
                 o, cl = ('（', '）') if lang in ('ja', 'zhs', 'zht') and '（' in text_of(c, 'printed_text') else ('(', ')')
                 d.update(text=(f'{ppre} {o}{prem}{cl}' if whole else f'{o}{prem}{cl}'), card=card, set=c.get('set'), date=date, rank=rank)
 
 # ---- cards.json ----
-kw_list = sorted({k for e in cards.values() for k in e['k']})
+kw_list = sorted({k for e in cards.values() for k in e['k'] + e['g']})
 kw_idx = {k: i for i, k in enumerate(kw_list)}
 rows, per_lang = [], {l: [] for l in LANGS}
 for oid, e in sorted(cards.items(), key=lambda kv: kv[1]['n']):
@@ -137,7 +168,7 @@ for oid, e in sorted(cards.items(), key=lambda kv: kv[1]['n']):
         cnt = names.get(oid, {}).get(lang)
         nm = cnt.most_common(1)[0][0] if cnt else None
         per_lang[lang].append(nm if nm and nm != e['n'] else 0)
-    rows.append([e['n'], e['t'], e['m'] or '', [kw_idx[k] for k in e['k']]] + ([1] if e['f'] else []))
+    rows.append([e['n'], e['t'], e['m'] or '', [kw_idx[k] for k in e['k']], [kw_idx[k] for k in e['g']]] + ([1] if e['f'] else []))
 json.dump({'langs': LANGS, 'kw': kw_list, 'cards': rows}, open(os.path.join(OUT, 'cards.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 for lang in LANGS:   # names per language, aligned with cards.json (0 = same as English / not printed)
     json.dump(per_lang[lang], open(os.path.join(OUT, f'names-{lang}.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
@@ -147,7 +178,7 @@ out = {}
 for cr, by in rem.items():
     o = {}
     for lang, d in by.items():
-        x = {k: d[k] for k in ('text', 'card', 'set', 'date')}
+        x = {k: d[k] for k in ('text', 'card', 'set', 'date') if k in d}
         names_ = d['names'].most_common()
         if lang != 'en' and names_:
             top, cnt = names_[0]
@@ -159,10 +190,10 @@ json.dump(out, open(os.path.join(OUT, 'reminders.json'), 'w'), ensure_ascii=Fals
 
 # ---- report ----
 total = len(R['keywords'])
-print('lines', n, '| oracle cards', len(rows), '| funny', sum(1 for r in rows if len(r) > 5))
+print('lines', n, '| oracle cards', len(rows), '| funny', sum(1 for r in rows if len(r) > 5), '| with mentioned kw', sum(1 for r in rows if r[4]))
 print('cards with localized names:', {l: sum(1 for x in per_lang[l] if x) for l in LANGS})
 for lang in ['en'] + LANGS:
-    t = sum(1 for k in R['keywords'] if lang in out.get(k, {}))
+    t = sum(1 for k in R['keywords'] if 'text' in out.get(k, {}).get(lang, {}))
     nm = sum(1 for k in R['keywords'] if 'name' in out.get(k, {}).get(lang, {}))
     print(f'{lang}: reminder {t}/{total}, keyword name {nm}/{total}')
 for f in ['cards.json', 'reminders.json'] + [f'names-{l}.json' for l in LANGS]:
