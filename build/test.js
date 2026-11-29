@@ -1,35 +1,64 @@
-// node test.js  – validates the PRD interaction cases, mentions and the decklist parser
+// node build/test.js – v2 logic checks against the real data
 const RB = require('../app/logic.js');
-const R = require('../app/rules.json');
+const R = require('../app/data/rules.json');
+const REM = require('../app/data/reminders.json');
+const fs = require('fs');
 RB.init(R);
+let fail = 0;
+const ok = (c, msg) => { if (!c) { fail++; console.log('FAIL', msg); } };
+
+// 1) interaction ranking: decisive rule in top 3 (PRD v1 validation cases)
 const cases = [
-  ['Deathtouch', 'Indestructible', ['702.12b', '704.5h']],
-  ['Deathtouch', 'Trample', ['702.2c', '702.19b']],
-  ['Double Strike', 'First Strike', ['702.4b', '702.7b']],
+  ['Deathtouch', 'Indestructible', ['704.5h', '702.12b']],
+  ['Deathtouch', 'Trample', ['702.19b', '702.2c']],
+  ['Double Strike', 'First Strike', ['702.4b', '702.7b', '510.4']],
   ['Flying', 'Reach', ['702.9b', '702.17b']],
   ['Menace', 'Flying', ['702.111b', '702.9b']],
-  ['Lifelink', 'Infect', ['702.15b', '702.90b']],
-  ['Lifelink', 'Double Strike', ['702.15b', '510.4']],
+  ['Lifelink', 'Infect', ['702.90b', '702.90c', '702.15b']],
+  ['Lifelink', 'Double Strike', ['510.4', '702.15b']],
   ['Trample', 'Protection', ['702.19b', '702.16e']],
-  ['Indestructible', 'Sacrifice', ['702.12b', '701.21a']],
+  ['Indestructible', 'Sacrifice', ['701.21a', '702.12b']],
   ['Shroud', 'Equip', ['702.18a', '702.6a']],
 ];
-let shown = 0, hl = 0;
+let top3 = 0;
 for (const [a, b, dec] of cases) {
-  const c = RB.connect(a, b);
-  const inCols = new Set([...RB.section(R.keywords[a].sec), ...RB.section(R.keywords[b].sec)]);
-  const linked = new Set(c.items.flatMap(i => i.rules));
-  const vis = dec.every(d => inCols.has(d) || linked.has(d));
-  const lit = dec.some(d => c.hl[d] || linked.has(d));
-  shown += vis; hl += lit;
-  console.log((vis ? 'shown ' : 'MISSING ') + (lit ? 'HL ' : '-- ') + a + ' x ' + b + ' | ' +
-    c.items.map(i => i.kind + ':' + i.text + '[' + i.rules.slice(0, 4).join(',') + ']').join('  '));
+  const r = RB.interact({ kws: [a] }, { kws: [b] });
+  const pos = dec.map(d => r.findIndex(x => x.n === d));
+  const best = Math.min(...pos.filter(p => p >= 0));
+  const hit = best >= 0 && best < 3; top3 += hit;
+  console.log((hit ? 'top3 ' : 'MISS ') + `${a} × ${b}: best decisive at #${best + 1} | top: ` + r.slice(0, 4).map(x => `${x.n}(${x.s}:${x.why[0]})`).join('  '));
 }
-console.log('decisive rules visible:', shown + '/10', ' highlighted:', hl + '/10');
-const hlShare = cases.map(([a, b]) => { const c = RB.connect(a, b); const n = RB.section(R.keywords[a].sec).length + RB.section(R.keywords[b].sec).length; return Object.keys(c.hl).length / n; });
-console.log('share of highlighted rules per case:', hlShare.map(x => Math.round(x * 100) + '%').join(' '));
-console.log(RB.mentions("Creatures you control have flying, first strike, vigilance, trample, haste, and protection from black and from red.", []));
-console.log(RB.mentions("Whenever an Equipment you control enters, you may attach it to target creature you control. Sacrifice a creature: draw a card.", ['Equip']));
-console.log(['Plainscycling', 'Mountainwalk', 'Partner with', 'Landfall', 'Flying', 'Ward'].map(k => k + '->' + RB.crName(k) + (RB.isAbilityWord(k) ? '(AW)' : '')).join(', '));
-const p = RB.parseDeck(`Commander\n1 Atraxa, Praetors' Voice (2X2) 190 *F*\n\nDeck\n1x Sol Ring (C21) 263\n1 Delver of Secrets // Insectile Aberration\nCommand Tower\n10 Forest\nSIDEBOARD:\n1 Lightning Bolt (2X2) 117`);
-console.log(JSON.stringify(p));
+console.log(`decisive rule in top 3: ${top3}/10`);
+ok(top3 >= 8, 'interaction benchmark');
+
+// 2) inline linker
+const extra = {};
+for (const k in REM) for (const l in REM[k]) if (REM[k][l].name) extra[REM[k][l].name.toLowerCase()] = k;
+RB.buildLinker(extra);
+const show = t => RB.linkify(t).map(x => typeof x === 'string' ? x : `[${x.text}→${x.id}]`).join('');
+console.log(show('Flying, first strike. Creatures you control have trample and lifelink as long as you are the monarch.'));
+console.log(show('Fliegend, Erstschlag, Wachsamkeit'));
+console.log(show('飛行、先制攻撃'));
+console.log(show(R.rules['702.12b'], { self: 'kw:Indestructible' }));
+ok(RB.linkify('Creatures have flying.').some(x => x.id === 'kw:Flying'), 'link flying');
+ok(RB.linkify('Fliegend').some(x => x.id === 'kw:Flying'), 'link Fliegend');
+
+// 3) search across languages
+if (fs.existsSync(__dirname + '/../app/data/cards.json')) {
+  const idx = RB.makeCardIndex(require('../app/data/cards.json'));
+  for (const L of ['de', 'ja', 'fr']) RB.addLang(idx, L, require(`../app/data/names-${L}.json`));
+  const t0 = Date.now();
+  for (const q of ['sol ring', 'sonnenring', 'muldrotha', 'blitzschlag', '稲妻', 'eclair', 'atraxa stimme']) {
+    const r = RB.searchCards(idx, q, 3);
+    console.log(q.padEnd(14), '→', r.map(x => `${x.name} [${x.lang}] = ${idx.cards[x.i][0]}`).join(' | '));
+  }
+  console.log('7 searches in', Date.now() - t0, 'ms');
+  ok(RB.searchCards(idx, 'sonnenring', 1)[0] && idx.cards[RB.searchCards(idx, 'sonnenring', 1)[0].i][0] === 'Sol Ring', 'DE search');
+}
+
+// 4) query parser + deck parser
+console.log(JSON.stringify(RB.parseQuery('deathtouch + indestructible')), JSON.stringify(RB.parseQuery('kw:ward')));
+const p = RB.parseDeck(fs.readFileSync(__dirname + '/garrit_muldrotha.txt', 'utf8'));
+ok(p.entries.length === 82 && p.entries.find(e => e.section === 'Commander').name.startsWith('Muldrotha'), 'archidekt import');
+console.log(fail ? `${fail} FAILED` : 'all checks passed');
+process.exit(fail ? 1 : 0);

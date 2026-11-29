@@ -131,7 +131,189 @@
     return { entries: out, bad: bad };
   }
 
+  /* ===================== v2 ===================== */
+
+  function nameRx(k) { return new RegExp('\\b' + esc(k.toLowerCase()) + '\\b'); }
+  function namesKw(n, k) { return nameRx(k).test(R.rules[n].toLowerCase()); }
+
+  /* Ranked "how does A interact with B" for two CR keywords.
+     Returns Map-like object {num: {s: score, why: [reasons]}} merged into acc. */
+  function rankPair(A, B, acc) {
+    var ka = R.keywords[A], kb = R.keywords[B];
+    if (!ka || !kb || A === B) return acc;
+    var sa = section(ka.sec), sb = section(kb.sec), inA = {}, inB = {};
+    sa.forEach(function (n) { inA[n] = 1; }); sb.forEach(function (n) { inB[n] = 1; });
+    function add(n, pts, why) { addScore(acc, n, pts, why); }
+    // base: the defining sub-rules of each keyword
+    [[sa, A], [sb, B]].forEach(function (p) { p[0].slice(1, 3).forEach(function (n) { add(n, 2, 'Grundregel ' + p[1]); }); });
+    // 1) one section names the other keyword
+    sa.forEach(function (n) { if (n !== sa[0] && namesKw(n, B)) add(n, 6, 'nennt ' + B); });
+    sb.forEach(function (n) { if (n !== sb[0] && namesKw(n, A)) add(n, 6, 'nennt ' + A); });
+    // 2) shared reference targets (hierarchy aware) + sub-rules of the target naming either keyword
+    var ra = refsOf(sa), rb = refsOf(sb);
+    Object.keys(ra).forEach(function (ta) {
+      Object.keys(rb).forEach(function (tb) {
+        if (!overlap(ta, tb)) return;
+        var target = ta.length <= tb.length ? ta : tb, hit = false;
+        subtree(target).forEach(function (n) {
+          if (namesKw(n, A) || namesKw(n, B)) { add(n, 7, 'beide verweisen auf ' + target); hit = true; }
+        });
+        if (!hit) add(target, 3, 'beide verweisen auf ' + target);
+        ra[ta].concat(rb[tb]).forEach(function (n) { add(n, 2, 'verweist auf ' + target); });
+      });
+    });
+    // 3) one-sided references: target sub-rules that name either keyword
+    [[ra, A, inA], [rb, B, inB]].forEach(function (p) {
+      Object.keys(p[0]).forEach(function (t) {
+        if (inA[t] || inB[t]) return;
+        subtree(t).forEach(function (n) {
+          if (inA[n] || inB[n]) return;
+          var small = subtree(t).length <= 15;
+          if (namesKw(n, A) && namesKw(n, B)) add(n, 6, 'nennt ' + A + ' und ' + B);
+          else if (namesKw(n, A === p[1] ? B : A)) add(n, 4, p[1] + ' verweist auf ' + t);
+          else if (namesKw(n, p[1])) add(n, small ? 2 : 1, p[1] + ' verweist auf ' + t);
+        });
+      });
+    });
+    // 4) shared specific glossary terms
+    var tb_ = R.terms[B] || [];
+    (R.terms[A] || []).filter(function (t) { return tb_.indexOf(t) >= 0; }).forEach(function (t) {
+      var re = nameRx(t);
+      sa.concat(sb).forEach(function (n) { if (re.test(R.rules[n].toLowerCase())) add(n, 2, 'Begriff „' + t + '“'); });
+    });
+    return acc;
+  }
+  /* each (rule, reason) counts once; reasons keep their weight for display */
+  function addScore(acc, n, pts, why) {
+    if (!R.rules[n]) return;
+    var e = acc[n] || (acc[n] = { s: 0, w: {} });
+    if (e.w[why] != null) return;
+    e.w[why] = pts; e.s += pts;
+  }
+  function refsOf(nums) {
+    var out = {};
+    nums.forEach(function (n) { (R.refs[n] || []).forEach(function (t) { (out[t] = out[t] || []).push(n); }); });
+    return out;
+  }
+
+  /* A rule (number) against a keyword */
+  function rankRuleKw(num, K, acc) {
+    var kk = R.keywords[K]; if (!kk || !R.rules[num]) return acc;
+    function add(n, pts, why) { addScore(acc, n, pts, why); }
+    var top = /^\d{3}\.\d+[a-z]$/.test(num) ? parentOf(num) : num;
+    add(num, 3, 'gewählte Regel');
+    subtree(top).forEach(function (n) { if (namesKw(n, K)) add(n, 6, 'nennt ' + K); });
+    section(kk.sec).forEach(function (n) { (R.refs[n] || []).forEach(function (t) { if (overlap(t, num) || overlap(t, top)) add(n, 6, K + ' verweist auf ' + t); }); });
+    section(kk.sec).slice(1, 3).forEach(function (n) { add(n, 1, 'Grundregel ' + K); });
+    return acc;
+  }
+
+  /* Interaction between two "things": {kws:[CR names], rule:num|null} */
+  function interact(a, b) {
+    var acc = {};
+    if (a.rule && b.rule) { addScore(acc, a.rule, 5, 'gewählte Regel'); addScore(acc, b.rule, 5, 'gewählte Regel'); }
+    if (a.rule) (b.kws || []).forEach(function (k) { rankRuleKw(a.rule, k, acc); });
+    if (b.rule) (a.kws || []).forEach(function (k) { rankRuleKw(b.rule, k, acc); });
+    (a.kws || []).forEach(function (x) { (b.kws || []).forEach(function (y) { rankPair(x, y, acc); }); });
+    var idx = {}; R.order.forEach(function (n, i) { idx[n] = i; });
+    return Object.keys(acc).map(function (n) {
+      var w = acc[n].w; return { n: n, s: acc[n].s, why: Object.keys(w).sort(function (x, y) { return w[y] - w[x]; }) };
+    })
+      .sort(function (x, y) { return y.s - x.s || idx[x.n] - idx[y.n]; });
+  }
+
+  /* ---------- inline linking (5etools style) ---------- */
+  var LINK = null;
+  var NO_INLINE = { Activate: 1, Cast: 1, Play: 1, Counter: 1, Create: 1, Reveal: 1, Attach: 1, 'Tap and Untap': 1, Double: 1, Triple: 1,
+    Exchange: 1, Search: 1, Shuffle: 1, Discard: 1, Destroy: 1, Exile: 1, Sacrifice: 1, Transform: 1, Vote: 1, Heal: 1, Support: 1, Learn: 1 };
+  /* extra: {lowercased localized keyword name: CR keyword} */
+  function buildLinker(extra) {
+    var terms = {};   // lower -> id
+    Object.keys(R.keywords).forEach(function (k) { terms[k.toLowerCase()] = { id: 'kw:' + k, common: !!NO_INLINE[k] }; });
+    (R.linkterms || []).forEach(function (g) { if (!terms[g.toLowerCase()]) terms[g.toLowerCase()] = { id: 'gl:' + g }; });
+    Object.keys(extra || {}).forEach(function (n) { if (n.length >= 3 && !terms[n]) terms[n] = { id: 'kw:' + extra[n] }; });
+    var keys = Object.keys(terms).sort(function (a, b) { return b.length - a.length; });
+    var latin = keys.filter(function (k) { return !/[\u3040-\u9fff\uac00-\ud7af]/.test(k); });
+    var cjk = keys.filter(function (k) { return /[\u3040-\u9fff\uac00-\ud7af]/.test(k); });
+    LINK = {
+      terms: terms,
+      rx: new RegExp('(^|[^\\p{L}\\p{N}])(' + latin.map(esc).join('|') + ')(?:s|es|ed|d)?(?![\\p{L}\\p{N}])', 'giu'),
+      cjk: cjk.length ? new RegExp('(' + cjk.map(esc).join('|') + ')', 'g') : null
+    };
+    return LINK;
+  }
+  /* -> array of strings and {id, text}. opts: {self: id, rules: bool (skip very common actions), once: bool} */
+  function linkify(text, opts) {
+    opts = opts || {};
+    if (!LINK || !text) return [text || ''];
+    var out = [], seen = {}, last = 0, m, hits = [];
+    LINK.rx.lastIndex = 0;
+    while ((m = LINK.rx.exec(text))) {
+      var start = m.index + m[1].length, word = m[0].slice(m[1].length);
+      hits.push([start, word, LINK.terms[m[2].toLowerCase()]]);
+      if (LINK.rx.lastIndex === m.index) LINK.rx.lastIndex++;
+    }
+    if (LINK.cjk) { LINK.cjk.lastIndex = 0; while ((m = LINK.cjk.exec(text))) hits.push([m.index, m[0], LINK.terms[m[0].toLowerCase()]]); }
+    hits.sort(function (a, b) { return a[0] - b[0]; });
+    hits.forEach(function (h) {
+      var t = h[2]; if (!t || h[0] < last) return;
+      if (t.id === opts.self || (opts.rules && t.common) || (opts.once !== false && seen[t.id])) return;
+      seen[t.id] = 1;
+      if (h[0] > last) out.push(text.slice(last, h[0]));
+      out.push({ id: t.id, text: h[1] }); last = h[0] + h[1].length;
+    });
+    if (last < text.length) out.push(text.slice(last));
+    return out;
+  }
+
+  /* ---------- search ---------- */
+  function norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’'`´]/g, '').replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim(); }
+  function scoreName(nm, q) {   // 0 best; -1 no match
+    if (!nm) return -1;
+    if (nm === q) return 0;
+    if (nm.indexOf(q) === 0) return 1;
+    var i = nm.indexOf(' ' + q); if (i >= 0) return 2;
+    if (nm.indexOf(q) > 0) return 3;
+    return -1;
+  }
+  /* cards: [[name,type,mana,kwIdx]]; loc: {lang: [names]} -> results [{i, lang, name, s}] */
+  function searchCards(idx, q, limit) {
+    var nq = norm(q); if (nq.length < 2) return [];
+    var res = [], words = nq.split(' ');
+    for (var i = 0; i < idx.n.length; i++) {
+      var best = -1, lang = 'en', name = null;
+      var s = scoreName(idx.n[i], nq); if (s >= 0) { best = s; name = idx.cards[i][0]; }
+      for (var L in idx.loc) {
+        var ln = idx.loc[L][i]; if (!ln) continue;
+        var s2 = scoreName(ln, nq);
+        if (s2 >= 0 && (best < 0 || s2 < best)) { best = s2; lang = L; name = idx.raw[L][i]; }
+      }
+      if (best < 0 && words.length > 1) {   // all words somewhere in one name
+        var all = [idx.n[i]].concat(Object.keys(idx.loc).map(function (L) { return idx.loc[L][i]; }));
+        for (var j = 0; j < all.length; j++) if (all[j] && words.every(function (w) { return all[j].indexOf(w) >= 0; })) { best = 4; name = idx.cards[i][0]; break; }
+      }
+      if (best >= 0) res.push({ i: i, s: best + (idx.cards[i][4] ? 5 : 0), lang: lang, name: name });
+    }
+    res.sort(function (a, b) { return a.s - b.s || idx.n[a.i].length - idx.n[b.i].length; });
+    return res.slice(0, limit || 30);
+  }
+  function makeCardIndex(json) {
+    return { cards: json.cards, kw: json.kw, n: json.cards.map(function (c) { return norm(c[0]); }), loc: {}, raw: {} };
+  }
+  function addLang(idx, lang, names) { idx.raw[lang] = names; idx.loc[lang] = names.map(function (x) { return x ? norm(x) : 0; }); }
+
+  /* "a + b" / "a vs b" -> [a, b]; "kw:ward" -> {f:'kw', q:'ward'} */
+  function parseQuery(q) {
+    var m = /^(.+?)\s+(?:\+|vs\.?|gegen|×)\s+(.+)$/i.exec(q.trim());
+    if (m) return { pair: [m[1].trim(), m[2].trim()] };
+    m = /^(kw|k|r|t|g):\s*(.*)$/i.exec(q.trim());
+    if (m) return { f: m[1].toLowerCase() === 'k' ? 'kw' : m[1].toLowerCase(), q: m[2] };
+    return { q: q.trim() };
+  }
+
   var api = { init: init, section: section, subtree: subtree, parentOf: parentOf, crName: crName, isAbilityWord: isAbilityWord,
-    mentions: mentions, connect: connect, overlap: overlap, parseDeck: parseDeck };
+    mentions: mentions, connect: connect, overlap: overlap, parseDeck: parseDeck,
+    interact: interact, buildLinker: buildLinker, linkify: linkify, norm: norm, searchCards: searchCards,
+    makeCardIndex: makeCardIndex, addLang: addLang, parseQuery: parseQuery };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RB = api;
 })(this);

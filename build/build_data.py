@@ -1,0 +1,169 @@
+# -*- coding: utf-8 -*-
+"""One streaming pass over Scryfall's all_cards bulk file -> static data for the app.
+
+Outputs (../app/data/):
+  cards.json      offline card index: every Oracle card with names in all languages, type, mana, keywords
+  reminders.json  official reminder text + keyword names per language, harvested from printed cards
+
+Usage: python3 build_data.py all-cards.jsonl.gz
+"""
+import gzip, json, re, sys, collections, os
+
+SRC = sys.argv[1] if len(sys.argv) > 1 else 'all-cards.jsonl.gz'
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'app', 'data')
+os.makedirs(OUT, exist_ok=True)
+R = json.load(open(os.path.join(OUT, 'rules.json')))
+KW = {k.lower(): k for k in R['keywords']}
+LANGS = ['de', 'fr', 'it', 'es', 'pt', 'ja', 'ko', 'ru', 'zhs', 'zht']
+SKIP_LAYOUT = {'token', 'double_faced_token', 'emblem', 'art_series', 'vanguard', 'scheme', 'planar'}
+SKIP_SET = {'memorabilia', 'token', 'minigame'}
+
+
+def cr_name(k):
+    lc = k.lower()
+    if lc in KW: return KW[lc]
+    if lc.endswith('walk') and 'landwalk' in KW: return 'Landwalk'
+    if lc.endswith('cycling') and 'cycling' in KW: return 'Cycling'
+    if lc.split(' ')[0] in KW: return KW[lc.split(' ')[0]]
+    best = max((x for x in KW if lc.endswith(x) and len(lc) > len(x)), key=len, default=None)
+    return KW[best] if best else None
+
+
+OPEN, CLOSE = '(（', ')）'
+SEG = re.compile(r'[(（]([^()（）]{4,400})[)）]')
+
+
+def text_of(c, field):
+    faces = c.get('card_faces')
+    if faces:
+        return '\n'.join(f.get(field) or '' for f in faces)
+    return c.get(field) or ''
+
+
+def segments(text):
+    """Reminder parentheses with context: (prefix-or-sentence, reminder, whole_line)."""
+    out = []
+    for line in text.split('\n'):
+        line = line.strip()
+        ms = list(SEG.finditer(line))
+        for m in ms:
+            before = line[:m.start()].rstrip()
+            core = before.rstrip('.。 ')
+            sent = re.split(r'(?<=[.!?:。：])\s*', core)[-1] if core else ''
+            whole = (len(ms) == 1 and m.end() >= len(line) - 1 and 0 < len(core) <= 45
+                     and not re.search(r'[,.:;、。，：]', core))
+            before = core
+            out.append((before if whole else sent, m.group(1).strip(), whole))
+    return out
+
+
+def seg_kw(pre, whole, kws):
+    lp = pre.lower()
+    if whole:
+        hits = [k for k in kws if lp == k.lower() or lp.startswith(k.lower() + ' ') or lp.startswith(k.lower() + '—')]
+        if hits: return max(hits, key=len)
+    acts = [k for k in kws if cr_name(k) and R['keywords'][cr_name(k)]['kind'] == 'action'
+            and re.search(r'\b' + re.escape(k.lower()) + r'(s|d|ed|es|ing)?\b', lp)]
+    return acts[0] if len(acts) == 1 else None
+
+
+def kw_name(pre):
+    s = re.sub(r'[{｛][^}｝]*[}｝]', '', pre)
+    s = re.split(r'\s[—–-]\s|—|―|－', s)[0]
+    s = re.sub(r'[\s　]*(\d+|X|Ｘ|[０-９]+)\b.*$', '', s)
+    s = re.sub(r'[\s　]*[0-9０-９X]+$', '', s)
+    return s.strip(' ,　')
+
+
+# ---- pass ----
+cards = {}            # oracle_id -> entry
+names = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))  # oid -> lang -> Counter(name)
+rem = {}              # cr -> lang -> {...}
+seen_en = set()
+n = 0
+with gzip.open(SRC, 'rt', encoding='utf-8') as f:
+    for line in f:
+        line = line.strip().rstrip(',')
+        if not line.startswith('{'): continue
+        c = json.loads(line); n += 1
+        if c.get('layout') in SKIP_LAYOUT or c.get('set_type') in SKIP_SET: continue
+        oid = c.get('oracle_id') or (c.get('card_faces') or [{}])[0].get('oracle_id')
+        if not oid: continue
+        lang = c.get('lang')
+        kws = c.get('keywords') or []
+        date = c.get('released_at', '')
+        if lang == 'en':
+            e = cards.get(oid)
+            if e is None or (date > e['_d'] and c.get('set_type') not in ('funny',)):
+                faces = c.get('card_faces') or [c]
+                cards[oid] = {'_d': date, 'n': c['name'], 't': c.get('type_line') or faces[0].get('type_line', ''),
+                              'm': c.get('mana_cost') if c.get('mana_cost') is not None else faces[0].get('mana_cost', ''),
+                              'k': [cr_name(k) or k for k in kws], 'f': 1 if c.get('set_type') == 'funny' else 0}
+        elif lang in LANGS:
+            pn = ' // '.join(fc.get('printed_name') or fc.get('name') for fc in c['card_faces']) if c.get('card_faces') and all(fc.get('printed_name') for fc in c['card_faces']) else c.get('printed_name')
+            if pn: names[oid][lang][pn] += 1
+        if not kws or c.get('set_type') == 'funny': continue
+        osegs = segments(text_of(c, 'oracle_text'))
+        if not osegs: continue
+        card = c.get('printed_name') or c.get('name')
+        if lang == 'en':
+            if oid in seen_en: continue
+            seen_en.add(oid)
+            pairs = [(s, s) for s in osegs]
+        elif lang in LANGS:
+            psegs = segments(text_of(c, 'printed_text'))
+            if len(psegs) != len(osegs): continue
+            pairs = list(zip(osegs, psegs))
+        else:
+            continue
+        for (epre, _, ewhole), (ppre, prem, pwhole) in pairs:
+            k = seg_kw(epre, ewhole, kws); cr = cr_name(k) if k else None
+            if not cr: continue
+            d = rem.setdefault(cr, {}).setdefault(lang, {'n': 0, 'names': collections.Counter(), 'rank': (False, False, '')})
+            d['n'] += 1
+            whole = ewhole and pwhole
+            if whole and lang != 'en': d['names'][kw_name(ppre)] += 1
+            rank = (k.lower() == cr.lower(), whole, date)
+            if rank >= d['rank']:
+                o, cl = ('（', '）') if lang in ('ja', 'zhs', 'zht') and '（' in text_of(c, 'printed_text') else ('(', ')')
+                d.update(text=(f'{ppre} {o}{prem}{cl}' if whole else f'{o}{prem}{cl}'), card=card, set=c.get('set'), date=date, rank=rank)
+
+# ---- cards.json ----
+kw_list = sorted({k for e in cards.values() for k in e['k']})
+kw_idx = {k: i for i, k in enumerate(kw_list)}
+rows, per_lang = [], {l: [] for l in LANGS}
+for oid, e in sorted(cards.items(), key=lambda kv: kv[1]['n']):
+    for lang in LANGS:
+        cnt = names.get(oid, {}).get(lang)
+        nm = cnt.most_common(1)[0][0] if cnt else None
+        per_lang[lang].append(nm if nm and nm != e['n'] else 0)
+    rows.append([e['n'], e['t'], e['m'] or '', [kw_idx[k] for k in e['k']]] + ([1] if e['f'] else []))
+json.dump({'langs': LANGS, 'kw': kw_list, 'cards': rows}, open(os.path.join(OUT, 'cards.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+for lang in LANGS:   # names per language, aligned with cards.json (0 = same as English / not printed)
+    json.dump(per_lang[lang], open(os.path.join(OUT, f'names-{lang}.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+
+# ---- reminders.json ----
+out = {}
+for cr, by in rem.items():
+    o = {}
+    for lang, d in by.items():
+        x = {k: d[k] for k in ('text', 'card', 'set', 'date')}
+        names_ = d['names'].most_common()
+        if lang != 'en' and names_:
+            top, cnt = names_[0]
+            if cnt >= 2 and cnt >= 0.8 * sum(d['names'].values()) and top:
+                x['name'] = top
+        o[lang] = x
+    out[cr] = o
+json.dump(out, open(os.path.join(OUT, 'reminders.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+
+# ---- report ----
+total = len(R['keywords'])
+print('lines', n, '| oracle cards', len(rows), '| funny', sum(1 for r in rows if len(r) > 5))
+print('cards with localized names:', {l: sum(1 for x in per_lang[l] if x) for l in LANGS})
+for lang in ['en'] + LANGS:
+    t = sum(1 for k in R['keywords'] if lang in out.get(k, {}))
+    nm = sum(1 for k in R['keywords'] if 'name' in out.get(k, {}).get(lang, {}))
+    print(f'{lang}: reminder {t}/{total}, keyword name {nm}/{total}')
+for f in ['cards.json', 'reminders.json'] + [f'names-{l}.json' for l in LANGS]:
+    p = os.path.join(OUT, f); print(f, round(os.path.getsize(p) / 1e6, 2), 'MB')

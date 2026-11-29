@@ -8,7 +8,7 @@ Output: ../app/reminders.json  {CR keyword: {"en": {...}, "de": {...}}}
 import gzip, json, re, sys, collections
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else 'all-cards.jsonl.gz'
-R = json.load(open('../app/rules.json'))
+R = json.load(open('../app/data/rules.json'))
 KW = {k.lower(): k for k in R['keywords']}
 
 def cr_name(k):

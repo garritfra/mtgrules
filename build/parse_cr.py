@@ -14,7 +14,7 @@ Output:
 import json, re, sys, collections
 
 src = sys.argv[1] if len(sys.argv) > 1 else 'cr.txt'
-out = sys.argv[2] if len(sys.argv) > 2 else '../app/rules.json'
+out = sys.argv[2] if len(sys.argv) > 2 else '../app/data/rules.json'
 txt = open(src, encoding='utf-8-sig').read().replace('\r\n', '\n').replace('\r', '\n')
 eff = re.search(r'effective as of ([A-Z][a-z]+ \d+, \d{4})', txt).group(1)
 
@@ -87,7 +87,20 @@ COMMON = {'deal', 'case', 'name', 'phase', 'type', 'double', 'triple', 'battle',
           'unless', 'locked', 'attach', 'planeswalker', 'loyalty', 'card type', 'subtype', 'supertype'}
 terms = {k: [g for g in has if occ[g] <= limit and g.lower() not in COMMON] for k, has in kw_has.items()}
 
-data = {'effective': eff, 'sections': sections, 'rules': rules, 'order': order, 'titles': titles, 'keywords': keywords,
+# glossary terms worth linking inline: specific (rare across the rules), not common words
+all_lc = [rules[n].lower() for n in order]
+linkterms = []
+for g in glossary:
+    gl = g.lower()
+    if len(g) < 4 or gl in COMMON or re.search(r'[()\[\]“”"]', g) or g in keywords:
+        continue
+    rx = re.compile(r'\b' + re.escape(gl) + r's?\b')
+    cnt = sum(1 for t in all_lc if rx.search(t))
+    if ',' in g: continue
+    if 0 < cnt <= (0.03 * len(order) if ' ' in g else 40):
+        linkterms.append(g)
+
+data = {'effective': eff, 'linkterms': linkterms, 'sections': sections, 'rules': rules, 'order': order, 'titles': titles, 'keywords': keywords,
         'glossary': glossary, 'refs': refs, 'terms': terms}
 json.dump(data, open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
 print('effective', eff, '| rules', len(rules), '| keywords', len(keywords),
