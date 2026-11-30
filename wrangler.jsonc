@@ -4,6 +4,10 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mtgrules",
   "compatibility_date": "2026-11-30",
+  // Runs before every `wrangler deploy` (also in Cloudflare's Git builds): a failing check aborts the deploy.
+  "build": {
+    "command": "node build/test.js && node build/test_concepts.js && node build/check_locales.js && node build/sw_version.js"
+  },
   "assets": {
     "directory": "./app",
     "not_found_handling": "single-page-application"
