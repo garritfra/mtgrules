@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.5.0';
+const VERSION = '2.5.1';
 /* Link scheme for generated links. 'slug' = #/card/lava-axe, 'name' = #/card/Lava%20Axe (v0.3 and older).
    Both forms are always understood, so switching never breaks shared links. */
 const LINKS = 'slug';

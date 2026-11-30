@@ -70,6 +70,13 @@ if (fs.existsSync(__dirname + '/../app/data/cards.json')) {
   console.log('slugs:', all.length, 'cards,', Object.keys(cj.slugs).length, 'with suffix');
 }
 
+// 3c) "counter": verb links to 701.6, noun to 122.1
+RB.buildLinker({});
+const ids = txt => RB.linkify(txt, { once: false }).filter(x => typeof x !== 'string').map(x => x.id);
+ok(ids('Counter target spell.').includes('kw:Counter'), 'counter verb -> kw:Counter');
+ok(ids('put two charge counters on up to one other target artifact').includes('rule:122.1') && !ids('put two charge counters on target artifact').includes('kw:Counter'), 'counter noun -> 122.1');
+ok(ids('Put a +1/+1 counter on it. That spell is countered.').join() === 'rule:122.1,kw:Counter', 'mixed counter: ' + ids('Put a +1/+1 counter on it. That spell is countered.').join());
+
 // 4) query parser + deck parser
 console.log(JSON.stringify(RB.parseQuery('deathtouch + indestructible')), JSON.stringify(RB.parseQuery('kw:ward')));
 const p = RB.parseDeck(fs.readFileSync(__dirname + '/garrit_muldrotha.txt', 'utf8'));

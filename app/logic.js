@@ -229,6 +229,7 @@
   var NO_INLINE = { Activate: 1, Cast: 1, Play: 1, Counter: 1, Create: 1, Reveal: 1, Attach: 1, 'Tap and Untap': 1, Double: 1, Triple: 1,
     Exchange: 1, Search: 1, Shuffle: 1, Discard: 1, Destroy: 1, Exile: 1, Sacrifice: 1, Transform: 1, Vote: 1, Heal: 1, Support: 1, Learn: 1 };
   /* extra: {lowercased localized keyword name: CR keyword} */
+  var COUNTER_VERB = /^\s+(target|that|it|them|up to|all|each|the next|this|another|any|a spell|an? activated|a triggered)\b/i;
   function buildLinker(extra) {
     var terms = {};   // lower -> id
     Object.keys(R.keywords).forEach(function (k) { terms[k.toLowerCase()] = { id: 'kw:' + k, common: !!NO_INLINE[k] }; });
@@ -259,6 +260,8 @@
     hits.sort(function (a, b) { return a[0] - b[0]; });
     hits.forEach(function (h) {
       var t = h[2]; if (!t || h[0] < last) return;
+      // "counter" is a verb (701.6, counter a spell) or a noun (122, +1/+1 counters): only the verb links to the keyword
+      if (t.id === 'kw:Counter' && !/^counter(ed|ing)$/i.test(h[1]) && !COUNTER_VERB.test(text.slice(h[0] + h[1].length, h[0] + h[1].length + 24))) t = { id: 'rule:122.1' };
       if (t.id === opts.self || (opts.rules && t.common) || (opts.once !== false && seen[t.id])) return;
       seen[t.id] = 1;
       if (h[0] > last) out.push(text.slice(last, h[0]));
