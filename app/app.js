@@ -387,7 +387,7 @@ function pHome() {
       <span class="go">${t('home.cotdGo')} →</span></div></a></section>` : '') +
     (recent.length ? `<h2>${t('home.recent')}</h2><div class="list">${recent.slice(0, 6).map(id => { const r = recentLabel(id); return `<a class="item" href="${esc(id)}"><span class="main"><span class="t">${esc(r.label)}</span>${r.sub ? `<span class="s">${esc(r.sub)}</span>` : ''}</span><span class="r">›</span></a>`; }).join('')}</div>` : '') +
     `<div class="support"><p>${t('coffee.home')}</p>${coffeeBtn()}</div>` +
-    `<p class="foot">${t('foot.by', { author: AUTHOR })}. ${t('home.foot', { date: esc(R.effective) })} ${t('version', { v: VERSION })} · <a href="#/einstellungen">${t('settings')}</a> · <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p>`;
+    `<p class="foot">${t('home.foot', { date: esc(R.effective) })} ${t('version', { v: VERSION })} · <a href="#/einstellungen">${t('settings')}</a> · <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p>`;
 }
 
 /* --- search --- */
