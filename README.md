@@ -1,0 +1,84 @@
+# Regelbuch
+
+**An offline rules database for Magic: The Gathering, with every card linked to the rules it touches.**
+
+Scryfall is a database of cards. Regelbuch is a database of *rules*, correlated with cards: open a card and see the
+Comprehensive Rules for its keywords, card types, mana abilities and costs; put two cards side by side and get the rules
+that are possibly relevant to their interaction. Every keyword, glossary term and rule number in any text is a link.
+
+**Live:** https://mtg.slashdev.space
+
+- **Cards in 11 languages.** Search card names in any language, flip a card between its printed translation and the binding Oracle text.
+- **Keywords with official reminder text** in up to 10 languages, harvested from printed cards.
+- **The full Comprehensive Rules and glossary**, readable chapter by chapter, linked throughout.
+- **Interactions:** card × card, card × keyword, keyword × rule or topic, ranked with the reason for each rule.
+- **Topics:** mana, costs, ability types, actions, card types, Commander – rules grouped by what cards do.
+- **Decks:** paste a decklist (Archidekt, Moxfield, Arena, plain names) and get every keyword and topic in the deck.
+- **Works offline** after the first visit (PWA, installable). No account, no backend, no tracking.
+
+Regelbuch never explains anything in its own words. It shows only official text – the Comprehensive Rules,
+Oracle text, printed reminder text and rulings – and never claims an outcome. Rankings are pointers, not rulings.
+
+## Project layout
+
+```
+app/                 the PWA – static files, deployed as is (no bundler, no framework)
+  index.html, app.js   UI, routing, pages
+  logic.js             parsing, search, inline linker, interaction ranking (also runs in Node for tests)
+  concepts.js          rules topics ("concepts") detection and ranking
+  sw.js                service worker (offline cache; version = hash of app files)
+  locales/             interface translations (en, de)
+  data/                generated data – do not edit by hand (except concepts.json)
+build/               data pipeline and tests
+  fetch_sources.py     downloads Scryfall bulk data and the current Comprehensive Rules
+  parse_cr.py          Comprehensive Rules TXT -> data/rules.json
+  build_data.py        Scryfall bulk -> data/cards.json, names-<lang>.json, reminders.json
+  symbols.py           official mana symbols -> data/symbols.css
+  sw_version.py        service-worker cache version from the app's contents
+  rebuild.sh           all of the above + every test
+  test.js, test_concepts.js, check_locales.js
+docs/                design notes (V2.md, I18N.md, CONCEPTS.md)
+.github/workflows/   CI, weekly data refresh, GitHub Pages deploy
+```
+
+## Development
+
+Requirements: Python 3.10+ and Node 18+. No dependencies to install.
+
+```sh
+python3 -m http.server -d app 8000     # serve the app locally
+node build/test.js                     # rules, search, links, deck import
+node build/test_concepts.js            # rules topics on known cards
+node build/check_locales.js            # translations complete
+sh build/rebuild.sh                    # fetch sources, rebuild all data, run every test
+```
+
+After changing anything in `app/`, run `python3 build/sw_version.py` so installed apps pick up the update (CI checks this).
+
+**Adding an interface language:** copy `app/locales/en.json`, translate it, register it in `LOCALES` in `app/app.js` – see [docs/I18N.md](docs/I18N.md).
+**Adding or tuning a rules topic:** edit `app/data/concepts.json` and run `node build/test_concepts.js` – see [docs/CONCEPTS.md](docs/CONCEPTS.md).
+
+## Automation
+
+- **CI** runs every check on each push and pull request.
+- **Data refresh** runs every Monday: new cards, translations and rulings from Scryfall, new Comprehensive Rules from Wizards.
+  It commits only if something changed and every test passed.
+- **Pages** deploys `app/` to GitHub Pages after every successful change on `main`.
+
+## Reporting problems
+
+Every page has a "Report an issue" button that opens a prefilled issue with the page and environment details.
+You can also [open an issue](../../issues/new) directly. German or English is fine.
+
+## License
+
+The code in this repository is licensed under the [GNU Affero General Public License v3.0](LICENSE).
+
+**Third-party content is not covered by that license:**
+
+- Card data, translations, rulings and mana symbols come from [Scryfall](https://scryfall.com) and are used under Scryfall's API terms.
+  Card images are loaded from Scryfall at runtime and are not part of this repository.
+- The Comprehensive Rules, Oracle text, reminder text and rulings are © Wizards of the Coast LLC.
+
+Regelbuch is unofficial Fan Content permitted under the [Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy).
+Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. © Wizards of the Coast LLC.
