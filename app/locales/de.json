@@ -94,7 +94,6 @@
  "x.none": "Keine Regeln gefunden.",
  "x.noKw": "„{name}“ hat keine Keywords mit eigener Regel – die Wechselwirkung ergibt sich aus dem Kartentext.",
  "x.ranked": "Möglicherweise relevante Regeln",
- "x.more": "Weitere {n} Regeln",
  "x.note": "Rangfolge nach Querverweisen und gemeinsamen Begriffen – ein Hinweis, keine Entscheidung. Verbindlich sind die vollständigen Regeln.",
  "x.sections": "Vollständige Abschnitte",
  "x.swap": "Seiten tauschen",
@@ -187,5 +186,8 @@
  "cg.cost": "Kosten",
  "cg.ability": "Fähigkeiten",
  "cg.action": "Aktionen",
- "cg.variant": "Commander"
+ "cg.variant": "Commander",
+ "x.weak": "Keine direkte Wechselwirkung gefunden – das sind die nächstliegenden Regeln je Karte. Tippe eine Regel an, um sie zu lesen.",
+ "x.all": "Alle",
+ "x.searchIn": "In diesen Regeln suchen, z. B. damage"
 }

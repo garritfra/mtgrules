@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.5.1';
+const VERSION = '2.6.0';
 /* Link scheme for generated links. 'slug' = #/card/lava-axe, 'name' = #/card/Lava%20Axe (v0.3 and older).
    Both forms are always understood, so switching never breaks shared links. */
 const LINKS = 'slug';
@@ -572,15 +572,9 @@ function pX() {
   const A = thing(a), B = thing(b);
   pushRecent(xHref(a, b));
   [A, B].forEach(th => { if (th.name && !cache[th.name.toLowerCase()]) loadCardThenRender(th.name); });
-  const ranked = RBC.merge(RB.interact(A, B), RBC.rank(A, B, R.rules));
-  const lim = route.more ? 30 : 8;
-  if (!ranked.length) {
-    h += `<p class="hint">${t('x.none')}</p>`;
-  } else {
-    h += `<h2>${t('x.ranked')}</h2><div class="ranked">${ranked.slice(0, lim).map(r => `<div class="rr"><div class="why">${r.why.slice(0, 2).map(w => `<span>${whyText(w)}</span>`).join('')}</div>${ruleHTML(r.n)}</div>`).join('')}</div>` +
-      (ranked.length > lim ? `<button class="btn block ghost" data-act="more">${t('x.more', { n: ranked.length - lim })}</button>` : '') +
-      `<p class="note">${t('x.note')}</p>`;
-  }
+  const ranked = RBC.merge(RB.interact(A, B), RBC.rank(A, B, R.rules)).slice(0, 30);
+  if (!ranked.length) h += `<p class="hint">${t('x.none')}</p>`;
+  else h += rankedHTML(ranked, A, B);
   // rulings that mention the other side
   const rul = [];
   [[A, B], [B, A]].forEach(([x, y]) => {
@@ -595,6 +589,61 @@ function pX() {
     [A.rule, B.rule].filter(Boolean).map(n => `<details class="box"><summary>${t('ruleN', { n })}</summary><div class="in">${RB.subtree(/^\d{3}\.\d+[a-z]$/.test(n) ? RB.parentOf(n) : n).slice(0, 60).map(x => ruleHTML(x, { focus: x === n })).join('')}</div></details>`).join('');
   h += `<div class="actions"><button class="btn" data-act="swap">${t('x.swap')}</button><button class="btn" data-act="share">${t('share')}</button></div>`;
   return h;
+}
+/* --- ranked rules: grouped by section, filterable by side (A/B) and source, searchable --- */
+function reasonSide(w, A, B) {
+  const [k, a] = w.split('\u0001');
+  if (k === 'cpair' || k === 'bothRef' || k === 'namesBoth' || k === 'cboth' || k === 'names' || k === 'term' || a == null) return 'AB';
+  const has = (T, x) => (T.kws || []).includes(x) || (T.cx || []).includes(x) || T.rule === x || T.aw === x;
+  const inA = has(A, a), inB = has(B, a);
+  return inA && !inB ? 'A' : inB && !inA ? 'B' : 'AB';
+}
+function reasonSources(w) {    // keyword / concept keys a reason is about (for the filter chips)
+  const [k, a, b] = w.split('\u0001'), out = [];
+  [a, b].forEach(x => { if (x && !/^\d/.test(x)) out.push(k[0] === 'c' ? 'c:' + x : 'k:' + x); });
+  return out;
+}
+const srcLabel = key => key.startsWith('c:') ? cName(key.slice(2)) : kwLabel(key.slice(2));
+function ruleGroup(n) {
+  const sec = (n.match(/^\d{3}\.\d+/) || [])[0];
+  return sec && R.rules[sec] && R.rules[sec].length < 45 && !/\.$/.test(R.rules[sec]) ? sec : n.slice(0, 3);
+}
+const groupTitle = g => (g.length > 3 ? R.rules[g] : R.titles[g]) || g;
+const firstSentence = tx => { const s = tx.split('\n')[0]; const m = s.match(/^.{20,}?[.:](\s|$)/); return m ? m[0].trim() : s; };
+function sideBadge(side, A, B) { return `<span class="who ${side}" title="${esc(side === 'A' ? A.label : side === 'B' ? B.label : A.label + ' + ' + B.label)}">${side === 'AB' ? 'A+B' : side}</span>`; }
+function rankedHTML(ranked, A, B) {
+  const max = Math.max(...ranked.map(r => r.s)), weak = max < 6;
+  const rows = ranked.map(r => {
+    const sides = [...new Set(r.why.map(w => reasonSide(w, A, B)))], side = sides.length === 1 ? sides[0] : 'AB';
+    return Object.assign({ side, src: [...new Set(r.why.flatMap(reasonSources))] }, r);
+  });
+  const groups = new Map();
+  rows.forEach(r => { const g = ruleGroup(r.n); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(r); });
+  const gs = [...groups.entries()].map(([g, rs]) => ({ g, rs, s: Math.max(...rs.map(r => r.s)) })).sort((x, y) => y.s - x.s);
+  const srcCount = new Map(); rows.forEach(r => r.src.forEach(k => srcCount.set(k, (srcCount.get(k) || 0) + 1)));
+  const row = r => `<details class="crow" data-side="${r.side}" data-src="${esc(r.src.join(' '))}" data-n="${r.n}"><summary><span class="n">${r.n}</span><span class="h"><b>${sideBadge(r.side, A, B)}${esc(r.why.slice(0, 1).map(whyText).join(''))}</b><span class="fs" lang="en">${sym(esc(firstSentence(R.rules[r.n])))}</span></span><span class="bar"><i style="width:${Math.round(100 * r.s / max)}%"></i></span></summary><div class="full">${ruleHTML(r.n)}${r.why.length > 1 ? `<div class="whyl">${r.why.slice(1, 4).map(whyText).join(' · ')}</div>` : ''}</div></details>`;
+  return `<h2>${t('x.ranked')}</h2>` + (weak ? `<p class="hint">${t('x.weak')}</p>` : '') +
+    `<div class="fchips" id="xf"><button class="chip on" data-xf="">${t('x.all')}</button><button class="chip" data-xf="A">${sideBadge('A', A, B)}${esc(A.label)}</button><button class="chip" data-xf="B">${sideBadge('B', A, B)}${esc(B.label)}</button>` +
+    [...srcCount.entries()].sort((x, y) => y[1] - x[1]).slice(0, 8).map(([k, n]) => `<button class="chip" data-xf="${esc(k)}">${esc(srcLabel(k))} <b>${n}</b></button>`).join('') + `</div>` +
+    `<input id="xq" class="field" placeholder="${esc(t('x.searchIn'))}" autocomplete="off">` +
+    `<div id="xgroups">` + gs.map((x, i) => {
+      const sides = [...new Set(x.rs.map(r => r.side))], side = sides.length === 1 ? sides[0] : 'AB';
+      return `<details class="box grp"${i < 2 && !weak ? ' open' : ''} data-open="${i < 2 && !weak ? 1 : 0}"><summary>${sideBadge(side, A, B)}<span class="gn" lang="en">${esc(groupTitle(x.g))} <span class="gc">${x.g}</span></span><span class="gc gcount">${x.rs.length}</span></summary><div class="list">${x.rs.map(row).join('')}</div></details>`;
+    }).join('') + `</div><p class="note">${t('x.note')}</p>`;
+}
+function applyXFilter() {
+  const chip = document.querySelector('#xf .chip.on'), f = chip ? chip.dataset.xf : '', q = ($('#xq') || {}).value || '';
+  const lq = q.trim().toLowerCase(), active = !!(f || lq);
+  document.querySelectorAll('#xgroups .grp').forEach(g => {
+    let vis = 0;
+    g.querySelectorAll('.crow').forEach(r => {
+      const okSide = !f || (f === 'A' || f === 'B' ? r.dataset.side.includes(f) : r.dataset.src.split(' ').includes(f));
+      const okQ = !lq || R.rules[r.dataset.n].toLowerCase().includes(lq) || r.dataset.n.startsWith(lq);
+      r.hidden = !(okSide && okQ); if (!r.hidden) vis++;
+    });
+    g.hidden = !vis; g.querySelector('.gcount').textContent = vis;
+    g.open = active ? vis > 0 : g.dataset.open === '1';
+  });
 }
 function pickResults(q) {
   if (!q || q.trim().length < 1) {
@@ -814,6 +863,7 @@ document.addEventListener('click', async e => {
   }
   if (d.setlang) { closePop(); return setCardLang(d.setlang); }
   if (d.setui) { closePop(); return setUI(d.setui); }
+  if (d.xf != null) { document.querySelectorAll('#xf .chip').forEach(c => c.classList.toggle('on', c === a)); return applyXFilter(); }
   if (d.jump) { const det = a.closest('details'); if (det) det.open = false; return jumpTo(d.jump); }
   if (d.pickid != null) {
     const side = route.pick || (!route.a ? 'a' : 'b');
@@ -894,6 +944,7 @@ document.addEventListener('keydown', e => {      // '/' focuses the search from 
   if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); $('#q').select(); }
 });
 document.addEventListener('input', e => {
+  if (e.target.id === 'xq') return applyXFilter();
   if (e.target.id === 'pickq') { sel = -1; route.pq = e.target.value; $('#pickres').innerHTML = pickResults(e.target.value); }
 });
 async function share() {

@@ -94,7 +94,6 @@
  "x.none": "No rules found.",
  "x.noKw": "“{name}” has no keywords with a rule of their own – the interaction comes from the card text.",
  "x.ranked": "Possibly relevant rules",
- "x.more": "{n} more rules",
  "x.note": "Ranked by cross-references and shared terms – a pointer, not a ruling. The full rules are binding.",
  "x.sections": "Full sections",
  "x.swap": "Swap sides",
@@ -187,5 +186,8 @@
  "cg.cost": "Costs",
  "cg.ability": "Abilities",
  "cg.action": "Actions",
- "cg.variant": "Commander"
+ "cg.variant": "Commander",
+ "x.weak": "No direct interaction found – these are the closest rules for each card. Tap a rule to read it.",
+ "x.all": "All",
+ "x.searchIn": "Search these rules, e.g. damage"
 }

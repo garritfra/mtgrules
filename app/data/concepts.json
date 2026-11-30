@@ -275,7 +275,8 @@
     "202.1"
    ],
    "c": "\\{(\\d+|x)\\}",
-   "o": "(^|\\n)[^\\n:\"]*\\{\\d+\\}[^\\n:\"]*:"
+   "o": "(^|\\n)[^\\n:\"]*\\{\\d+\\}[^\\n:\"]*:",
+   "common": true
   },
   {
    "id": "hybrid",
@@ -367,7 +368,8 @@
     "202.2",
     "105.2"
    ],
-   "o": "\\b(white|blue|black|red|green|colorless|monocolored|multicolored)\\b(?! mana)"
+   "o": "\\b(white|blue|black|red|green|colorless|monocolored|multicolored)\\b(?! mana)",
+   "common": true
   },
   {
    "id": "activated",
@@ -381,7 +383,8 @@
     "602.2",
     "117.3b"
    ],
-   "o": "(^|\\n)(?!chapter|level)[^\\n:\"•—]{1,70}: "
+   "o": "(^|\\n)(?!chapter|level)[^\\n:\"•—]{1,70}: ",
+   "common": true
   },
   {
    "id": "tap",
@@ -424,7 +427,8 @@
     "603.3b",
     "603.4"
    ],
-   "o": "(^|\\n|\\. )(when|whenever|at the beginning|at end of)\\b"
+   "o": "(^|\\n|\\. )(when|whenever|at the beginning|at end of)\\b",
+   "common": true
   },
   {
    "id": "etb",
@@ -437,7 +441,8 @@
     "603.6a",
     "614.12"
    ],
-   "o": "\\benters\\b"
+   "o": "\\benters\\b",
+   "common": true
   },
   {
    "id": "ltb",
@@ -479,7 +484,8 @@
     "613.1",
     "613.4c"
    ],
-   "o": "\\b(get|gets|have|has) [+-]\\d|creatures you control (get|have)|\\bas long as\\b"
+   "o": "\\b(get|gets|have|has) [+-]\\d|creatures you control (get|have)|\\bas long as\\b",
+   "common": true
   },
   {
    "id": "target",
@@ -494,7 +500,8 @@
     "608.2b",
     "115.6"
    ],
-   "o": "\\btargets?\\b"
+   "o": "\\btargets?\\b",
+   "common": true
   },
   {
    "id": "token",
@@ -648,7 +655,8 @@
     "120.1",
     "120.3"
    ],
-   "o": "\\bdamage\\b"
+   "o": "\\bdamage\\b",
+   "common": true
   },
   {
    "id": "fight",
@@ -686,7 +694,8 @@
     "404.1",
     "400.7"
    ],
-   "o": "\\bgraveyards?\\b"
+   "o": "\\bgraveyards?\\b",
+   "common": true
   },
   {
    "id": "copy",
@@ -713,7 +722,8 @@
     "508.1a",
     "509.1a"
    ],
-   "o": "\\battack|\\bblock"
+   "o": "\\battack|\\bblock",
+   "common": true
   },
   {
    "id": "reveal",

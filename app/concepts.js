@@ -33,6 +33,7 @@
     a.forEach(function (id) {
       if (b.indexOf(id) < 0) return;
       var c = C[BY[id]]; if (!c || c.g === 'type') return;     // two creatures sharing "creature" says nothing
+      if (c.common) return;                                       // 86% of cards have generic costs – says nothing
       c.rules.slice(0, 2).forEach(function (n) { add(n, 2, why('cboth', id)); });
     });
     [A, B].forEach(function (t) {
