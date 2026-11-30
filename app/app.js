@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.9.1';
+const VERSION = '2.9.2';
 const REPO = 'https://github.com/garritfra/mtgrules';
 const COFFEE = 'https://buymeacoffee.com/garrit';
 const AUTHOR = '<a href="https://garrit.xyz" target="_blank" rel="noopener">Garrit Franke</a>';
@@ -910,7 +910,8 @@ function issueURL() {
   return REPO + '/issues/new?' + new URLSearchParams({ title: '[' + subject.slice(0, 80) + '] ', body }).toString();
 }
 function pageFoot() {
-  return `<div class="pagefoot"><a class="btn ghost" href="${esc(issueURL())}" target="_blank" rel="noopener" id="report">⚑ ${t('report')}</a>
+  const withBox = route.p === 'home' || route.p === 'einstellungen';   // those pages already show the support box
+  return `<div class="pagefoot"><div class="pfbtns"><a class="btn ghost" href="${esc(issueURL())}" target="_blank" rel="noopener" id="report">⚑ ${t('report')}</a>${withBox ? '' : coffeeBtn()}</div>
     <p class="foot">${t('foot.by', { author: AUTHOR })} · ${t('foot.short')} · <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p></div>`;
 }
 
