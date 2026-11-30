@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers (static assets): serves app/ as is, no build step.
+  // "single-page-application": unknown paths get index.html with status 200 (needed once we move from #/kw/ward to /kw/ward).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mtgrules",
+  "compatibility_date": "2026-11-30",
+  "assets": {
+    "directory": "./app",
+    "not_found_handling": "single-page-application"
+  }
+}
