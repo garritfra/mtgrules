@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.2.0';
+const VERSION = '2.4.0';
 /* Link scheme for generated links. 'slug' = #/card/lava-axe, 'name' = #/card/Lava%20Axe (v0.3 and older).
    Both forms are always understood, so switching never breaks shared links. */
 const LINKS = 'slug';
@@ -92,7 +92,8 @@ const enc = encodeURIComponent;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let toastT;
 function toast(m, ms = 2200) { const el = $('#toast'); el.textContent = m; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, ms); }
-const sym = h => h.replace(/\{([^}]+)\}/g, (_, s) => `<span class="sym">${s.replace('/', '')}</span>`);
+let SYM = {};   // '{W}' -> index of the official Scryfall symbol in data/symbols.css
+const sym = h => h.replace(/\{([^}]+)\}/g, (m, s) => SYM[m] != null ? `<span class="ms ms${SYM[m]}" role="img" aria-label="${m}" title="${m}"></span>` : `<span class="sym">${s.replace('/', '')}</span>`);
 function mana(m) { return m ? `<span class="mana">${sym(esc(m))}</span>` : ''; }
 function refs(h) {      // "see rule 704.5g" -> link (input is escaped html)
   return h.replace(/\b(rules?) ((?:\d{3}(?:\.\d+[a-z]?)?)(?:(?:,|–|-| and| or|, and) ?\d{3}(?:\.\d+[a-z]?)?)*)/g, (m, w, grp) =>
@@ -795,15 +796,50 @@ document.addEventListener('change', e => {
 });
 $('#q').addEventListener('input', () => {
   const q = $('#q').value;
+  sel = -1;
   typing = true;
   if (!q.trim()) { if (route.p === 'search') history.back(); typing = false; return; }
   const h = '#/suche/' + enc(q);
   if (route.p !== 'search') history.pushState(null, '', h); else history.replaceState(null, '', h);
   render(); typing = false;
 });
-$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+/* keyboard: ↑/↓ moves through the results while the cursor stays in the field, Enter opens, Esc leaves */
+let sel = -1;
+function resultItems() {
+  const root = route.p === 'x' && $('#pickres') ? $('#pickres') : $('#view');
+  return [...root.querySelectorAll('a.btn.primary.block, a.item, button.item, button.more')].filter(el => el.offsetParent !== null && !el.classList.contains('ext'));
+}
+function markSel(list) {
+  list.forEach((el, i) => el.classList.toggle('ksel', i === sel));
+  const el = list[sel]; if (!el) return;          // keep it visible below the sticky header
+  const r = el.getBoundingClientRect(), top = $('#bar').offsetHeight + 8;
+  if (r.top < top) window.scrollBy(0, r.top - top);
+  else if (r.bottom > innerHeight - 8) window.scrollBy(0, r.bottom - innerHeight + 8);
+}
+function resultKeys(e) {
+  const list = resultItems();
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (!list.length) return;
+    e.preventDefault();
+    sel = e.key === 'ArrowDown' ? Math.min(sel + 1, list.length - 1) : Math.max(sel - 1, -1);
+    if (sel === -1) window.scrollTo(0, 0);
+    markSel(list);
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    const el = list[sel >= 0 ? sel : 0];
+    sel = -1;
+    if (el) { e.target.blur(); el.click(); }
+  } else if (e.key === 'Escape') {
+    if (sel >= 0) { sel = -1; markSel(list); } else e.target.blur();
+  }
+}
+$('#q').addEventListener('keydown', resultKeys);
+document.addEventListener('keydown', e => { if (e.target.id === 'pickq') resultKeys(e); });
+document.addEventListener('keydown', e => {      // '/' focuses the search from anywhere (like Scryfall/GitHub)
+  if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); $('#q').select(); }
+});
 document.addEventListener('input', e => {
-  if (e.target.id === 'pickq') { route.pq = e.target.value; $('#pickres').innerHTML = pickResults(e.target.value); }
+  if (e.target.id === 'pickq') { sel = -1; route.pq = e.target.value; $('#pickres').innerHTML = pickResults(e.target.value); }
 });
 async function share() {
   const link = location.href, title = document.querySelector('h1') ? document.querySelector('h1').textContent.trim() : t('app');
@@ -832,7 +868,8 @@ function migrate() {
   migrate();
   await Promise.all([loadLocale('en'), loadLocale(settings.ui)]);
   render();
-  const [rules, rem, cards] = await Promise.all([loadJSON('data/rules.json'), loadJSON('data/reminders.json').catch(() => ({})), loadJSON('data/cards.json')]);
+  const [rules, rem, cards, syms] = await Promise.all([loadJSON('data/rules.json'), loadJSON('data/reminders.json').catch(() => ({})), loadJSON('data/cards.json'), loadJSON('data/symbols.json').catch(() => ({}))]);
+  SYM = syms;
   R = rules; REM = rem; RB.init(R); IDX = RB.makeCardIndex(cards);
   const m = /The ability words are (.+?)\./.exec(R.rules['207.2c'] || '');
   const aw = new Set(m ? m[1].replace(/, and |, | and /g, '|').split('|').map(w => w.trim().toLowerCase().replace(/’/g, "'")) : []);

@@ -140,3 +140,6 @@ input.field{width:100%;background:var(--bg2);color:var(--ink);border:1px solid v
 .opt input{width:20px;height:20px;accent-color:var(--acc)}
 .item.ext{background:var(--bg2);border-radius:10px;margin-top:8px;border:0}
 .list .item.ext{margin:0;border-radius:0}
+.item,.btn.block,.more{scroll-margin-top:130px;scroll-margin-bottom:16px}
+.item.ksel,.more.ksel,.btn.ksel{background:var(--bg3);box-shadow:inset 3px 0 0 var(--acc)}
+.btn.primary.ksel{background:var(--acc);box-shadow:0 0 0 2px var(--ink)}

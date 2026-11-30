@@ -1,7 +1,7 @@
 /* Regelbuch service worker: shell + core data offline, extra languages and card images cached on first use */
-const V = 'rb-2.2.0';
+const V = 'rb-2.4.0';
 const SHELL = ['./', 'index.html', 'app.js', 'logic.js', 'style.css', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png',
-  'data/rules.json', 'data/reminders.json', 'data/cards.json', 'data/names-de.json',
+  'data/rules.json', 'data/reminders.json', 'data/cards.json', 'data/names-de.json', 'data/symbols.css', 'data/symbols.json',
   'locales/en.json', 'locales/de.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
