@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.7.0';
+const VERSION = '2.7.1';
 const REPO = 'https://github.com/garritfra/mtgrules';
 /* Link scheme for generated links. 'slug' = #/card/lava-axe, 'name' = #/card/Lava%20Axe (v0.3 and older).
    Both forms are always understood, so switching never breaks shared links. */
@@ -35,6 +35,7 @@ const settings = {
 };
 let decks = LS.get('decks', []);
 let cache = LS.get('cards', {});          // lower(EN name) -> card details
+Object.values(cache).forEach(c => { if (c) delete c._rl; });   // in-flight marker persisted by v2.6 (caused a freeze)
 let recent = LS.get('recent', []).filter(r => typeof r === 'string' || (r && r.id)).map(r => typeof r === 'string' ? r : r.id);
 const saveCache = () => {
   const keys = Object.keys(cache);
@@ -180,21 +181,26 @@ async function getCard(name, key, path) {
   if (key) cache[k] = c; else { cache[c.name.toLowerCase()] = c; if (c.name.toLowerCase() !== k) cache[k] = c; }
   saveCache(); return c;
 }
-async function getPrint(c, l) {
-  if (l === 'en') return null;
-  if (c.prints[l] !== undefined) return c.prints[l];
-  if (!navigator.onLine) return null;
-  const r = await sf(`/cards/search?unique=prints&order=released&dir=desc&q=${enc('oracleid:' + c.oid + ' lang:' + l)}`);
-  c.prints[l] = r.ok ? makePrint((await r.json()).data[0]) : 0;
-  saveCache(); return c.prints[l];
+async function getPrint(c, l) {         // resolves true if a print was stored
+  if (l === 'en' || c.prints[l] !== undefined || !navigator.onLine || !once('print:' + c.oid + ':' + l)) return false;
+  try {
+    const r = await sf(`/cards/search?unique=prints&order=released&dir=desc&q=${enc('oracleid:' + c.oid + ' lang:' + l)}`);
+    if (r.ok || r.status === 404) { c.prints[l] = r.ok ? makePrint((await r.json()).data[0]) : 0; saveCache(); return true; }
+  } catch (e) { }
+  return false;
 }
 /* rulings: Scryfall's API, each with its source – 'wotc' (official, as on Gatherer) or 'scryfall' (Scryfall's own notes) */
+/* Network state lives in memory only (never in the cached card objects): one attempt per card and session.
+   A marker that got saved to localStorage mid-request once made getRulings resolve instantly forever ->
+   endless render loop that froze the tab. */
+const tried = new Set();
+const once = key => { if (tried.has(key)) return false; tried.add(key); return true; };
 const rulingsStale = c => !c.rulings || c.rulings.some(r => !r.s);     // cached before sources were kept
-async function getRulings(c) {
-  if (!rulingsStale(c) || !navigator.onLine) return c.rulings;
-  if (c._rl) return c.rulings; c._rl = 1;
-  try { const r = await sf(`/cards/${c.id}/rulings`); if (r.ok) { c.rulings = (await r.json()).data.map(x => ({ d: x.published_at, t: x.comment, s: x.source })); saveCache(); } } catch (e) { }
-  delete c._rl; return c.rulings;
+const needRulings = c => c && rulingsStale(c) && navigator.onLine && !tried.has('rul:' + c.id);
+async function getRulings(c) {          // resolves true if the rulings changed
+  if (!rulingsStale(c) || !navigator.onLine || !once('rul:' + c.id)) return false;
+  try { const r = await sf(`/cards/${c.id}/rulings`); if (r.ok) { c.rulings = (await r.json()).data.map(x => ({ d: x.published_at, t: x.comment, s: x.source })); saveCache(); return true; } } catch (e) { }
+  return false;
 }
 function rulingHTML(r, who) {
   const off = r.s !== 'scryfall';
@@ -269,6 +275,7 @@ function parse(h) {
   }
 }
 function go(hash, replace) {
+  loopStopped = false; renderTimes = [];
   if (!hash.startsWith('#')) hash = '#' + hash;
   if (location.hash === hash) return render();
   history[replace ? 'replaceState' : 'pushState'](null, '', hash);
@@ -427,12 +434,12 @@ function pCard() {
   const name = route.name, i = route.ci != null ? route.ci : cardIdx(name);
   const ck = i != null ? cardKey(i) : (name || '').toLowerCase(), c = cache[ck];
   const l = route.lang || settings.lang;
-  if (i == null && !c) { loadCardThenRender(name); return `<p class="empty"><span class="spin"></span>${t('c.loading')}</p>`; }
+  if (i == null && !c) { loadCardThenRender(name); return tried.has('card:' + name) && !loading.has(name) ? `<p class="empty">${t('c.notFound')}</p>` : `<p class="empty"><span class="spin"></span>${t('c.loading')}</p>`; }
   const row = i != null ? IDX.cards[i] : null, en = row ? row[0] : c.name;
   const p = c && l !== 'en' ? c.prints[l] : null;
   if (!c) loadCardThenRender(en, i != null && IDX.slugs[i] ? ck : null, i != null ? cardPath(i) : null);
-  else if (l !== 'en' && p === undefined) getPrint(c, l).then(() => isRoute('card', name) && render());
-  if (c && rulingsStale(c) && navigator.onLine) getRulings(c).then(() => isRoute('card', name) && render());
+  else if (l !== 'en' && p === undefined) getPrint(c, l).then(ch => ch && isRoute('card', name) && scheduleRender());
+  if (needRulings(c)) getRulings(c).then(ch => ch && isRoute('card', name) && scheduleRender());
   const locN = p ? p.name : (i != null ? locName(i, l) : en);
   pushRecent(cardHref(en));
   const kws = row ? rowKws(i) : { own: (c.kw || []).map(k => RB.crName(k) || k), ment: [] };
@@ -468,9 +475,11 @@ function decksWith(en) {
 const loading = new Set();
 async function loadCardThenRender(name, key, path) {
   const lk = key || name;
-  if (!name || loading.has(lk)) return; loading.add(lk);
-  try { const c = await getCard(name, key, path); if (c) { prefetchImages([c.faces[0].img]); } } finally { loading.delete(lk); }
-  if (route.p === 'card' || route.p === 'x') render();
+  if (!name || loading.has(lk) || !navigator.onLine || !once('card:' + lk)) return;
+  loading.add(lk);
+  let c = null;
+  try { c = await getCard(name, key, path); if (c) prefetchImages([c.faces[0].img]); } catch (e) { } finally { loading.delete(lk); }
+  if (route.p === 'card' || route.p === 'x') scheduleRender();
 }
 const isRoute = (p, v) => route.p === p && (route.name === v || route.k === v);
 
@@ -588,7 +597,7 @@ function pX() {
   const rul = [];
   [[A, B], [B, A]].forEach(([x, y]) => {
     const c = x.name && cache[x.name.toLowerCase()]; if (!c) return;
-    if (rulingsStale(c) && navigator.onLine) getRulings(c).then(() => route.p === 'x' && render());
+    if (needRulings(c)) getRulings(c).then(ch => ch && route.p === 'x' && scheduleRender());
     if (!c.rulings) return;
     const terms = (y.kws || []).concat(y.aw ? [y.aw] : []).map(k => k.toLowerCase()).concat(y.name ? [y.name.toLowerCase()] : []).concat(y.rule ? [y.rule] : []);
     c.rulings.filter(r => terms.some(tt => r.t.toLowerCase().includes(tt))).forEach(r => rul.push([x.label, r]));
@@ -773,7 +782,7 @@ async function importDeck(name, text, status) {
 }
 async function syncDeck(deck) {   // background: card texts, prints in the card language, rulings, images -> offline
   if (!navigator.onLine) return;
-  const set = (k, v) => { deck.sync = [k, v]; if (route.p === 'deck' && route.id === deck.id) render(); };
+  const set = (k, v) => { deck.sync = [k, v]; if (route.p === 'deck' && route.id === deck.id) scheduleRender(); };
   const todo = deck.entries.filter(e => !cache[e.name.toLowerCase()]);
   for (let i = 0; i < todo.length; i += 75) {
     set('sync.texts', { a: Math.min(i + 75, todo.length), b: todo.length });
@@ -801,7 +810,7 @@ async function syncDeck(deck) {   // background: card texts, prints in the card 
   prefetchImages(cs.flatMap(c => [c.faces[0].img, c.prints[l] && c.prints[l].faces[0].img]));
   const nr = cs.filter(rulingsStale);
   for (let i = 0; i < nr.length; i++) { if (i % 10 === 0) set('sync.rulings', { a: i, b: nr.length }); await getRulings(nr[i]); }
-  delete deck.sync; LS.set('decks', decks); if (route.p === 'deck') render();
+  delete deck.sync; LS.set('decks', decks); if (route.p === 'deck') scheduleRender();
 }
 
 /* --- settings --- */
@@ -833,7 +842,8 @@ function issueURL() {
     IDX ? '- Card index: ' + IDX.cards.length + ' cards' : null,
     '- Interface: ' + settings.ui + ' · cards: ' + settings.lang,
     '- Online: ' + (navigator.onLine ? 'yes' : 'no') + ' · Viewport: ' + innerWidth + '×' + innerHeight,
-    '- Browser: ' + navigator.userAgent
+    '- Browser: ' + navigator.userAgent,
+    localStorage.getItem('rb2_loop') ? '- Render loop detected: ' + localStorage.getItem('rb2_loop') : null
   ].filter(x => x != null).join('\n');
   return REPO + '/issues/new?' + new URLSearchParams({ title: '[' + subject.slice(0, 80) + '] ', body }).toString();
 }
@@ -843,6 +853,23 @@ function pageFoot() {
 }
 
 /* ---------- render ---------- */
+/* Async updates go through scheduleRender: coalesced and always on a new task, so a bug can never
+   chain renders in microtasks and freeze the tab. More than 30 renders in 2 s = a loop: stop and log it. */
+let renderTimer = 0, renderTimes = [], loopStopped = false;
+function scheduleRender() {
+  if (renderTimer || loopStopped) return;
+  renderTimer = setTimeout(() => {
+    renderTimer = 0;
+    const now = Date.now(); renderTimes = renderTimes.filter(x => now - x < 2000); renderTimes.push(now);
+    if (renderTimes.length > 30) {
+      loopStopped = true;
+      try { localStorage.setItem('rb2_loop', JSON.stringify({ at: new Date().toISOString(), hash: location.hash, v: VERSION })); } catch (e) { }
+      console.error('Regelbuch: render loop stopped on', location.hash);
+      return;
+    }
+    render();
+  }, 0);
+}
 const CRUMB = { topic: 'crumb.topic', topics: 'crumb.topics', search: 'crumb.search', card: 'crumb.card', kw: 'crumb.kw', rule: 'crumb.rule', gl: 'crumb.gl', x: 'crumb.x', book: 'crumb.book', keywords: 'crumb.keywords', decks: 'crumb.decks', deck: 'crumb.deck', import: 'crumb.import', einstellungen: 'crumb.settings' };
 let typing = false;
 function chrome() {           // static shell strings
