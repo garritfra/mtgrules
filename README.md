@@ -6,11 +6,14 @@
 
 [**Open the app → mtg.slashdev.space**](https://mtg.slashdev.space)
 
+Made by [Garrit Franke](https://garrit.xyz)
+
 [![CI](https://github.com/garritfra/mtgrules/actions/workflows/ci.yml/badge.svg)](https://github.com/garritfra/mtgrules/actions/workflows/ci.yml)
 [![Data refresh](https://github.com/garritfra/mtgrules/actions/workflows/data-refresh.yml/badge.svg)](https://github.com/garritfra/mtgrules/actions/workflows/data-refresh.yml)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 ![PWA · offline](https://img.shields.io/badge/PWA-works%20offline-e7b04b)
 ![No account, no cookies](https://img.shields.io/badge/no%20account-no%20cookies-6cc08b)
+[![Buy me a coffee](https://img.shields.io/badge/buy%20me%20a%20coffee-ffdd00?logo=buymeacoffee&logoColor=000)](https://buymeacoffee.com/garrit)
 
 <img src="docs/screenshots/hero.png" alt="Regelbuch on a phone: a card with its rules, a Japanese card, a card × card interaction, and the Ward keyword in ten languages" width="100%">
 
@@ -96,9 +99,13 @@ After changing anything in `app/`, run `python3 build/sw_version.py` so installe
 Every page has a "Report an issue" button that opens a prefilled issue with the page and environment details.
 You can also [open an issue](../../issues/new) directly. German or English is fine.
 
+## Support
+
+Regelbuch is free, ad-free and open source. If it saves your game night, you can [buy me a coffee ☕](https://buymeacoffee.com/garrit).
+
 ## License
 
-The code in this repository is licensed under the [GNU Affero General Public License v3.0](LICENSE).
+© [Garrit Franke](https://garrit.xyz). The code in this repository is licensed under the [GNU Affero General Public License v3.0](LICENSE).
 
 **Third-party content is not covered by that license:**
 

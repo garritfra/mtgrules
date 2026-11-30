@@ -199,5 +199,9 @@
  "home.art": "Illustration: {artist} · {card}",
  "set.stats": "Nutzungsstatistik",
  "set.statsOn": "Anonyme Seitenaufrufe senden",
- "set.statsHint": "Selbst gehostetes Plausible auf slashdev.space: keine Cookies, keine personenbezogenen Daten, keine Weitergabe an Dritte. Es zählt nur, welche Seiten aufgerufen werden."
+ "set.statsHint": "Selbst gehostetes Plausible auf slashdev.space: keine Cookies, keine personenbezogenen Daten, keine Weitergabe an Dritte. Es zählt nur, welche Seiten aufgerufen werden.",
+ "coffee.btn": "Spendier mir einen Kaffee",
+ "coffee.home": "Regelbuch ist kostenlos, werbefrei und Open Source. Wenn es euren Spieleabend rettet, kannst du es mit einem Kaffee unterstützen.",
+ "coffee.title": "Unterstützen",
+ "foot.by": "Gemacht von {author}"
 }

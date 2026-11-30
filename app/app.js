@@ -5,8 +5,11 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.9.0';
+const VERSION = '2.9.1';
 const REPO = 'https://github.com/garritfra/mtgrules';
+const COFFEE = 'https://buymeacoffee.com/garrit';
+const AUTHOR = '<a href="https://garrit.xyz" target="_blank" rel="noopener">Garrit Franke</a>';
+const coffeeBtn = () => `<a class="coffee" href="${COFFEE}" target="_blank" rel="noopener"><span aria-hidden="true">☕</span> ${t('coffee.btn')}</a>`;
 /* Link scheme for generated links. 'slug' = #/card/lava-axe, 'name' = #/card/Lava%20Axe (v0.3 and older).
    Both forms are always understood, so switching never breaks shared links. */
 const LINKS = 'slug';
@@ -383,7 +386,8 @@ function pHome() {
       <span class="chips">${cKw.own.concat(cKw.ment).slice(0, 6).map(k => `<span class="chip sm">${esc(kwLabel(k))}</span>`).join('')}${cCx.slice(0, 5).map(id => `<span class="chip sm m">${esc(cName(id))}</span>`).join('')}</span>
       <span class="go">${t('home.cotdGo')} →</span></div></a></section>` : '') +
     (recent.length ? `<h2>${t('home.recent')}</h2><div class="list">${recent.slice(0, 6).map(id => { const r = recentLabel(id); return `<a class="item" href="${esc(id)}"><span class="main"><span class="t">${esc(r.label)}</span>${r.sub ? `<span class="s">${esc(r.sub)}</span>` : ''}</span><span class="r">›</span></a>`; }).join('')}</div>` : '') +
-    `<p class="foot">${t('home.foot', { date: esc(R.effective) })} ${t('version', { v: VERSION })} · <a href="#/einstellungen">${t('settings')}</a> · <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p>`;
+    `<div class="support"><p>${t('coffee.home')}</p>${coffeeBtn()}</div>` +
+    `<p class="foot">${t('foot.by', { author: AUTHOR })}. ${t('home.foot', { date: esc(R.effective) })} ${t('version', { v: VERSION })} · <a href="#/einstellungen">${t('settings')}</a> · <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p>`;
 }
 
 /* --- search --- */
@@ -881,7 +885,8 @@ function pSettings() {
     <h2>${t('set.stats')}</h2><div class="list"><label class="opt"><input type="checkbox" name="stats" ${localStorage.getItem('plausible_ignore') === 'true' ? '' : 'checked'}> ${t('set.statsOn')}</label></div>
     <p class="hint">${t('set.statsHint')}</p>
     <h2>${t('set.storage')}</h2><p class="hint">${t('set.stored', { n: num(Object.keys(cache).length), kb: num(kb) })}</p><button class="btn block" data-act="clearcache">${t('set.clear')}</button>
-    <p class="foot">${t('set.foot', { v: VERSION, date: esc(R.effective), n: num(IDX.cards.length) })}</p>`;
+    <h2>${t('coffee.title')}</h2><div class="support"><p>${t('coffee.home')}</p>${coffeeBtn()}</div>
+    <p class="foot">${t('foot.by', { author: AUTHOR })}.<br>${t('set.foot', { v: VERSION, date: esc(R.effective), n: num(IDX.cards.length) })}</p>`;
 }
 
 /* ---------- report an issue: prefilled GitHub issue with everything needed to reproduce ---------- */
@@ -906,7 +911,7 @@ function issueURL() {
 }
 function pageFoot() {
   return `<div class="pagefoot"><a class="btn ghost" href="${esc(issueURL())}" target="_blank" rel="noopener" id="report">⚑ ${t('report')}</a>
-    <p class="foot">${t('foot.short')} · <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p></div>`;
+    <p class="foot">${t('foot.by', { author: AUTHOR })} · ${t('foot.short')} · <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p></div>`;
 }
 
 /* ---------- render ---------- */
