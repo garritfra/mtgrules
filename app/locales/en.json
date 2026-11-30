@@ -189,5 +189,8 @@
  "cg.variant": "Commander",
  "x.weak": "No direct interaction found – these are the closest rules for each card. Tap a rule to read it.",
  "x.all": "All",
- "x.searchIn": "Search these rules, e.g. damage"
+ "x.searchIn": "Search these rules, e.g. damage",
+ "rul.wotc": "Wizards of the Coast",
+ "rul.scryfall": "Scryfall note",
+ "rul.foot": "Source: rulings by Wizards of the Coast (official, as published on Gatherer), retrieved via Scryfall. Entries marked “Scryfall note” were written by Scryfall and are not official."
 }

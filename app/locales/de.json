@@ -189,5 +189,8 @@
  "cg.variant": "Commander",
  "x.weak": "Keine direkte Wechselwirkung gefunden – das sind die nächstliegenden Regeln je Karte. Tippe eine Regel an, um sie zu lesen.",
  "x.all": "Alle",
- "x.searchIn": "In diesen Regeln suchen, z. B. damage"
+ "x.searchIn": "In diesen Regeln suchen, z. B. damage",
+ "rul.wotc": "Wizards of the Coast",
+ "rul.scryfall": "Scryfall-Notiz",
+ "rul.foot": "Quelle: Rulings von Wizards of the Coast (offiziell, wie auf Gatherer veröffentlicht), abgerufen über Scryfall. Einträge mit „Scryfall-Notiz“ stammen von Scryfall und sind nicht offiziell."
 }

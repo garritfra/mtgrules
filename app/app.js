@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.6.0';
+const VERSION = '2.6.1';
 /* Link scheme for generated links. 'slug' = #/card/lava-axe, 'name' = #/card/Lava%20Axe (v0.3 and older).
    Both forms are always understood, so switching never breaks shared links. */
 const LINKS = 'slug';
@@ -187,11 +187,19 @@ async function getPrint(c, l) {
   c.prints[l] = r.ok ? makePrint((await r.json()).data[0]) : 0;
   saveCache(); return c.prints[l];
 }
+/* rulings: Scryfall's API, each with its source – 'wotc' (official, as on Gatherer) or 'scryfall' (Scryfall's own notes) */
+const rulingsStale = c => !c.rulings || c.rulings.some(r => !r.s);     // cached before sources were kept
 async function getRulings(c) {
-  if (c.rulings || !navigator.onLine) return c.rulings;
-  try { const r = await sf(`/cards/${c.id}/rulings`); if (r.ok) { c.rulings = (await r.json()).data.map(x => ({ d: x.published_at, t: x.comment })); saveCache(); } } catch (e) { }
-  return c.rulings;
+  if (!rulingsStale(c) || !navigator.onLine) return c.rulings;
+  if (c._rl) return c.rulings; c._rl = 1;
+  try { const r = await sf(`/cards/${c.id}/rulings`); if (r.ok) { c.rulings = (await r.json()).data.map(x => ({ d: x.published_at, t: x.comment, s: x.source })); saveCache(); } } catch (e) { }
+  delete c._rl; return c.rulings;
 }
+function rulingHTML(r, who) {
+  const off = r.s !== 'scryfall';
+  return `<div class="ruling"><small>${who ? esc(who) + ' · ' : ''}${esc(r.d)} · <span class="src${off ? '' : ' sf'}">${off ? t('rul.wotc') : t('rul.scryfall')}</span></small><span lang="en">${L(r.t)}</span></div>`;
+}
+const rulingsFoot = () => `<p class="note">${t('rul.foot')}</p>`;
 function prefetchImages(urls) {
   if (!window.caches) return;
   (async () => { const ch = await caches.open('rb-img'); for (const u of [...new Set(urls.filter(Boolean))]) { try { if (!(await ch.match(u))) { const r = await fetch(u, { mode: 'cors' }); if (r.ok) await ch.put(u, r); } } catch (e) { } await sleep(30); } })();
@@ -423,7 +431,7 @@ function pCard() {
   const p = c && l !== 'en' ? c.prints[l] : null;
   if (!c) loadCardThenRender(en, i != null && IDX.slugs[i] ? ck : null, i != null ? cardPath(i) : null);
   else if (l !== 'en' && p === undefined) getPrint(c, l).then(() => isRoute('card', name) && render());
-  if (c && c.rulings == null) getRulings(c).then(() => isRoute('card', name) && render());
+  if (c && rulingsStale(c) && navigator.onLine) getRulings(c).then(() => isRoute('card', name) && render());
   const locN = p ? p.name : (i != null ? locName(i, l) : en);
   pushRecent(cardHref(en));
   const kws = row ? rowKws(i) : { own: (c.kw || []).map(k => RB.crName(k) || k), ment: [] };
@@ -445,7 +453,7 @@ function pCard() {
   </div></div>` +
     (kws.own.length || kws.ment.length ? `<h2>${t('keywords')}</h2><div class="list">${kws.own.map(k => kwLine(k, false)).join('')}${kws.ment.map(k => kwLine(k, true)).join('')}</div>` : '') +
     conceptList(cardConcepts(i, c), t('c.rules')) +
-    `<h2>${t('rulings')}</h2>` + (c && c.rulings ? (c.rulings.length ? `<div class="list" style="padding:0 12px" lang="en">${c.rulings.map(r => `<div class="ruling"><small>${esc(r.d)}</small>${L(r.t)}</div>`).join('')}</div>` : `<p class="hint">${t('c.noRulings')}</p>`) : `<p class="hint">${navigator.onLine ? `<span class="spin"></span>${t('loading')}` : t('offlineNA')}</p>`) +
+    `<h2>${t('rulings')}</h2>` + (c && c.rulings ? (c.rulings.length ? `<div class="list" style="padding:0 12px">${c.rulings.map(r => rulingHTML(r)).join('')}</div>${rulingsFoot()}` : `<p class="hint">${t('c.noRulings')}</p>`) : `<p class="hint">${navigator.onLine ? `<span class="spin"></span>${t('loading')}` : t('offlineNA')}</p>`) +
     decksWith(en);
 }
 function kwLine(k, m) {
@@ -579,11 +587,12 @@ function pX() {
   const rul = [];
   [[A, B], [B, A]].forEach(([x, y]) => {
     const c = x.name && cache[x.name.toLowerCase()]; if (!c) return;
-    if (c.rulings == null) { getRulings(c).then(() => route.p === 'x' && render()); return; }
+    if (rulingsStale(c) && navigator.onLine) getRulings(c).then(() => route.p === 'x' && render());
+    if (!c.rulings) return;
     const terms = (y.kws || []).concat(y.aw ? [y.aw] : []).map(k => k.toLowerCase()).concat(y.name ? [y.name.toLowerCase()] : []).concat(y.rule ? [y.rule] : []);
     c.rulings.filter(r => terms.some(tt => r.t.toLowerCase().includes(tt))).forEach(r => rul.push([x.label, r]));
   });
-  if (rul.length) h += `<h2>${t('rulings')}</h2><div class="list" style="padding:0 12px">${rul.map(([who, r]) => `<div class="ruling"><small>${esc(who)} · ${esc(r.d)}</small><span lang="en">${L(r.t)}</span></div>`).join('')}</div>`;
+  if (rul.length) h += `<h2>${t('rulings')}</h2><div class="list" style="padding:0 12px">${rul.map(([who, r]) => rulingHTML(r, who)).join('')}</div>${rulingsFoot()}`;
   const secs = [...new Set(A.kws.concat(B.kws))];
   if (secs.length || A.rule || B.rule) h += `<h2>${t('x.sections')}</h2>` + secs.map(k => `<details class="box"><summary>${esc(kwLabel(k))} · ${R.keywords[k].sec}</summary><div class="in">${RB.section(R.keywords[k].sec).map(n => ruleHTML(n, { self: 'kw:' + k })).join('')}</div></details>`).join('') +
     [A.rule, B.rule].filter(Boolean).map(n => `<details class="box"><summary>${t('ruleN', { n })}</summary><div class="in">${RB.subtree(/^\d{3}\.\d+[a-z]$/.test(n) ? RB.parentOf(n) : n).slice(0, 60).map(x => ruleHTML(x, { focus: x === n })).join('')}</div></details>`).join('');
@@ -789,7 +798,7 @@ async function syncDeck(deck) {   // background: card texts, prints in the card 
     }
   }
   prefetchImages(cs.flatMap(c => [c.faces[0].img, c.prints[l] && c.prints[l].faces[0].img]));
-  const nr = cs.filter(c => c.rulings == null);
+  const nr = cs.filter(rulingsStale);
   for (let i = 0; i < nr.length; i++) { if (i % 10 === 0) set('sync.rulings', { a: i, b: nr.length }); await getRulings(nr[i]); }
   delete deck.sync; LS.set('decks', decks); if (route.p === 'deck') render();
 }
