@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.11.0';
+const VERSION = '2.12.0-spike';
 const REPO = 'https://github.com/garritfra/mtgrules';
 const COFFEE = 'https://buymeacoffee.com/garrit';
 const AUTHOR = '<a href="https://garrit.xyz" target="_blank" rel="noopener">Garrit Franke</a>';
@@ -313,7 +313,7 @@ function openPop(id) {
     open = '#/rule/' + v;
   } else if (ty === 'card') { return go(cardHref(v)); }
   const pc = $('.pop-card');
-  pc.innerHTML = h + `<div class="actions"><a class="btn primary" href="${open}">${t('open')}</a><a class="btn" href="${xHref(id)}">${t('interactsWith')}</a></div>`;
+  pc.innerHTML = h + `<div class="actions"><a class="btn primary" href="${open}">${t('open')}</a><a class="btn" href="${xHref(id)}">⇄ ${t('compare')}</a></div>`;
   $('#pop').hidden = false; pc.scrollTop = 0;
 }
 function closePop() { $('#pop').hidden = true; }
@@ -364,6 +364,7 @@ function pHome() {
       <p class="tag">${t('home.tag')}</p>
       <div class="hsearch"><input id="hq" type="search" placeholder="${esc(t('searchPh'))}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${esc(t('searchPh'))}"><kbd class="qkey">/</kbd></div>
       <p class="tries">${t('home.try')} ${tries.map(([q, h]) => `<a href="${h}">${esc(q)}</a>`).join('')}</p>
+      ${recent.length ? `<div class="hrecent"><span>${t('home.recent')}</span>${recent.slice(0, 5).map(id => `<a class="chip sm" href="${esc(id)}">${esc(recentLabel(id).label)}</a>`).join('')}</div>` : ''}
     </div>
     ${cd.art && ci != null ? `<a class="credit" href="${cardHref(ci)}">${t('home.art', { artist: esc(cd.artist), card: esc(locName(ci, settings.lang)) })}</a>` : ''}
   </section>
@@ -371,7 +372,7 @@ function pHome() {
     <div class="bcol">
       <a class="bh" href="#/rules"><b>${t('home.book')}</b><span>${t('home.rulesSub', { n: num(nRules), date: esc(R.effective) })}</span></a>
       <ol class="chap" lang="en">${chapters.map(([sn, name]) => `<li><a href="#/rules/${sn}00"><span class="no">${sn}</span>${esc(name)}</a></li>`).join('')}
-        <li><a href="#/rules/glossar"><span class="no">A–Z</span>${t('glossary')} <span class="dim">${t('b.terms', { n: num(Object.keys(R.glossary).length) })}</span></a></li></ol>
+        <li><a href="#/rules/glossary"><span class="no">A–Z</span>${t('glossary')} <span class="dim">${t('b.terms', { n: num(Object.keys(R.glossary).length) })}</span></a></li></ol>
     </div>
     <div class="bstack">
       <div class="bcol">
@@ -392,7 +393,6 @@ function pHome() {
       <div class="cotd-txt"><b>${esc(locName(ci, settings.lang))}</b> ${mana(IDX.cards[ci][2])}<span class="sub">${esc(IDX.cards[ci][1])}</span>
       <span class="chips">${cKw.own.concat(cKw.ment).slice(0, 6).map(k => `<span class="chip sm">${esc(kwLabel(k))}</span>`).join('')}${cCx.slice(0, 5).map(id => `<span class="chip sm m">${esc(cName(id))}</span>`).join('')}</span>
       <span class="go">${t('home.cotdGo')} →</span></div></a></section>` : '') +
-    (recent.length ? `<h2>${t('home.recent')}</h2><div class="list">${recent.slice(0, 6).map(id => { const r = recentLabel(id); return `<a class="item" href="${esc(id)}"><span class="main"><span class="t">${esc(r.label)}</span>${r.sub ? `<span class="s">${esc(r.sub)}</span>` : ''}</span><span class="r">›</span></a>`; }).join('')}</div>` : '') +
     `<div class="support"><p>${t('coffee.home')}</p>${coffeeBtn()}</div>` +
     `<p class="foot">${t('home.foot', { date: esc(R.effective) })} ${t('version', { v: VERSION })} · <a href="#/settings">${t('settings')}</a> · <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p>`;
 }
@@ -484,7 +484,7 @@ function pSearch() {
     const gs = Object.keys(R.glossary).filter(g => g.toLowerCase().includes(lc) || lc.split(' ').includes(g.toLowerCase())).slice(0, f ? 40 : 5);
     if (gs.length) h += `<h2>${t('glossary')}</h2><div class="list" lang="en">${gs.map(g => `<a class="item" href="${glHref(g)}"><span class="main"><span class="t">${esc(g)}</span><span class="s">${esc(R.glossary[g].split('\n')[0])}</span></span></a>`).join('')}</div>`;
   }
-  return h || `<p class="empty">${t('s.none', { q: esc(q) })}</p>`;
+  return h || notFoundHTML(q, 's.none');
 }
 function heading(n) {
   const top = n.slice(0, 3), mid = (n.match(/^\d{3}\.\d+/) || [])[0];
@@ -500,7 +500,7 @@ function pCard() {
   const name = route.name, i = route.ci != null ? route.ci : cardIdx(name);
   const ck = i != null ? cardKey(i) : (name || '').toLowerCase(), c = cache[ck];
   const l = route.lang || settings.lang;
-  if (i == null && !c) { loadCardThenRender(name); return tried.has('card:' + name) && !loading.has(name) ? `<p class="empty">${t('c.notFound')}</p>` : `<p class="empty"><span class="spin"></span>${t('c.loading')}</p>`; }
+  if (i == null && !c) { loadCardThenRender(name); return tried.has('card:' + name) && !loading.has(name) ? notFoundHTML(name, navigator.onLine ? 'c.notFound' : 'c.offline') : `<p class="empty"><span class="spin"></span>${t('c.loading')}</p>`; }
   const row = i != null ? IDX.cards[i] : null, en = row ? row[0] : c.name;
   const p = c && l !== 'en' ? c.prints[l] : null;
   if (!c) loadCardThenRender(en, i != null && IDX.slugs[i] ? ck : null, i != null ? cardPath(i) : null);
@@ -515,20 +515,51 @@ function pCard() {
   const faces = c ? (showOracle || !p ? c.faces.map(f => ({ name: f.name, type: f.type, text: f.oracle, img: f.img })) : p.faces) : null;
   const image = c ? ((p && p.faces[0].img) || c.faces[0].img) : null;
   const scry = (p && p.uri) || (c && c.uri) || scryfallSearch('!"' + en + '"');
-  return `<div class="cardhead"><div>${image ? `<img class="cardimg" src="${esc(image)}" alt="">${c.faces.length > 1 && c.faces[1].img && c.faces[1].img !== c.faces[0].img ? `<img class="cardimg" style="margin-top:8px" src="${esc((p && p.faces[1] && p.faces[1].img) || c.faces[1].img)}" alt="">` : ''}` : ''}</div><div>
+  const img2 = c && c.faces.length > 1 && c.faces[1].img && c.faces[1].img !== c.faces[0].img ? ((p && p.faces[1] && p.faces[1].img) || c.faces[1].img) : null;
+  const tline = (p && !showOracle && p.faces.map(f => f.type).filter(Boolean).join(' // ')) || (row ? row[1] : c.faces.map(f => f.type).join(' // '));
+  return `<div class="cardhead"><div class="cimgs">${image ? `<button class="cimgbtn" data-act="zoom" aria-label="${esc(t('c.zoom'))}"><img class="cardimg" src="${esc(image)}" alt="">${img2 ? `<img class="cardimg" src="${esc(img2)}" alt="">` : ''}</button>` : ''}</div><div class="chead">
     <div class="kicker">${t('card')}</div><h1>${esc(locN)} ${mana(row ? row[2] : c.faces[0].mana)}</h1>
-    <p class="sub">${locN !== en ? esc(en) + ' · ' : ''}${esc(row ? row[1] : c.faces.map(f => f.type).join(' // '))}</p>
+    <p class="sub">${locN !== en ? esc(en) + ' · ' : ''}${esc(tline)}</p></div><div class="cbody">
     <div class="langs">${langs.map(x => `<a class="chip${x === l ? ' on' : ''}" href="${cardHref(en, x)}" data-replace="1">${SHORT[x]}</a>`).join('')}</div>
     ${c ? (l !== 'en' && p ? `<div class="seg"><button data-act="txt" data-v="0" class="${!showOracle ? 'on' : ''}">${t('c.printed', { lang: esc(LANGS[l]) })}</button><button data-act="txt" data-v="1" class="${showOracle ? 'on' : ''}">${t('c.oracle')}</button></div>` : (l !== 'en' && p === 0 ? `<p class="hint">${t('c.noPrint', { lang: esc(LANGS[l]) })}</p>` : ''))
       + faces.map((f, j) => `<div class="ctext" lang="${showOracle ? 'en' : l}"><span class="tl">${faces.length > 1 ? esc(f.name) + ' · ' : ''}${esc(f.type || '')}</span>${L(f.text, { once: false }) || `<i>${t('c.noText')}</i>`}${c.faces[j] && c.faces[j].pt ? `<span class="pt">${esc(c.faces[j].pt)}</span>` : ''}</div>`).join('')
       : `<p class="hint">${navigator.onLine ? `<span class="spin"></span>${t('c.textLoading')}` : t('c.textOffline')}</p>`}
-    <div class="actions"><a class="btn primary" href="${xHref('card:' + en)}">${t('interactsWith')}</a><button class="btn" data-act="share">${t('share')}</button></div>
-    <a class="item ext" href="${esc(scry)}" target="_blank" rel="noopener"><span class="main"><span class="t">${t('c.scryfall')} ↗</span><span class="s">${t('c.scryfallHint')}</span></span></a>
   </div></div>` +
     (kws.own.length || kws.ment.length ? `<h2>${t('keywords')}</h2><div class="list">${kws.own.map(k => kwLine(k, false)).join('')}${kws.ment.map(k => kwLine(k, true)).join('')}</div>` : '') +
     conceptList(cardConcepts(i, c), t('c.rules')) +
+    `<div class="actions"><a class="btn" href="${xHref('card:' + en)}">⇄ ${t('compare')}</a><button class="btn" data-act="share">${t('share')}</button></div>
+    <a class="item ext" href="${esc(scry)}" target="_blank" rel="noopener"><span class="main"><span class="t">${t('c.scryfall')} ↗</span><span class="s">${t('c.scryfallHint')}</span></span></a>` +
     `<h2>${t('rulings')}</h2>` + (c && c.rulings ? (c.rulings.length ? `<div class="list" style="padding:0 12px">${c.rulings.map(r => rulingHTML(r)).join('')}</div>${rulingsFoot()}` : `<p class="hint">${t('c.noRulings')}</p>`) : `<p class="hint">${navigator.onLine ? `<span class="spin"></span>${t('loading')}` : t('offlineNA')}</p>`) +
     decksWith(en);
+}
+function lev(a, b, max) {             // edit distance, gives up above max
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let best = i;
+    for (let j = 1; j <= b.length; j++) { cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (cur[j] < best) best = cur[j]; }
+    if (best > max) return max + 1; prev = cur;
+  }
+  return prev[b.length];
+}
+function fuzzyCards(q, n) {           // typo tolerance for empty results: card names (EN + card language) within a few edits
+  const nq = RB.norm(q), max = nq.length < 7 ? 1 : nq.length < 12 ? 2 : 3, hits = [];
+  const ls = ['en'].concat(settings.lang !== 'en' && IDX.raw[settings.lang] ? [settings.lang] : []);
+  IDX.cards.forEach((c, i) => ls.forEach(l => {
+    const nm = l === 'en' ? c[0] : IDX.raw[l][i]; if (!nm) return;
+    const x = RB.norm(nm), d = lev(nq, x.length > nq.length + max ? x.slice(0, nq.length) : x, max);
+    if (d <= max) hits.push({ i, d: d + (x.length > nq.length + max ? 0.5 : 0), lang: l, name: nm });
+  }));
+  const seen = new Set();
+  return hits.sort((a, b) => a.d - b.d).filter(h => !seen.has(h.i) && seen.add(h.i)).slice(0, n);
+}
+function notFoundHTML(q, key) {        // empty / error state with a way forward
+  const qq = String(q || '').replace(/-/g, ' '), ks = qq ? kwSearch(qq, 3) : [];
+  let cs = qq ? RB.searchCards(IDX, qq, 6) : [];
+  if (!cs.length && qq.length >= 4) cs = fuzzyCards(qq, 6);
+  return `<p class="empty">${t(key, { q: esc(qq) })}</p>` +
+    (cs.length || ks.length ? `<h2>${t('s.didYouMean')}</h2><div class="list">${ks.map(x => kwRow(x.k, x.via)).join('')}${cs.map(x => cardRow(x.i, x.lang, x.name)).join('')}</div>` : '') +
+    (qq ? `<a class="item ext" href="${esc(scryfallSearch(qq))}" target="_blank" rel="noopener"><span class="main"><span class="t">${t('s.onScryfall', { q: esc(qq) })} ↗</span></span></a>` : '');
 }
 function kwLine(k, m) {
   const rem = REM[k] || {}, l = settings.lang, x = (rem[l] && rem[l].text) ? rem[l] : rem.en, kw = R.keywords[k];
@@ -566,8 +597,8 @@ function pTopic() {
     : ruleHTML(n)).join('');
   const rel = [...new Set(RBC.list.filter(o => o.id !== c.id && o.rules.some(n => c.rules.includes(n))).map(o => o.id))];
   return `<div class="kicker">${t('kind.topic')} · ${t('cg.' + c.g)}</div><h1>${esc(cName(c.id))}</h1>
-    <div class="actions"><a class="btn primary" href="${xHref('topic:' + c.id)}">${t('interactsWith')}</a><button class="btn" data-act="share">${t('share')}</button></div>
-    <h2>Comprehensive Rules <span class="binding">· ${t('binding')}</span></h2>${body}` +
+    <div class="actions"><button class="btn" data-act="share">${t('share')}</button></div>
+    <h2>${t('crTitle')} <span class="binding">· ${t('binding')}</span></h2>${body}` +
     (rel.length ? `<h2>${t('topic.related')}</h2><div class="chips">${rel.map(id => `<a class="chip" href="${topicHref(id)}">${esc(cName(id))}</a>`).join('')}</div>` : '') +
     `<p class="note">${t('topic.note')}</p>`;
 }
@@ -586,11 +617,11 @@ function pKw() {
   if (kwi >= 0) IDX.cards.forEach((c, i) => { if (c[3].includes(kwi)) withIt.push(i); else if ((c[4] || []).includes(kwi)) grants.push(i); });
   const names = Object.keys(LANGS).filter(x => x !== 'en' && kwName(k, x)).map(x => `<span class="chip sm${x === l ? ' on' : ''}">${SHORT[x]} · ${esc(kwName(k, x))}</span>`).join('');
   const lim = route.more ? 200 : 12;
-  return `<div class="kicker">${kw ? kindLabel(kw) + ' · ' + t('ruleN', { n: kw.sec }) : isAW ? t('kind.aw') : t('kind.kw')}</div><h1>${esc(k)}</h1>` +
+  return `<div class="kicker">${kw ? kindLabel(kw) + ' · ' + t('ruleN', { n: kw.sec }) : isAW ? t('kind.aw') : t('kind.kw')}</div><h1>${esc(kwLabel(k))}</h1>${kwLabel(k) !== k ? `<p class="sub">${esc(k)}</p>` : ''}` +
     (names ? `<div class="chips" style="margin:6px 0 10px">${names}</div>` : '') +
     (rem[l] && l !== 'en' ? remHTML(rem[l], l, 'kw:' + k) : '') + (rem.en ? remHTML(rem.en, 'en', 'kw:' + k) : '') +
-    `<div class="actions"><a class="btn primary" href="${xHref('kw:' + k)}">${t('interactsWith')}</a><button class="btn" data-act="share">${t('share')}</button></div>` +
-    (kw ? `<h2>Comprehensive Rules <span class="binding">· ${t('binding')}</span></h2>${RB.section(kw.sec).map(n => ruleHTML(n, { self: 'kw:' + k })).join('')}`
+    `<div class="actions"><a class="btn" href="${xHref('kw:' + k)}">⇄ ${t('compare')}</a><button class="btn" data-act="share">${t('share')}</button></div>` +
+    (kw ? `<h2>${t('crTitle')} <span class="binding">· ${t('binding')}</span></h2>${RB.section(kw.sec).map(n => ruleHTML(n, { self: 'kw:' + k })).join('')}`
       : isAW ? `<h2>${t('rule')}</h2><p class="hint">${t('aw.noRuleCard')}</p>${ruleHTML('207.2c')}`
         : `<p class="hint">${t('k.noSection', { date: esc(R.effective) })}</p>`) +
     (withIt.length ? `<h2>${t('k.withIt', { k: esc(kwLabel(k)) })} <span class="n">${num(withIt.length)}</span></h2><div class="list">${withIt.slice(0, lim).map(i => cardRow(i)).join('')}${withIt.length > lim ? `<button class="more" data-act="more">${t('showMore')}</button>` : ''}</div>` : '') +
@@ -607,7 +638,7 @@ function pRule() {
   const big = /^\d{3}$/.test(par) && nums.length > 40;
   const kws = Object.keys(R.keywords).filter(k => !R.keywords[k].sec.startsWith(n.slice(0, 3) + '.') && new RegExp('\\b' + k.toLowerCase() + '\\b').test(nums.map(x => R.rules[x]).join(' ').toLowerCase())).slice(0, 16);
   return `<div class="kicker">${t('rule')} · ${esc(R.titles[n.slice(0, 3)] || '')}</div><h1>${n}</h1>
-    <div class="actions"><a class="btn primary" href="${xHref('rule:' + n)}">${t('interactsWith')}</a><a class="btn" href="#/rules/${n.slice(0, 3)}/${n}">${t('r.inBook')}</a><button class="btn" data-act="share">${t('share')}</button></div>` +
+    <div class="actions"><a class="btn" href="#/rules/${n.slice(0, 3)}/${n}">${t('r.inBook')}</a><button class="btn" data-act="share">${t('share')}</button></div>` +
     (big ? `<div class="list" lang="en">${nums.filter(x => /^\d{3}(\.\d+)?$/.test(x)).map(x => `<a class="item" href="#/rule/${x}"><span class="main"><span class="t">${x} ${esc(R.rules[x].split('\n')[0].slice(0, 80))}</span></span></a>`).join('')}</div>`
       : nums.map(x => ruleHTML(x, { focus: x === n && n !== par })).join('')) +
     (kws.length ? `<h2>${t('r.mentionedKw')}</h2><div class="chips">${kws.map(k => `<a class="chip" href="${kwHref(k)}">${esc(kwLabel(k))}</a>`).join('')}</div>` : '');
@@ -616,7 +647,7 @@ function pGl() {
   const g = route.g; if (!R.glossary[g]) return `<p class="empty">${t('g.notFound')}</p>`;
   pushRecent(glHref(g));
   return `<div class="kicker">${t('glossary')}</div><h1>${esc(g)}</h1><div class="rule" lang="en">${L(R.glossary[g], { self: 'gl:' + g }).replace(/\n/g, '<br>')}</div>
-    <div class="actions"><a class="btn" href="#/rules/glossar">${t('g.all')}</a><button class="btn" data-act="share">${t('share')}</button></div>`;
+    <div class="actions"><a class="btn" href="#/rules/glossary">${t('g.all')}</a><button class="btn" data-act="share">${t('share')}</button></div>`;
 }
 
 /* --- interaction --- */
@@ -708,8 +739,8 @@ function rankedHTML(ranked, A, B) {
   const srcCount = new Map(); rows.forEach(r => r.src.forEach(k => srcCount.set(k, (srcCount.get(k) || 0) + 1)));
   const row = r => `<details class="crow" data-side="${r.side}" data-src="${esc(r.src.join(' '))}" data-n="${r.n}"><summary><span class="n">${r.n}</span><span class="h"><b>${sideBadge(r.side, A, B)}${esc(r.why.slice(0, 1).map(whyText).join(''))}</b><span class="fs" lang="en">${sym(esc(firstSentence(R.rules[r.n])))}</span></span><span class="bar"><i style="width:${Math.round(100 * r.s / max)}%"></i></span></summary><div class="full">${ruleHTML(r.n)}${r.why.length > 1 ? `<div class="whyl">${r.why.slice(1, 4).map(whyText).join(' · ')}</div>` : ''}</div></details>`;
   return `<h2>${t('x.ranked')}</h2>` + (weak ? `<p class="hint">${t('x.weak')}</p>` : '') +
-    `<div class="fchips" id="xf"><button class="chip on" data-xf="">${t('x.all')}</button><button class="chip" data-xf="A">${sideBadge('A', A, B)}${esc(A.label)}</button><button class="chip" data-xf="B">${sideBadge('B', A, B)}${esc(B.label)}</button>` +
-    [...srcCount.entries()].sort((x, y) => y[1] - x[1]).slice(0, 8).map(([k, n]) => `<button class="chip" data-xf="${esc(k)}">${esc(srcLabel(k))} <b>${n}</b></button>`).join('') + `</div>` +
+    `<p class="legend">${t('x.legend', { a: sideBadge('A', A, B) + esc(A.label), b: sideBadge('B', A, B) + esc(B.label), ab: sideBadge('AB', A, B) })}</p>` +
+    `<div class="fchips" id="xf"><button class="chip on" data-xf="">${t('x.all')} <b>${rows.length}</b></button><button class="chip" data-xf="A">${sideBadge('A', A, B)}${t('x.only', { x: esc(A.label) })}</button><button class="chip" data-xf="B">${sideBadge('B', A, B)}${t('x.only', { x: esc(B.label) })}</button></div>` +
     `<input id="xq" class="field" placeholder="${esc(t('x.searchIn'))}" autocomplete="off">` +
     `<div id="xgroups">` + gs.map((x, i) => {
       const sides = [...new Set(x.rs.map(r => r.side))], side = sides.length === 1 ? sides[0] : 'AB';
@@ -731,6 +762,10 @@ function applyXFilter() {
   });
 }
 function pickResults(q) {
+  const other = (route.pick || (!route.a ? 'a' : 'b')) === 'a' ? route.b : route.a;
+  return pickResults0(q).replace(/<button class="item" data-pickid="([^"]*)">[\s\S]*?<\/button>/g, (m, id) => other && id === esc(other) ? '' : m);
+}
+function pickResults0(q) {
   if (!q || q.trim().length < 1) {
     const sug = recent.filter(r => /^#\/(card|kw|rule|topic)\//.test(r)).slice(0, 8);
     return sug.length ? `<h2>${t('home.recent')}</h2><div class="list">${sug.map(r => { const pr = parse(r), id = pr.p === 'card' ? 'card:' + pr.name : pr.p === 'kw' ? 'kw:' + pr.k : pr.p === 'topic' ? 'topic:' + pr.id : 'rule:' + pr.n, lb = recentLabel(r); return `<button class="item" data-pickid="${esc(id)}"><span class="main"><span class="t">${esc(lb.label)}</span><span class="s">${esc(lb.sub || '')}</span></span></button>`; }).join('')}</div>` : `<p class="hint">${t('x.pickHint')}</p>`;
@@ -753,18 +788,19 @@ function pBook() {
     const chapters = R.order.filter(n => /^\d{3}$/.test(n));
     return `<div class="kicker">Comprehensive Rules · ${esc(R.effective)}</div><h1>${t('b.title')}</h1><p class="sub">${t('b.sub')}</p>` +
       Object.entries(R.sections).map(([s, name]) => `<details class="box" lang="en"><summary>${s}. ${esc(name)}</summary><div class="list">${chapters.filter(c => c[0] === s).map(c => `<a class="item" href="#/rules/${c}"><span class="main"><span class="t">${c}. ${esc(R.rules[c])}</span></span><span class="r">›</span></a>`).join('')}</div></details>`).join('') +
-      `<div class="list" style="margin-top:8px"><a class="item" href="#/rules/glossar"><span class="main"><span class="t">${t('glossary')}</span><span class="s">${t('b.terms', { n: num(Object.keys(R.glossary).length) })}</span></span><span class="r">›</span></a></div>`;
+      `<div class="list" style="margin-top:8px"><a class="item" href="#/rules/glossary"><span class="main"><span class="t">${t('glossary')}</span><span class="s">${t('b.terms', { n: num(Object.keys(R.glossary).length) })}</span></span><span class="r">›</span></a></div>`;
   }
   if (route.ch === 'glossary') {
-    const terms = Object.keys(R.glossary), letters = [...new Set(terms.map(x => x[0].toUpperCase()))];
-    return `<h1>${t('glossary')}</h1><div class="toc">${letters.map(l => `<a class="chip sm" data-jump="g-${l}">${l}</a>`).join('')}</div>` +
+    const terms = Object.keys(R.glossary), letters = [...new Set(terms.map(x => x[0].toUpperCase()))].sort();
+    return `<h1>${t('glossary')}</h1><div class="toc sticky">${letters.map(l => `<a class="chip sm" data-jump="g-${l}">${l}</a>`).join('')}</div>` +
       terms.map((x, i) => `${i === 0 || x[0].toUpperCase() !== terms[i - 1][0].toUpperCase() ? `<h2 id="g-${x[0].toUpperCase()}">${x[0].toUpperCase()}</h2>` : ''}<div class="rule" lang="en"><a class="num" href="${glHref(x)}">${esc(x)}</a><br>${L(R.glossary[x], { self: 'gl:' + x }).replace(/\n/g, '<br>')}</div>`).join('');
   }
   const ch = route.ch; if (!R.rules[ch]) return `<p class="empty">${t('b.notFound')}</p>`;
   const nums = RB.subtree(ch), subs = nums.filter(n => /^\d{3}\.\d+$/.test(n)), all = R.order.filter(n => /^\d{3}$/.test(n)), i = all.indexOf(ch);
   return `<div class="kicker">${ch[0]}. ${esc(R.sections[ch[0]] || '')}</div><h1 lang="en">${ch}. ${esc(R.rules[ch])}</h1>` +
-    (subs.length > 12 ? `<details class="box"><summary>${t('b.toc', { n: subs.length })}</summary><div class="list" lang="en">${subs.map(n => { const tx = R.rules[n].split('\n')[0]; return `<button class="item" data-jump="r-${n}"><span class="main"><span class="t">${n} ${esc(tx.length < 64 ? tx : tx.slice(0, 64) + '…')}</span></span></button>`; }).join('')}</div></details>` : '') +
+    (subs.length > 12 ? `<details class="box toc-box" id="toc"><summary>${t('b.toc', { n: subs.length })}</summary><div class="list" lang="en">${subs.map(n => { const tx = R.rules[n].split('\n')[0]; return `<button class="item" data-jump="r-${n}"><span class="main"><span class="t">${n} ${esc(tx.length < 64 ? tx : tx.slice(0, 64) + '…')}</span></span></button>`; }).join('')}</div></details>` : '') +
     nums.filter(n => n !== ch).map(n => ruleHTML(n, { focus: n === route.focus })).join('') +
+    (subs.length > 12 ? `<button class="fab" data-act="toc" aria-label="${esc(t('b.tocBtn'))}">☰ ${t('b.tocBtn')}</button>` : '') +
     `<div class="pager">${i > 0 ? `<a class="chip" href="#/rules/${all[i - 1]}">‹ ${all[i - 1]}</a>` : '<span></span>'}${i < all.length - 1 ? `<a class="chip" href="#/rules/${all[i + 1]}">${all[i + 1]} ›</a>` : ''}</div>`;
 }
 function jumpTo(id) { const el = document.getElementById(id); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - $('#bar').offsetHeight - 8); }
@@ -780,7 +816,7 @@ function pKeywords() {
 /* --- decks --- */
 const deckCount = d => d.entries.reduce((a, e) => a + e.count, 0);
 function pDecks() {
-  return `<h1>${t('d.title')}</h1>` + (decks.length ? `<div class="list">${decks.map(d => `<a class="item" href="#/deck/${d.id}"><span class="main"><span class="t">${esc(d.name)}</span><span class="s">${t('d.cards', { n: deckCount(d) })}${d.cmd ? ' · ' + esc(d.cmd) : ''}</span></span><span class="r">›</span></a>`).join('')}</div>` : `<p class="hint">${t('d.none')}</p>`) +
+  return `<h1>${t('d.title')}</h1>` + (decks.length ? `<div class="list">${decks.map(d => `<a class="item" href="#/deck/${d.id}"><span class="main"><span class="t">${esc(d.name)}</span><span class="s">${t('d.cards', { n: deckCount(d) })}${d.cmd ? ' · ' + esc(d.cmd) : ''}</span></span><span class="r">›</span></a>`).join('')}</div>` : `<p class="hint">${t('d.none')}</p><p class="sub">${t('d.why')}</p>`) +
     `<a class="btn primary block" href="#/import">${t('d.import')}</a>`;
 }
 function pImport() {
@@ -886,7 +922,7 @@ function pSettings() {
   const radio = (name, val, label, on) => `<label class="opt"><input type="radio" name="${name}" value="${val}" ${on ? 'checked' : ''}> ${label}</label>`;
   return `<h1>${t('settings')}</h1>
     <h2>${t('set.ui')}</h2><div class="list">${radio('ui', '', esc(t('set.uiAuto', { lang: autoUI })), !prefs.ui)}${Object.keys(LOCALES).map(l => radio('ui', l, esc(LOCALES[l]), prefs.ui === l)).join('')}</div>
-    <h2>${t('set.cardLang')}</h2><div class="list">${radio('lang', '', esc(t('set.cardAuto', { lang: autoCard })), !prefs.lang)}${Object.keys(LANGS).map(l => radio('lang', l, esc(LANGS[l]), prefs.lang === l)).join('')}</div>
+    <h2>${t('set.cardLang')}</h2><select class="field" name="lang"><option value="">${esc(t('set.cardAuto', { lang: autoCard }))}</option>${Object.keys(LANGS).map(l => `<option value="${l}"${prefs.lang === l ? ' selected' : ''}>${esc(LANGS[l])}</option>`).join('')}</select>
     <h2>${t('set.search')}</h2><div class="list">${Object.keys(LANGS).filter(l => l !== 'en').map(l => `<label class="opt"><input type="checkbox" name="sl" value="${l}" ${settings.search.includes(l) ? 'checked' : ''}> ${LANGS[l]}</label>`).join('')}</div>
     <p class="hint">${t('set.searchHint')}</p>
     <h2>${t('set.stats')}</h2><div class="list"><label class="opt"><input type="checkbox" name="stats" ${localStorage.getItem('plausible_ignore') === 'true' ? '' : 'checked'}> ${t('set.statsOn')}</label></div>
@@ -959,7 +995,9 @@ function chrome() {           // static shell strings
   $('#qhint').classList.toggle('on', route.p === 'search');
   $('#back').setAttribute('aria-label', t('back'));
   $('#langBtn').setAttribute('aria-label', t('cardLangBtn'));
-  $('#langBtn').textContent = SHORT[settings.lang];
+  $('#langBtn').textContent = t('cardsShort') + ' ' + SHORT[settings.lang];
+  const nav = { search: ['#/', 'nav.search', 'home|search'], rules: ['#/rules', 'nav.rules', 'book|rule|gl'], kws: ['#/keywords', 'nav.kws', 'keywords|kw'], topics: ['#/topics', 'nav.topics', 'topics|topic'], decks: ['#/decks', 'nav.decks', 'decks|deck|import'] };
+  $('#nav').innerHTML = Object.values(nav).map(([h, k, ps]) => `<a href="${h}"${ps.split('|').includes(route.p) ? ' class="on" aria-current="page"' : ''}>${t(k)}</a>`).join('');
 }
 function render() {
   const prev = route; route = parse(location.hash);
@@ -979,10 +1017,11 @@ function render() {
   if (can && can !== location.hash) history.replaceState(null, '', can);
   const fn = { home: pHome, search: pSearch, card: pCard, kw: pKw, rule: pRule, gl: pGl, x: pX, book: pBook, keywords: pKeywords, decks: pDecks, deck: pDeck, import: pImport, settings: pSettings, topic: pTopic, topics: pTopics }[route.p] || pHome;
   $('#view').innerHTML = fn() + pageFoot();
+  document.documentElement.style.setProperty('--barh', $('#bar').offsetHeight + 'px');
   // a search opened from a link (not while typing) with exactly one result jumps straight to it
   if (route.p === 'search' && !typing) {
     const hits = [...$('#view').querySelectorAll('a.item, a.btn.primary.block')].filter(a => !a.closest('.pagefoot') && a.getAttribute('href').startsWith('#'));
-    if (hits.length === 1 && !$('#view').querySelector('button.more')) return go(hits[0].getAttribute('href'), true);
+    if (hits.length === 1 && !$('#view').querySelector('button.more, .empty')) return go(hits[0].getAttribute('href'), true);
     const pq = RB.parseQuery(route.q || '');      // kw:<exact keyword name, any language> -> keyword page
     if (pq.f === 'kw') { const k = kwSearch(pq.q, 1)[0]; if (k && k.s === 0) return go(kwHref(k.k), true); }
   }
@@ -998,6 +1037,8 @@ document.addEventListener('click', async e => {
   if (a.classList.contains('pop-scrim')) return closePop();
   const d = a.dataset;
   if (d.t) { e.preventDefault(); return openPop(d.t); }
+  if (d.act === 'zoom') { e.preventDefault(); return a.classList.toggle('big'); }
+  if (d.act === 'toc') { const tb = $('#toc'); if (tb) { tb.open = true; jumpTo('toc'); } return; }
   if (a.tagName === 'A' && a.getAttribute('href') && a.getAttribute('href').startsWith('#')) {
     e.preventDefault(); return go(a.getAttribute('href'), !!d.replace);
   }
