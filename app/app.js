@@ -985,6 +985,13 @@ function pageTitle() {        // tab / bookmark / search-result title for the cu
     : r.p === 'gl' ? r.g : r.p === 'topic' ? cName(r.id) : r.p === 'x' ? [r.a, r.b].filter(Boolean).map(thingLabel).join(' × ') : CRUMB[r.p] ? t(CRUMB[r.p]) : '';
   return name ? name + ' – ' + app : app;
 }
+const DESK = matchMedia('(min-width:900px)');
+function placeNav() {         // phone: fixed bottom bar; desktop: inside the header row, before the card-language button
+  const nav = $('#nav'); if (!nav) return;
+  if (DESK.matches) { if (nav.parentNode !== $('#bar .row1')) $('#bar .row1').insertBefore(nav, $('#langBtn')); }
+  else if (nav.parentNode !== document.body) document.body.insertBefore(nav, $('#pop'));
+}
+DESK.addEventListener('change', placeNav);
 function chrome() {           // static shell strings
   document.documentElement.lang = settings.ui;
   document.title = pageTitle();
@@ -997,6 +1004,7 @@ function chrome() {           // static shell strings
   $('#langBtn').setAttribute('aria-label', t('cardLangBtn'));
   $('#langBtn').textContent = t('cardsShort') + ' ' + SHORT[settings.lang];
   const nav = { search: ['#/', 'nav.search', 'home|search'], rules: ['#/rules', 'nav.rules', 'book|rule|gl'], kws: ['#/keywords', 'nav.kws', 'keywords|kw'], topics: ['#/topics', 'nav.topics', 'topics|topic'], decks: ['#/decks', 'nav.decks', 'decks|deck|import'] };
+  placeNav();
   $('#nav').innerHTML = Object.values(nav).map(([h, k, ps]) => `<a href="${h}"${ps.split('|').includes(route.p) ? ' class="on" aria-current="page"' : ''}>${t(k)}</a>`).join('');
 }
 function render() {
