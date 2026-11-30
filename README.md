@@ -42,8 +42,8 @@ that are possibly relevant to their interaction. Every keyword, glossary term an
 **Try:** [Questing Beast](https://mtg.slashdev.space/#/card/questing-beast) ·
 [Sol Ring × Arcane Signet](https://mtg.slashdev.space/#/x/card:sol-ring/card:arcane-signet) ·
 [Ward in 10 languages](https://mtg.slashdev.space/#/kw/ward) ·
-[the full rulebook](https://mtg.slashdev.space/#/regeln) ·
-[topics like mana and costs](https://mtg.slashdev.space/#/themen)
+[the full rulebook](https://mtg.slashdev.space/#/rules) ·
+[topics like mana and costs](https://mtg.slashdev.space/#/topics)
 
 Regelbuch never explains anything in its own words. It shows only official text – the Comprehensive Rules,
 Oracle text, printed reminder text and rulings – and never claims an outcome. Rankings are pointers, not rulings.

@@ -1,11 +1,11 @@
 /* Regelbuch v2 – Regeldatenbank mit Karten. Statische PWA, keine Backend-Logik.
-   Seiten: #/  #/suche/<q>  #/card/<name>[/<lang>]  #/kw/<name>  #/rule/<n>  #/gl/<term>
-           #/x/<a>/<b> (Interaktion)  #/regeln[/<kap>[/<regel>]]  #/keywords  #/decks  #/deck/<id>  #/import  #/einstellungen
+   Pages: #/  #/search/<q>  #/card/<name>[/<lang>]  #/kw/<name>  #/rule/<n>  #/gl/<term>
+           #/x/<a>/<b> (Interaktion)  #/rules[/<chapter>[/<rule>]]  #/topics  #/topic/<id>  #/keywords  #/decks  #/deck/<id>  #/import  #/settings
    Interface text lives in locales/<code>.json (see docs/I18N.md). Rules text is always English (CR). */
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.10.0';
+const VERSION = '2.11.0';
 const REPO = 'https://github.com/garritfra/mtgrules';
 const COFFEE = 'https://buymeacoffee.com/garrit';
 const AUTHOR = '<a href="https://garrit.xyz" target="_blank" rel="noopener">Garrit Franke</a>';
@@ -259,21 +259,28 @@ function canonical(r) {         // preferred hash for the current scheme (old li
 
 /* ---------- routing ---------- */
 let route = { p: 'home' };
+/* route names are English; the German ones from v2.x still work and get rewritten */
+const ALIAS = { suche: 'search', regeln: 'rules', themen: 'topics', einstellungen: 'settings' };
+function aliasFix(h) {
+  const m = /^#\/([^/]+)(.*)$/.exec(h || ''); if (!m || !ALIAS[m[1]]) return null;
+  return '#/' + ALIAS[m[1]] + m[2].replace(/^\/glossar(?=$|\/)/, '/glossary').replace(/^(\/[^/]+)\/(regeln|karten)$/, (x, id, tb) => id + '/' + (tb === 'regeln' ? 'rules' : 'cards'));
+}
 function parse(h) {
   const s = h.replace(/^#\/?/, '').split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
-  const p = s[0] || 'home';
+  const p = ALIAS[s[0]] || s[0] || 'home';
   switch (p) {
-    case 'suche': return { p: 'search', q: s.slice(1).join('/') };
+    case 'search': return { p: 'search', q: s.slice(1).join('/') };
     case 'card': return { p: 'card', name: resolveCard(s[1]), ci: SLUG2I && SLUG2I.has(s[1]) ? SLUG2I.get(s[1]) : null, lang: s[2] || null };
     case 'kw': return { p: 'kw', k: resolveKw(s.slice(1).join('/')) };
     case 'rule': return { p: 'rule', n: s[1] };
     case 'gl': return { p: 'gl', g: resolveGl(s.slice(1).join('/')) };
     case 'x': return { p: 'x', a: resolveId(s[1]), b: resolveId(s[2]) };
-    case 'regeln': return { p: 'book', ch: s[1] || null, focus: s[2] || null };
+    case 'rules': return { p: 'book', ch: s[1] === 'glossar' ? 'glossary' : s[1] || null, focus: s[2] || null };
     case 'topic': return { p: 'topic', id: s[1] };
-    case 'themen': return { p: 'topics' };
-    case 'deck': return { p: 'deck', id: s[1], tab: s[2] || 'regeln' };
-    case 'keywords': case 'decks': case 'import': case 'einstellungen': return { p };
+    case 'topics': return { p: 'topics' };
+    case 'deck': return { p: 'deck', id: s[1], tab: { regeln: 'rules', karten: 'cards' }[s[2]] || s[2] || 'rules' };
+    case 'settings': return { p: 'settings' };
+    case 'keywords': case 'decks': case 'import': return { p };
     default: return { p: 'home' };
   }
 }
@@ -344,8 +351,8 @@ async function fetchCotd(o) {
 }
 function pHome() {
   const cd = cardOfDay(), ci = cd.i != null && IDX.cards[cd.i] && IDX.cards[cd.i][0] === cd.name ? cd.i : cardIdx(cd.name);
-  const tries = [[settings.ui === 'de' ? 'sonnenring' : 'sol ring', '#/suche/' + enc(settings.ui === 'de' ? 'sonnenring' : 'sol ring')],
-    ['deathtouch + trample', xHref('kw:Deathtouch', 'kw:Trample')], ['702.19b', '#/rule/702.19b'], ['kw:ward', '#/suche/' + enc('kw:ward')], ['command zone', '#/suche/' + enc('command zone')]];
+  const tries = [[settings.ui === 'de' ? 'sonnenring' : 'sol ring', '#/search/' + enc(settings.ui === 'de' ? 'sonnenring' : 'sol ring')],
+    ['deathtouch + trample', xHref('kw:Deathtouch', 'kw:Trample')], ['702.19b', '#/rule/702.19b'], ['kw:ward', '#/search/' + enc('kw:ward')], ['command zone', '#/search/' + enc('command zone')]];
   const chapters = Object.entries(R.sections);
   const groups = CG.filter(g => g !== 'type');
   const kws = popularKeywords(14);
@@ -362,9 +369,9 @@ function pHome() {
   </section>
   <section class="browse">
     <div class="bcol">
-      <a class="bh" href="#/regeln"><b>${t('home.book')}</b><span>${t('home.rulesSub', { n: num(nRules), date: esc(R.effective) })}</span></a>
-      <ol class="chap" lang="en">${chapters.map(([sn, name]) => `<li><a href="#/regeln/${sn}00"><span class="no">${sn}</span>${esc(name)}</a></li>`).join('')}
-        <li><a href="#/regeln/glossar"><span class="no">A–Z</span>${t('glossary')} <span class="dim">${t('b.terms', { n: num(Object.keys(R.glossary).length) })}</span></a></li></ol>
+      <a class="bh" href="#/rules"><b>${t('home.book')}</b><span>${t('home.rulesSub', { n: num(nRules), date: esc(R.effective) })}</span></a>
+      <ol class="chap" lang="en">${chapters.map(([sn, name]) => `<li><a href="#/rules/${sn}00"><span class="no">${sn}</span>${esc(name)}</a></li>`).join('')}
+        <li><a href="#/rules/glossar"><span class="no">A–Z</span>${t('glossary')} <span class="dim">${t('b.terms', { n: num(Object.keys(R.glossary).length) })}</span></a></li></ol>
     </div>
     <div class="bstack">
       <div class="bcol">
@@ -372,8 +379,8 @@ function pHome() {
         <div class="bchips">${kws.map(k => `<a class="chip sm" href="${kwHref(k)}">${esc(kwLabel(k))}</a>`).join('')}<a class="chip sm more2" href="#/keywords">${t('home.all')} →</a></div>
       </div>
       <div class="bcol">
-        <a class="bh" href="#/themen"><b>${t('home.topics')}</b><span>${t('home.topicsSub')}</span></a>
-        <div class="bchips">${groups.map(g => RBC.list.filter(c => c.g === g).slice(0, 2).map(c => `<a class="chip sm" href="${topicHref(c.id)}">${esc(cName(c.id))}</a>`).join('')).join('')}<a class="chip sm more2" href="#/themen">${t('home.all')} →</a></div>
+        <a class="bh" href="#/topics"><b>${t('home.topics')}</b><span>${t('home.topicsSub')}</span></a>
+        <div class="bchips">${groups.map(g => RBC.list.filter(c => c.g === g).slice(0, 2).map(c => `<a class="chip sm" href="${topicHref(c.id)}">${esc(cName(c.id))}</a>`).join('')).join('')}<a class="chip sm more2" href="#/topics">${t('home.all')} →</a></div>
       </div>
       <div class="bcol bduo">
         <a class="bh" href="#/x"><b>${t('home.x')}</b><span>${t('home.xSub')}</span></a>
@@ -387,7 +394,7 @@ function pHome() {
       <span class="go">${t('home.cotdGo')} →</span></div></a></section>` : '') +
     (recent.length ? `<h2>${t('home.recent')}</h2><div class="list">${recent.slice(0, 6).map(id => { const r = recentLabel(id); return `<a class="item" href="${esc(id)}"><span class="main"><span class="t">${esc(r.label)}</span>${r.sub ? `<span class="s">${esc(r.sub)}</span>` : ''}</span><span class="r">›</span></a>`; }).join('')}</div>` : '') +
     `<div class="support"><p>${t('coffee.home')}</p>${coffeeBtn()}</div>` +
-    `<p class="foot">${t('home.foot', { date: esc(R.effective) })} ${t('version', { v: VERSION })} · <a href="#/einstellungen">${t('settings')}</a> · <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p>`;
+    `<p class="foot">${t('home.foot', { date: esc(R.effective) })} ${t('version', { v: VERSION })} · <a href="#/settings">${t('settings')}</a> · <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p>`;
 }
 
 /* --- search --- */
@@ -600,7 +607,7 @@ function pRule() {
   const big = /^\d{3}$/.test(par) && nums.length > 40;
   const kws = Object.keys(R.keywords).filter(k => !R.keywords[k].sec.startsWith(n.slice(0, 3) + '.') && new RegExp('\\b' + k.toLowerCase() + '\\b').test(nums.map(x => R.rules[x]).join(' ').toLowerCase())).slice(0, 16);
   return `<div class="kicker">${t('rule')} · ${esc(R.titles[n.slice(0, 3)] || '')}</div><h1>${n}</h1>
-    <div class="actions"><a class="btn primary" href="${xHref('rule:' + n)}">${t('interactsWith')}</a><a class="btn" href="#/regeln/${n.slice(0, 3)}/${n}">${t('r.inBook')}</a><button class="btn" data-act="share">${t('share')}</button></div>` +
+    <div class="actions"><a class="btn primary" href="${xHref('rule:' + n)}">${t('interactsWith')}</a><a class="btn" href="#/rules/${n.slice(0, 3)}/${n}">${t('r.inBook')}</a><button class="btn" data-act="share">${t('share')}</button></div>` +
     (big ? `<div class="list" lang="en">${nums.filter(x => /^\d{3}(\.\d+)?$/.test(x)).map(x => `<a class="item" href="#/rule/${x}"><span class="main"><span class="t">${x} ${esc(R.rules[x].split('\n')[0].slice(0, 80))}</span></span></a>`).join('')}</div>`
       : nums.map(x => ruleHTML(x, { focus: x === n && n !== par })).join('')) +
     (kws.length ? `<h2>${t('r.mentionedKw')}</h2><div class="chips">${kws.map(k => `<a class="chip" href="${kwHref(k)}">${esc(kwLabel(k))}</a>`).join('')}</div>` : '');
@@ -609,7 +616,7 @@ function pGl() {
   const g = route.g; if (!R.glossary[g]) return `<p class="empty">${t('g.notFound')}</p>`;
   pushRecent(glHref(g));
   return `<div class="kicker">${t('glossary')}</div><h1>${esc(g)}</h1><div class="rule" lang="en">${L(R.glossary[g], { self: 'gl:' + g }).replace(/\n/g, '<br>')}</div>
-    <div class="actions"><a class="btn" href="#/regeln/glossar">${t('g.all')}</a><button class="btn" data-act="share">${t('share')}</button></div>`;
+    <div class="actions"><a class="btn" href="#/rules/glossar">${t('g.all')}</a><button class="btn" data-act="share">${t('share')}</button></div>`;
 }
 
 /* --- interaction --- */
@@ -745,10 +752,10 @@ function pBook() {
   if (!route.ch) {
     const chapters = R.order.filter(n => /^\d{3}$/.test(n));
     return `<div class="kicker">Comprehensive Rules · ${esc(R.effective)}</div><h1>${t('b.title')}</h1><p class="sub">${t('b.sub')}</p>` +
-      Object.entries(R.sections).map(([s, name]) => `<details class="box" lang="en"><summary>${s}. ${esc(name)}</summary><div class="list">${chapters.filter(c => c[0] === s).map(c => `<a class="item" href="#/regeln/${c}"><span class="main"><span class="t">${c}. ${esc(R.rules[c])}</span></span><span class="r">›</span></a>`).join('')}</div></details>`).join('') +
-      `<div class="list" style="margin-top:8px"><a class="item" href="#/regeln/glossar"><span class="main"><span class="t">${t('glossary')}</span><span class="s">${t('b.terms', { n: num(Object.keys(R.glossary).length) })}</span></span><span class="r">›</span></a></div>`;
+      Object.entries(R.sections).map(([s, name]) => `<details class="box" lang="en"><summary>${s}. ${esc(name)}</summary><div class="list">${chapters.filter(c => c[0] === s).map(c => `<a class="item" href="#/rules/${c}"><span class="main"><span class="t">${c}. ${esc(R.rules[c])}</span></span><span class="r">›</span></a>`).join('')}</div></details>`).join('') +
+      `<div class="list" style="margin-top:8px"><a class="item" href="#/rules/glossar"><span class="main"><span class="t">${t('glossary')}</span><span class="s">${t('b.terms', { n: num(Object.keys(R.glossary).length) })}</span></span><span class="r">›</span></a></div>`;
   }
-  if (route.ch === 'glossar') {
+  if (route.ch === 'glossary') {
     const terms = Object.keys(R.glossary), letters = [...new Set(terms.map(x => x[0].toUpperCase()))];
     return `<h1>${t('glossary')}</h1><div class="toc">${letters.map(l => `<a class="chip sm" data-jump="g-${l}">${l}</a>`).join('')}</div>` +
       terms.map((x, i) => `${i === 0 || x[0].toUpperCase() !== terms[i - 1][0].toUpperCase() ? `<h2 id="g-${x[0].toUpperCase()}">${x[0].toUpperCase()}</h2>` : ''}<div class="rule" lang="en"><a class="num" href="${glHref(x)}">${esc(x)}</a><br>${L(R.glossary[x], { self: 'gl:' + x }).replace(/\n/g, '<br>')}</div>`).join('');
@@ -758,7 +765,7 @@ function pBook() {
   return `<div class="kicker">${ch[0]}. ${esc(R.sections[ch[0]] || '')}</div><h1 lang="en">${ch}. ${esc(R.rules[ch])}</h1>` +
     (subs.length > 12 ? `<details class="box"><summary>${t('b.toc', { n: subs.length })}</summary><div class="list" lang="en">${subs.map(n => { const tx = R.rules[n].split('\n')[0]; return `<button class="item" data-jump="r-${n}"><span class="main"><span class="t">${n} ${esc(tx.length < 64 ? tx : tx.slice(0, 64) + '…')}</span></span></button>`; }).join('')}</div></details>` : '') +
     nums.filter(n => n !== ch).map(n => ruleHTML(n, { focus: n === route.focus })).join('') +
-    `<div class="pager">${i > 0 ? `<a class="chip" href="#/regeln/${all[i - 1]}">‹ ${all[i - 1]}</a>` : '<span></span>'}${i < all.length - 1 ? `<a class="chip" href="#/regeln/${all[i + 1]}">${all[i + 1]} ›</a>` : ''}</div>`;
+    `<div class="pager">${i > 0 ? `<a class="chip" href="#/rules/${all[i - 1]}">‹ ${all[i - 1]}</a>` : '<span></span>'}${i < all.length - 1 ? `<a class="chip" href="#/rules/${all[i + 1]}">${all[i + 1]} ›</a>` : ''}</div>`;
 }
 function jumpTo(id) { const el = document.getElementById(id); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - $('#bar').offsetHeight - 8); }
 
@@ -790,8 +797,8 @@ function pDeck() {
   const segStyle = on => `flex:1;text-align:center;padding:8px;border-radius:8px;font-weight:600;color:${on ? 'var(--ink);background:var(--bg3)' : 'var(--mut)'}`;
   const cmd = d.cmd && cardIdx(d.cmd) != null ? locName(cardIdx(d.cmd), settings.lang) : d.cmd;
   let h = `<div class="kicker">${t('d.kicker')}</div><h1>${esc(d.name)}</h1><p class="sub">${t('d.cards', { n: ents.reduce((a, e) => a + e.count, 0) })}${cmd ? ' · ' + t('d.commander', { name: esc(cmd) }) : ''}${d.sync ? ' · <span class="spin"></span>' + esc(syncText(d.sync)) : ''}</p>
-    <div class="seg"><a href="#/deck/${d.id}/regeln" data-replace="1" style="${segStyle(tab === 'regeln')}">${t('d.tabRules')}</a><a href="#/deck/${d.id}/karten" data-replace="1" style="${segStyle(tab === 'karten')}">${t('d.tabCards')}</a></div>`;
-  if (tab === 'regeln') {
+    <div class="seg"><a href="#/deck/${d.id}/rules" data-replace="1" style="${segStyle(tab === 'rules')}">${t('d.tabRules')}</a><a href="#/deck/${d.id}/cards" data-replace="1" style="${segStyle(tab === 'cards')}">${t('d.tabCards')}</a></div>`;
+  if (tab === 'rules') {
     const own = {}, ment = {};
     ents.filter(e => e.section !== 'Sideboard').forEach(e => { const k = rowKws(e.i); k.own.forEach(x => own[x] = (own[x] || 0) + e.count); k.ment.forEach(x => ment[x] = (ment[x] || 0) + e.count); });
     Object.keys(own).forEach(k => delete ment[k]);
@@ -910,7 +917,7 @@ function issueURL() {
   return REPO + '/issues/new?' + new URLSearchParams({ title: '[' + subject.slice(0, 80) + '] ', body }).toString();
 }
 function pageFoot() {
-  const withBox = route.p === 'home' || route.p === 'einstellungen';   // those pages already show the support box
+  const withBox = route.p === 'home' || route.p === 'settings';   // those pages already show the support box
   return `<div class="pagefoot"><div class="pfbtns"><a class="btn ghost" href="${esc(issueURL())}" target="_blank" rel="noopener" id="report">⚑ ${t('report')}</a>${withBox ? '' : coffeeBtn()}</div>
     <p class="foot">${t('foot.by', { author: AUTHOR })} · ${t('foot.short')} · <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p></div>`;
 }
@@ -933,7 +940,7 @@ function scheduleRender() {
     render();
   }, 0);
 }
-const CRUMB = { topic: 'crumb.topic', topics: 'crumb.topics', search: 'crumb.search', card: 'crumb.card', kw: 'crumb.kw', rule: 'crumb.rule', gl: 'crumb.gl', x: 'crumb.x', book: 'crumb.book', keywords: 'crumb.keywords', decks: 'crumb.decks', deck: 'crumb.deck', import: 'crumb.import', einstellungen: 'crumb.settings' };
+const CRUMB = { topic: 'crumb.topic', topics: 'crumb.topics', search: 'crumb.search', card: 'crumb.card', kw: 'crumb.kw', rule: 'crumb.rule', gl: 'crumb.gl', x: 'crumb.x', book: 'crumb.book', keywords: 'crumb.keywords', decks: 'crumb.decks', deck: 'crumb.deck', import: 'crumb.import', settings: 'crumb.settings' };
 let typing = false;
 function pageTitle() {        // tab / bookmark / search-result title for the current page
   const r = route, app = t('app');
@@ -966,9 +973,11 @@ function render() {
   $('#crumb').textContent = CRUMB[route.p] ? t(CRUMB[route.p]) : '';
   if (!typing) $('#q').value = route.p === 'search' ? route.q : '';
   if (!R || !IDX) { $('#view').innerHTML = `<p class="empty"><span class="spin"></span>${t('loadingData')}</p>`; return; }
+  const fixed = aliasFix(location.hash) || (/^#\/deck\/[^/]+\/(regeln|karten)$/.test(location.hash) ? location.hash.replace(/regeln$/, 'rules').replace(/karten$/, 'cards') : null);
+  if (fixed) history.replaceState(null, '', fixed);
   const can = canonical(route);
   if (can && can !== location.hash) history.replaceState(null, '', can);
-  const fn = { home: pHome, search: pSearch, card: pCard, kw: pKw, rule: pRule, gl: pGl, x: pX, book: pBook, keywords: pKeywords, decks: pDecks, deck: pDeck, import: pImport, einstellungen: pSettings, topic: pTopic, topics: pTopics }[route.p] || pHome;
+  const fn = { home: pHome, search: pSearch, card: pCard, kw: pKw, rule: pRule, gl: pGl, x: pX, book: pBook, keywords: pKeywords, decks: pDecks, deck: pDeck, import: pImport, settings: pSettings, topic: pTopic, topics: pTopics }[route.p] || pHome;
   $('#view').innerHTML = fn() + pageFoot();
   // a search opened from a link (not while typing) with exactly one result jumps straight to it
   if (route.p === 'search' && !typing) {
@@ -997,7 +1006,7 @@ document.addEventListener('click', async e => {
     const pc = $('.pop-card');
     pc.innerHTML = `<h3>${t('set.cardLang')}</h3><div class="chips" style="margin-top:8px">${Object.keys(LANGS).map(l => `<button class="chip${l === settings.lang ? ' on' : ''}" data-setlang="${l}">${LANGS[l]}</button>`).join('')}</div>
       <h3 style="margin-top:16px">${t('set.ui')}</h3><div class="chips" style="margin-top:8px">${Object.keys(LOCALES).map(l => `<button class="chip${l === settings.ui ? ' on' : ''}" data-setui="${l}">${LOCALES[l]}</button>`).join('')}</div>
-      <p class="hint">${t('pop.langHint')} <a href="#/einstellungen">${t('pop.more')}</a></p>`;
+      <p class="hint">${t('pop.langHint')} <a href="#/settings">${t('pop.more')}</a></p>`;
     $('#pop').hidden = false; return;
   }
   if (d.setlang) { closePop(); return setCardLang(d.setlang); }
@@ -1044,7 +1053,7 @@ $('#q').addEventListener('input', () => {
   sel = -1;
   typing = true;
   if (!q.trim()) { if (route.p === 'search') history.back(); typing = false; return; }
-  const h = '#/suche/' + enc(q);
+  const h = '#/search/' + enc(q);
   if (route.p !== 'search') history.pushState(null, '', h); else history.replaceState(null, '', h);
   render(); typing = false;
 });
