@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.8.0';
+const VERSION = '2.9.0';
 const REPO = 'https://github.com/garritfra/mtgrules';
 /* Link scheme for generated links. 'slug' = #/card/lava-axe, 'name' = #/card/Lava%20Axe (v0.3 and older).
    Both forms are always understood, so switching never breaks shared links. */
@@ -878,6 +878,8 @@ function pSettings() {
     <h2>${t('set.cardLang')}</h2><div class="list">${radio('lang', '', esc(t('set.cardAuto', { lang: autoCard })), !prefs.lang)}${Object.keys(LANGS).map(l => radio('lang', l, esc(LANGS[l]), prefs.lang === l)).join('')}</div>
     <h2>${t('set.search')}</h2><div class="list">${Object.keys(LANGS).filter(l => l !== 'en').map(l => `<label class="opt"><input type="checkbox" name="sl" value="${l}" ${settings.search.includes(l) ? 'checked' : ''}> ${LANGS[l]}</label>`).join('')}</div>
     <p class="hint">${t('set.searchHint')}</p>
+    <h2>${t('set.stats')}</h2><div class="list"><label class="opt"><input type="checkbox" name="stats" ${localStorage.getItem('plausible_ignore') === 'true' ? '' : 'checked'}> ${t('set.statsOn')}</label></div>
+    <p class="hint">${t('set.statsHint')}</p>
     <h2>${t('set.storage')}</h2><p class="hint">${t('set.stored', { n: num(Object.keys(cache).length), kb: num(kb) })}</p><button class="btn block" data-act="clearcache">${t('set.clear')}</button>
     <p class="foot">${t('set.foot', { v: VERSION, date: esc(R.effective), n: num(IDX.cards.length) })}</p>`;
 }
@@ -1013,6 +1015,7 @@ document.addEventListener('click', async e => {
 function renderKeep() { const y = window.scrollY; $('#view').innerHTML = ({ search: pSearch, card: pCard, kw: pKw, x: pX, keywords: pKeywords })[route.p]() + pageFoot(); window.scrollTo(0, y); }
 document.addEventListener('change', e => {
   if (e.target.name === 'ui') setUI(e.target.value);
+  if (e.target.name === 'stats') { if (e.target.checked) localStorage.removeItem('plausible_ignore'); else localStorage.setItem('plausible_ignore', 'true'); }
   if (e.target.name === 'lang') setCardLang(e.target.value);
   if (e.target.name === 'sl') { prefs.search = [...document.querySelectorAll('input[name=sl]:checked')].map(x => x.value); savePrefs(); settings.search.forEach(loadLang); }
 });

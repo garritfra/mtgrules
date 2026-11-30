@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://cards.scryfall.io data:; connect-src 'self' https://api.scryfall.com https://cards.scryfall.io; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://cards.scryfall.io data:; connect-src 'self' https://api.scryfall.com https://cards.scryfall.io https://analytics.slashdev.space; style-src 'self' 'unsafe-inline'; script-src 'self' https://analytics.slashdev.space">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111317">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,6 +27,8 @@
 <main id="view"></main>
 <div id="pop" hidden><div class="pop-scrim"></div><div class="pop-card" role="dialog"></div></div>
 <div id="toast" hidden></div>
+<script async src="https://analytics.slashdev.space/js/pa-lCY650Kv1IO4AKwLVmkJv.js"></script>
+<script src="plausible-init.js"></script>
 <script src="logic.js"></script>
 <script src="concepts.js"></script>
 <script src="app.js"></script>

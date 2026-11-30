@@ -196,5 +196,8 @@
  "home.all": "All",
  "home.cotd": "Card of the day",
  "home.cotdGo": "Show its rules",
- "home.art": "Art: {artist} · {card}"
+ "home.art": "Art: {artist} · {card}",
+ "set.stats": "Usage statistics",
+ "set.statsOn": "Send anonymous page views",
+ "set.statsHint": "Self-hosted Plausible on slashdev.space: no cookies, no personal data, nothing shared with third parties. It only counts which pages are opened."
 }

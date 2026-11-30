@@ -10,7 +10,7 @@
 [![Data refresh](https://github.com/garritfra/mtgrules/actions/workflows/data-refresh.yml/badge.svg)](https://github.com/garritfra/mtgrules/actions/workflows/data-refresh.yml)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 ![PWA · offline](https://img.shields.io/badge/PWA-works%20offline-e7b04b)
-![No tracking](https://img.shields.io/badge/no%20account-no%20tracking-6cc08b)
+![No account, no cookies](https://img.shields.io/badge/no%20account-no%20cookies-6cc08b)
 
 <img src="docs/screenshots/hero.png" alt="Regelbuch on a phone: a card with its rules, a Japanese card, a card × card interaction, and the Ward keyword in ten languages" width="100%">
 
@@ -32,7 +32,7 @@ that are possibly relevant to their interaction. Every keyword, glossary term an
 - **Interactions:** card × card, card × keyword, keyword × rule or topic, ranked with the reason for each rule.
 - **Topics:** mana, costs, ability types, actions, card types, Commander – rules grouped by what cards do.
 - **Decks:** paste a decklist (Archidekt, Moxfield, Arena, plain names) and get every keyword and topic in the deck.
-- **Works offline** after the first visit (PWA, installable). No account, no backend, no tracking.
+- **Works offline** after the first visit (PWA, installable). No account, no backend, no cookies – just cookieless, self-hosted [Plausible](https://plausible.io) page counts, which you can switch off in Settings.
 - **Fast:** the whole card index (35,000 cards) and all 3,000+ rules live on your device; search is instant.
 - **Shareable links** for every card, keyword, rule and interaction – e.g. [`#/x/kw:deathtouch/kw:indestructible`](https://mtg.slashdev.space/#/x/kw:deathtouch/kw:indestructible).
 

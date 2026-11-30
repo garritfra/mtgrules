@@ -196,5 +196,8 @@
  "home.all": "Alle",
  "home.cotd": "Karte des Tages",
  "home.cotdGo": "Regeln ansehen",
- "home.art": "Illustration: {artist} · {card}"
+ "home.art": "Illustration: {artist} · {card}",
+ "set.stats": "Nutzungsstatistik",
+ "set.statsOn": "Anonyme Seitenaufrufe senden",
+ "set.statsHint": "Selbst gehostetes Plausible auf slashdev.space: keine Cookies, keine personenbezogenen Daten, keine Weitergabe an Dritte. Es zählt nur, welche Seiten aufgerufen werden."
 }
