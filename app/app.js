@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.4.0';
+const VERSION = '2.4.1';
 /* Link scheme for generated links. 'slug' = #/card/lava-axe, 'name' = #/card/Lava%20Axe (v0.3 and older).
    Both forms are always understood, so switching never breaks shared links. */
 const LINKS = 'slug';
@@ -863,7 +863,13 @@ function migrate() {
 /* ---------- start ---------- */
 (async function start() {
   render();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+  if ('serviceWorker' in navigator) {
+    // a new version takes over -> reload once, so nobody keeps running a stale build
+    if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!window.__reloading) { window.__reloading = true; location.reload(); } });
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => { }); });
+    }).catch(() => { });
+  }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   migrate();
   await Promise.all([loadLocale('en'), loadLocale(settings.ui)]);
