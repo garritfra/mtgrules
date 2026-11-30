@@ -143,3 +143,14 @@ input.field{width:100%;background:var(--bg2);color:var(--ink);border:1px solid v
 .item,.btn.block,.more{scroll-margin-top:130px;scroll-margin-bottom:16px}
 .item.ksel,.more.ksel,.btn.ksel{background:var(--bg3);box-shadow:inset 3px 0 0 var(--acc)}
 .btn.primary.ksel{background:var(--acc);box-shadow:0 0 0 2px var(--ink)}
+
+/* keyboard hints – only on devices with a real pointer/keyboard */
+.qwrap{position:relative}
+.qkey,.qhint{display:none}
+@media (hover:hover) and (pointer:fine){
+  .qkey{display:block;position:absolute;right:10px;top:50%;transform:translateY(-50%);font:600 12px var(--mono);color:var(--mut);background:var(--bg3);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 7px;pointer-events:none}
+  #q:focus+.qkey,#q:not(:placeholder-shown)+.qkey{display:none}
+  .qhint{font-size:12px;color:var(--dim);margin:5px 2px 0;max-width:760px}
+  #bar:focus-within .qhint.on{display:block}
+  .qhint kbd{font:600 11px var(--mono);color:var(--mut);background:var(--bg3);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;margin:0 2px}
+}

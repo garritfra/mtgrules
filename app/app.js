@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.4.2';
+const VERSION = '2.4.3';
 /* Link scheme for generated links. 'slug' = #/card/lava-axe, 'name' = #/card/Lava%20Axe (v0.3 and older).
    Both forms are always understood, so switching never breaks shared links. */
 const LINKS = 'slug';
@@ -393,7 +393,7 @@ function heading(n) {
 }
 
 /* --- card --- */
-const TYPE_RULES = [['Equipment', '301.5'], ['Vehicle', '301.7'], ['Fortification', '301.6'], ['Aura', '303.4'], ['Saga', '714'], ['Class', '716'], ['Case', '719'], ['Room', '709.5'], ['Siege', '310.11'],
+const TYPE_RULES = [['Equipment', '301.5'], ['Vehicle', '301.7'], ['Fortification', '301.6'], ['Aura', '303.4'], ['Saga', '715'], ['Class', '717'], ['Case', '720'], ['Room', '709.5'], ['Siege', '310.11'],
   ['Artifact', '301'], ['Creature', '302'], ['Enchantment', '303'], ['Instant', '304'], ['Land', '305'], ['Planeswalker', '306'], ['Sorcery', '307'], ['Kindred', '308'], ['Battle', '310'], ['Legendary', '205.4d']];
 function typeRules(typeLine) { return TYPE_RULES.filter(([ty, n]) => new RegExp('\\b' + ty + '\\b').test(typeLine) && R.rules[n]); }
 function pCard() {
@@ -715,6 +715,9 @@ function chrome() {           // static shell strings
   document.title = t('app');
   $('#logo').textContent = t('app');
   $('#q').placeholder = t('searchPh');
+  $('#qkey').title = t('kbd.focus');
+  $('#qhint').innerHTML = t('kbd.hint', { up: '<kbd>↑</kbd><kbd>↓</kbd>', enter: '<kbd>Enter</kbd>', esc: '<kbd>Esc</kbd>' });
+  $('#qhint').classList.toggle('on', route.p === 'search');
   $('#back').setAttribute('aria-label', t('back'));
   $('#langBtn').setAttribute('aria-label', t('cardLangBtn'));
   $('#langBtn').textContent = SHORT[settings.lang];
