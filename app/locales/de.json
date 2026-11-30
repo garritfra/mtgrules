@@ -192,5 +192,7 @@
  "x.searchIn": "In diesen Regeln suchen, z. B. damage",
  "rul.wotc": "Wizards of the Coast",
  "rul.scryfall": "Scryfall-Notiz",
- "rul.foot": "Quelle: Rulings von Wizards of the Coast (offiziell, wie auf Gatherer veröffentlicht), abgerufen über Scryfall. Einträge mit „Scryfall-Notiz“ stammen von Scryfall und sind nicht offiziell."
+ "rul.foot": "Quelle: Rulings von Wizards of the Coast (offiziell, wie auf Gatherer veröffentlicht), abgerufen über Scryfall. Einträge mit „Scryfall-Notiz“ stammen von Scryfall und sind nicht offiziell.",
+ "report": "Problem mit dieser Seite melden",
+ "foot.short": "Inoffizielles Fan-Werkzeug"
 }

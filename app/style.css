@@ -184,3 +184,6 @@ details.grp .list{border-top:1px solid var(--line)}
 .crow[open] .h .fs{display:none}
 .ruling .src{font-weight:600;color:var(--mut)}
 .ruling .src.sf{color:var(--acc)}
+.pagefoot{margin-top:28px;border-top:1px solid var(--line);padding-top:12px;text-align:center}
+.pagefoot .btn{min-height:38px;font-size:14px;color:var(--mut)}
+.pagefoot .foot{margin-top:8px}

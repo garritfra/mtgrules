@@ -1,0 +1,45 @@
+name: Data refresh
+# Weekly: new cards/translations/rulings from Scryfall, new Comprehensive Rules from Wizards.
+# Rebuilds app/data, runs all checks and commits to main only if something changed and every check passed.
+on:
+  schedule:
+    - cron: '17 3 * * 1'     # Mondays 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: { group: data-refresh, cancel-in-progress: false }
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Fetch sources, rebuild, test
+        run: sh build/rebuild.sh
+      - name: Summary
+        run: |
+          {
+            echo "### Data refresh"
+            python - <<'EOF'
+          import json
+          r = json.load(open('app/data/rules.json')); c = json.load(open('app/data/cards.json'))
+          print(f"- Comprehensive Rules: {r['effective']} ({len(r['rules'])} rules, {len(r['keywords'])} keywords)")
+          print(f"- Cards: {len(c['cards'])}")
+          EOF
+            echo; echo '```'; git diff --stat; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit if changed
+        run: |
+          if git diff --quiet; then echo "no changes"; exit 0; fi
+          eff=$(python -c "import json;print(json.load(open('app/data/rules.json'))['effective'])")
+          git config user.name "Regelbuch data bot"
+          git config user.email "hermes@slashdev.space"
+          git commit -am "Data refresh $(date -u +%Y-%m-%d): Scryfall + Comprehensive Rules ($eff)"
+          git push

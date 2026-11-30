@@ -192,5 +192,7 @@
  "x.searchIn": "Search these rules, e.g. damage",
  "rul.wotc": "Wizards of the Coast",
  "rul.scryfall": "Scryfall note",
- "rul.foot": "Source: rulings by Wizards of the Coast (official, as published on Gatherer), retrieved via Scryfall. Entries marked “Scryfall note” were written by Scryfall and are not official."
+ "rul.foot": "Source: rulings by Wizards of the Coast (official, as published on Gatherer), retrieved via Scryfall. Entries marked “Scryfall note” were written by Scryfall and are not official.",
+ "report": "Report an issue with this page",
+ "foot.short": "Unofficial fan tool"
 }

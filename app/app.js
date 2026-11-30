@@ -5,7 +5,8 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.6.1';
+const VERSION = '2.7.0';
+const REPO = 'https://github.com/garritfra/mtgrules';
 /* Link scheme for generated links. 'slug' = #/card/lava-axe, 'name' = #/card/Lava%20Axe (v0.3 and older).
    Both forms are always understood, so switching never breaks shared links. */
 const LINKS = 'slug';
@@ -320,7 +321,7 @@ function pHome() {
       <div style="margin-top:6px"><span class="kbd">deathtouch + indestructible</span> ${t('tip.pair')}</div>
       <div style="margin-top:6px"><span class="kbd">kw:</span> <span class="kbd">r:</span> <span class="kbd">t:equipment</span> <span class="kbd">g:</span> ${t('tip.filters')}</div>
       <div style="margin-top:6px"><span class="kbd">704.5g</span> ${t('tip.rule')}</div></div>` +
-    `<p class="foot">${t('home.foot', { date: esc(R.effective) })} ${t('version', { v: VERSION })} · <a href="#/einstellungen">${t('settings')}</a></p>`;
+    `<p class="foot">${t('home.foot', { date: esc(R.effective) })} ${t('version', { v: VERSION })} · <a href="#/einstellungen">${t('settings')}</a> · <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p>`;
 }
 
 /* --- search --- */
@@ -817,6 +818,30 @@ function pSettings() {
     <p class="foot">${t('set.foot', { v: VERSION, date: esc(R.effective), n: num(IDX.cards.length) })}</p>`;
 }
 
+/* ---------- report an issue: prefilled GitHub issue with everything needed to reproduce ---------- */
+function issueURL() {
+  const r = route, what = { card: () => 'Card: ' + r.name, kw: () => 'Keyword: ' + r.k, rule: () => 'Rule ' + r.n, gl: () => 'Glossary: ' + r.g,
+    x: () => 'Interaction: ' + [r.a, r.b].filter(Boolean).join(' × '), topic: () => 'Topic: ' + r.id, search: () => 'Search: ' + r.q, book: () => 'Rulebook ' + (r.ch || ''), deck: () => 'Deck' }[r.p];
+  const subject = what ? what() : (CRUMB[r.p] ? t(CRUMB[r.p]) : 'Start');
+  const body = [
+    '**What is wrong?**', '', '<!-- What did you expect, and what does the page show instead? German or English is fine. -->', '', '',
+    '**Page**', '- Link: ' + location.href, '- ' + subject,
+    r.p === 'card' && r.lang ? '- Card language of the page: ' + r.lang : null,
+    '', '**Environment**',
+    '- App: ' + VERSION + (navigator.serviceWorker && navigator.serviceWorker.controller ? ' (offline cache active)' : ''),
+    R ? '- Comprehensive Rules: ' + R.effective : null,
+    IDX ? '- Card index: ' + IDX.cards.length + ' cards' : null,
+    '- Interface: ' + settings.ui + ' · cards: ' + settings.lang,
+    '- Online: ' + (navigator.onLine ? 'yes' : 'no') + ' · Viewport: ' + innerWidth + '×' + innerHeight,
+    '- Browser: ' + navigator.userAgent
+  ].filter(x => x != null).join('\n');
+  return REPO + '/issues/new?' + new URLSearchParams({ title: '[' + subject.slice(0, 80) + '] ', body }).toString();
+}
+function pageFoot() {
+  return `<div class="pagefoot"><a class="btn ghost" href="${esc(issueURL())}" target="_blank" rel="noopener" id="report">⚑ ${t('report')}</a>
+    <p class="foot">${t('foot.short')} · <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p></div>`;
+}
+
 /* ---------- render ---------- */
 const CRUMB = { topic: 'crumb.topic', topics: 'crumb.topics', search: 'crumb.search', card: 'crumb.card', kw: 'crumb.kw', rule: 'crumb.rule', gl: 'crumb.gl', x: 'crumb.x', book: 'crumb.book', keywords: 'crumb.keywords', decks: 'crumb.decks', deck: 'crumb.deck', import: 'crumb.import', einstellungen: 'crumb.settings' };
 let typing = false;
@@ -846,7 +871,7 @@ function render() {
   const can = canonical(route);
   if (can && can !== location.hash) history.replaceState(null, '', can);
   const fn = { home: pHome, search: pSearch, card: pCard, kw: pKw, rule: pRule, gl: pGl, x: pX, book: pBook, keywords: pKeywords, decks: pDecks, deck: pDeck, import: pImport, einstellungen: pSettings, topic: pTopic, topics: pTopics }[route.p] || pHome;
-  $('#view').innerHTML = fn();
+  $('#view').innerHTML = fn() + pageFoot();
   if (route.p === 'book' && route.focus) requestAnimationFrame(() => jumpTo('r-' + route.focus));
   if (route.p === 'x' && (route.pick || !route.a || !route.b) && !typing) { const pi = $('#pickq'); if (pi && !('ontouchstart' in window)) pi.focus(); }
 }
@@ -902,7 +927,7 @@ document.addEventListener('click', async e => {
     }
   }
 });
-function renderKeep() { const y = window.scrollY; $('#view').innerHTML = ({ search: pSearch, card: pCard, kw: pKw, x: pX, keywords: pKeywords })[route.p](); window.scrollTo(0, y); }
+function renderKeep() { const y = window.scrollY; $('#view').innerHTML = ({ search: pSearch, card: pCard, kw: pKw, x: pX, keywords: pKeywords })[route.p]() + pageFoot(); window.scrollTo(0, y); }
 document.addEventListener('change', e => {
   if (e.target.name === 'ui') setUI(e.target.value);
   if (e.target.name === 'lang') setCardLang(e.target.value);
