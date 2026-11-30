@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.9.3';
+const VERSION = '2.10.0';
 const REPO = 'https://github.com/garritfra/mtgrules';
 const COFFEE = 'https://buymeacoffee.com/garrit';
 const AUTHOR = '<a href="https://garrit.xyz" target="_blank" rel="noopener">Garrit Franke</a>';
@@ -935,9 +935,16 @@ function scheduleRender() {
 }
 const CRUMB = { topic: 'crumb.topic', topics: 'crumb.topics', search: 'crumb.search', card: 'crumb.card', kw: 'crumb.kw', rule: 'crumb.rule', gl: 'crumb.gl', x: 'crumb.x', book: 'crumb.book', keywords: 'crumb.keywords', decks: 'crumb.decks', deck: 'crumb.deck', import: 'crumb.import', einstellungen: 'crumb.settings' };
 let typing = false;
+function pageTitle() {        // tab / bookmark / search-result title for the current page
+  const r = route, app = t('app');
+  if (!R || !IDX || r.p === 'home') return t('title.home');
+  const name = r.p === 'card' ? (r.ci != null ? locName(r.ci, settings.lang) : r.name) : r.p === 'kw' ? kwLabel(r.k) : r.p === 'rule' ? t('ruleN', { n: r.n })
+    : r.p === 'gl' ? r.g : r.p === 'topic' ? cName(r.id) : r.p === 'x' ? [r.a, r.b].filter(Boolean).map(thingLabel).join(' × ') : CRUMB[r.p] ? t(CRUMB[r.p]) : '';
+  return name ? name + ' – ' + app : app;
+}
 function chrome() {           // static shell strings
   document.documentElement.lang = settings.ui;
-  document.title = t('app');
+  document.title = pageTitle();
   $('#logo').textContent = t('app');
   $('#q').placeholder = t('searchPh');
   $('#qkey').title = t('kbd.focus');
