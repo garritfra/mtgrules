@@ -25,4 +25,4 @@ jobs:
       - name: Translations
         run: node build/check_locales.js
       - name: Service worker version matches app files
-        run: python build/sw_version.py --check
+        run: node build/sw_version.js
