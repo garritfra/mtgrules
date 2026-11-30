@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.9.2';
+const VERSION = '2.9.3';
 const REPO = 'https://github.com/garritfra/mtgrules';
 const COFFEE = 'https://buymeacoffee.com/garrit';
 const AUTHOR = '<a href="https://garrit.xyz" target="_blank" rel="noopener">Garrit Franke</a>';
@@ -963,6 +963,13 @@ function render() {
   if (can && can !== location.hash) history.replaceState(null, '', can);
   const fn = { home: pHome, search: pSearch, card: pCard, kw: pKw, rule: pRule, gl: pGl, x: pX, book: pBook, keywords: pKeywords, decks: pDecks, deck: pDeck, import: pImport, einstellungen: pSettings, topic: pTopic, topics: pTopics }[route.p] || pHome;
   $('#view').innerHTML = fn() + pageFoot();
+  // a search opened from a link (not while typing) with exactly one result jumps straight to it
+  if (route.p === 'search' && !typing) {
+    const hits = [...$('#view').querySelectorAll('a.item, a.btn.primary.block')].filter(a => !a.closest('.pagefoot') && a.getAttribute('href').startsWith('#'));
+    if (hits.length === 1 && !$('#view').querySelector('button.more')) return go(hits[0].getAttribute('href'), true);
+    const pq = RB.parseQuery(route.q || '');      // kw:<exact keyword name, any language> -> keyword page
+    if (pq.f === 'kw') { const k = kwSearch(pq.q, 1)[0]; if (k && k.s === 0) return go(kwHref(k.k), true); }
+  }
   if (route.p === 'book' && route.focus) requestAnimationFrame(() => jumpTo('r-' + route.focus));
   if (route.p === 'x' && (route.pick || !route.a || !route.b) && !typing) { const pi = $('#pickq'); if (pi && !('ontouchstart' in window)) pi.focus(); }
 }
