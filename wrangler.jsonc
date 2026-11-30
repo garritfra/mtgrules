@@ -8,6 +8,8 @@
   "build": {
     "command": "node build/test.js && node build/test_concepts.js && node build/check_locales.js && node build/sw_version.js"
   },
+  // Branch/PR builds run `npx wrangler preview`, which needs this block (can stay empty; assets etc. are inherited).
+  "previews": {},
   "assets": {
     "directory": "./app",
     "not_found_handling": "single-page-application"
