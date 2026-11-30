@@ -1,12 +1,30 @@
-# Regelbuch
+<div align="center">
 
-**An offline rules database for Magic: The Gathering, with every card linked to the rules it touches.**
+# § Regelbuch
+
+**The rules database for Magic: The Gathering – every card linked to the rules it touches.**
+
+[**Open the app → mtg.slashdev.space**](https://mtg.slashdev.space)
+
+[![CI](https://github.com/garritfra/mtgrules/actions/workflows/ci.yml/badge.svg)](https://github.com/garritfra/mtgrules/actions/workflows/ci.yml)
+[![Data refresh](https://github.com/garritfra/mtgrules/actions/workflows/data-refresh.yml/badge.svg)](https://github.com/garritfra/mtgrules/actions/workflows/data-refresh.yml)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+![PWA · offline](https://img.shields.io/badge/PWA-works%20offline-e7b04b)
+![No tracking](https://img.shields.io/badge/no%20account-no%20tracking-6cc08b)
+
+<img src="docs/screenshots/hero.png" alt="Regelbuch on a phone: a card with its rules, a Japanese card, a card × card interaction, and the Ward keyword in ten languages" width="100%">
+
+</div>
+
+> *"My creature with deathtouch and double strike attacks an indestructible blocker – what happens?"*
+> Today that means: Scryfall for the card, then digging through 300 pages of Comprehensive Rules.
+> Regelbuch puts the official rules for your cards one tap away – at the table, offline, in your language.
 
 Scryfall is a database of cards. Regelbuch is a database of *rules*, correlated with cards: open a card and see the
 Comprehensive Rules for its keywords, card types, mana abilities and costs; put two cards side by side and get the rules
 that are possibly relevant to their interaction. Every keyword, glossary term and rule number in any text is a link.
 
-**Live:** https://mtg.slashdev.space
+## Features
 
 - **Cards in 11 languages.** Search card names in any language, flip a card between its printed translation and the binding Oracle text.
 - **Keywords with official reminder text** in up to 10 languages, harvested from printed cards.
@@ -15,6 +33,14 @@ that are possibly relevant to their interaction. Every keyword, glossary term an
 - **Topics:** mana, costs, ability types, actions, card types, Commander – rules grouped by what cards do.
 - **Decks:** paste a decklist (Archidekt, Moxfield, Arena, plain names) and get every keyword and topic in the deck.
 - **Works offline** after the first visit (PWA, installable). No account, no backend, no tracking.
+- **Fast:** the whole card index (35,000 cards) and all 3,000+ rules live on your device; search is instant.
+- **Shareable links** for every card, keyword, rule and interaction – e.g. [`#/x/kw:deathtouch/kw:indestructible`](https://mtg.slashdev.space/#/x/kw:deathtouch/kw:indestructible).
+
+**Try:** [Questing Beast](https://mtg.slashdev.space/#/card/questing-beast) ·
+[Sol Ring × Arcane Signet](https://mtg.slashdev.space/#/x/card:sol-ring/card:arcane-signet) ·
+[Ward in 10 languages](https://mtg.slashdev.space/#/kw/ward) ·
+[the full rulebook](https://mtg.slashdev.space/#/regeln) ·
+[topics like mana and costs](https://mtg.slashdev.space/#/themen)
 
 Regelbuch never explains anything in its own words. It shows only official text – the Comprehensive Rules,
 Oracle text, printed reminder text and rulings – and never claims an outcome. Rankings are pointers, not rulings.
