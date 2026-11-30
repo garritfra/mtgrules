@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.12.1';
+const VERSION = '2.12.2';
 const REPO = 'https://github.com/garritfra/mtgrules';
 const COFFEE = 'https://buymeacoffee.com/garrit';
 const AUTHOR = '<a href="https://garrit.xyz" target="_blank" rel="noopener">Garrit Franke</a>';
@@ -332,20 +332,31 @@ function popularKeywords(n) {
 let COTD_POOL = null;
 function cardOfDay() {
   const day = new Date().toISOString().slice(0, 10), st = LS.get('cotd', null);
-  if (st && st.date === day) { if (!st.art && navigator.onLine) fetchCotd(st); return st; }
+  if (st && st.date === day) { if (navigator.onLine && (!st.art || (settings.lang !== 'en' && !(st.loc || {}).hasOwnProperty(settings.lang)))) fetchCotd(st); return cotdView(st); }
   if (!COTD_POOL) COTD_POOL = IDX.cards.map((c, i) => i).filter(i => { const c = IDX.cards[i]; return !c[5] && !/\bLand\b|Token|Basic/.test(c[1]) && c[3].length >= 1 && (IDX.cx[i] || []).length >= 4; });
   let h = 2166136261; for (const ch of day) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   const i = COTD_POOL[(h >>> 0) % COTD_POOL.length], o = { date: day, i, name: IDX.cards[i][0] };
   LS.set('cotd', o); if (navigator.onLine) fetchCotd(o);
-  return o;
+  return cotdView(o);
 }
+/* the card of the day in the card language: image, art and artist of the newest print in that language, if one exists */
+function cotdView(o) { const x = settings.lang !== 'en' && o.loc && o.loc[settings.lang]; return x ? Object.assign({}, o, x) : o; }
 async function fetchCotd(o) {
-  if (!once('cotd:' + o.date)) return;
+  const l = settings.lang;
+  if (!once('cotd:' + o.date + ':' + l)) return;
+  const pick = c => { const f = faceList(c)[0]; return { art: img(f, c, 'art_crop'), img: img(f, c, 'normal'), artist: c.artist || f.artist || '' }; };
   try {
-    const r = await sf('/cards/named?exact=' + enc(o.name)); if (!r.ok) return;
-    const c = await r.json(), f = faceList(c)[0];
-    Object.assign(o, { art: img(f, c, 'art_crop'), img: img(f, c, 'normal'), artist: c.artist || f.artist || '' });
-    LS.set('cotd', o); prefetchImages([o.art, o.img]);
+    let oid = o.oid;
+    if (!o.art) {
+      const r = await sf('/cards/named?exact=' + enc(o.name)); if (!r.ok) return;
+      const c = await r.json(); oid = c.oracle_id; Object.assign(o, pick(c), { oid });
+    }
+    if (l !== 'en' && oid && !(o.loc || {}).hasOwnProperty(l)) {
+      const r = await sf(`/cards/search?unique=prints&order=released&dir=desc&q=${enc('oracleid:' + oid + ' lang:' + l)}`);
+      if (r.ok || r.status === 404) { o.loc = o.loc || {}; o.loc[l] = r.ok ? pick((await r.json()).data[0]) : 0; }
+    }
+    const v = cotdView(o);
+    LS.set('cotd', o); prefetchImages([v.art, v.img]);
     if (route.p === 'home') scheduleRender();
   } catch (e) { }
 }
