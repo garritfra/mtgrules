@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.12.0';
+const VERSION = '2.12.1';
 const REPO = 'https://github.com/garritfra/mtgrules';
 const COFFEE = 'https://buymeacoffee.com/garrit';
 const AUTHOR = '<a href="https://garrit.xyz" target="_blank" rel="noopener">Garrit Franke</a>';
@@ -359,13 +359,15 @@ function pHome() {
   const nRules = R.order.length;
   const cKw = ci != null ? rowKws(ci) : { own: [], ment: [] }, cCx = ci != null ? cardConcepts(ci).filter(id => RBC.get(id).g !== 'type') : [];
   return `<section class="hero"${cd.art ? ` style="--art:url('${esc(cd.art)}')"` : ''}>
-    <div class="hero-in">
+    <div class="hero-in${cd.img && ci != null ? ' withcard' : ''}"><div class="hero-main">
+      <p class="game">Magic: The Gathering</p>
       <h1 class="brand"><span class="mark">§</span>${t('app')}</h1>
       <p class="tag">${t('home.tag')}</p>
       <div class="hsearch"><input id="hq" type="search" placeholder="${esc(t('searchPh'))}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${esc(t('searchPh'))}"><kbd class="qkey">/</kbd></div>
       <p class="tries">${t('home.try')} ${tries.map(([q, h]) => `<a href="${h}">${esc(q)}</a>`).join('')}</p>
+      <p class="unoff">${t('home.unofficial')}</p>
       ${recent.length ? `<div class="hrecent"><span>${t('home.recent')}</span>${recent.slice(0, 5).map(id => `<a class="chip sm" href="${esc(id)}">${esc(recentLabel(id).label)}</a>`).join('')}</div>` : ''}
-    </div>
+    </div>${cd.img && ci != null ? `<a class="hcard" href="${cardHref(ci)}" aria-label="${esc(t('home.cotd'))}: ${esc(locName(ci, settings.lang))}"><img src="${esc(cd.img)}" alt="" loading="eager"><span>${t('home.cotd')}</span></a>` : ''}</div>
     ${cd.art && ci != null ? `<a class="credit" href="${cardHref(ci)}">${t('home.art', { artist: esc(cd.artist), card: esc(locName(ci, settings.lang)) })}</a>` : ''}
   </section>
   <section class="browse">

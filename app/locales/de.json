@@ -189,7 +189,7 @@
  "report": "Problem mit dieser Seite melden",
  "foot.short": "Inoffizielles Fan-Werkzeug",
  "c.notFound": "Keine Karte namens „{q}“.",
- "home.tag": "Die Regeln zu jeder Magic-Karte – verlinkt, offline, in deiner Sprache.",
+ "home.tag": "Die offiziellen Comprehensive Rules zu jeder Magic-Karte – Keywords, Interaktionen und das ganze Regelwerk. Verlinkt, offline, in deiner Sprache.",
  "home.try": "Probier",
  "home.rulesSub": "{n} Regeln · Stand {date}",
  "home.all": "Alle",
@@ -219,5 +219,6 @@
  "nav.rules": "Regeln",
  "nav.kws": "Keywords",
  "nav.topics": "Themen",
- "nav.decks": "Decks"
+ "nav.decks": "Decks",
+ "home.unofficial": "Inoffizielles Fan-Werkzeug, nicht mit Wizards of the Coast verbunden oder von ihnen unterstützt."
 }

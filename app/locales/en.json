@@ -189,7 +189,7 @@
  "report": "Report an issue with this page",
  "foot.short": "Unofficial fan tool",
  "c.notFound": "No card named “{q}”.",
- "home.tag": "The rules for every Magic card – linked, offline, in your language.",
+ "home.tag": "The official Comprehensive Rules for every Magic card – keywords, interactions and the full rulebook. Linked, offline, in your language.",
  "home.try": "Try",
  "home.rulesSub": "{n} rules · effective {date}",
  "home.all": "All",
@@ -219,5 +219,6 @@
  "nav.rules": "Rules",
  "nav.kws": "Keywords",
  "nav.topics": "Topics",
- "nav.decks": "Decks"
+ "nav.decks": "Decks",
+ "home.unofficial": "Unofficial fan tool, not affiliated with or endorsed by Wizards of the Coast."
 }
