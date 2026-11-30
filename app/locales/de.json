@@ -43,7 +43,6 @@
  "aw.noRule": "Ability Words haben keine eigene Regel.",
  "aw.noRuleCard": "Ability Words haben keine eigene Regel – es gilt der Kartentext.",
  "home.book": "Regelwerk",
- "home.bookSub": "Comprehensive Rules · {n} Teile",
  "home.kw": "Keywords",
  "home.kwSub": "{n} + {aw} Ability Words",
  "home.x": "Interaktion",
@@ -52,11 +51,6 @@
  "home.decksSaved": "{n} gespeichert",
  "home.decksNone": "Decklist importieren",
  "home.recent": "Zuletzt angesehen",
- "home.tips": "Suchtipps",
- "tip.cards": "Karten in jeder Sprache",
- "tip.pair": "Interaktion",
- "tip.filters": "nur Keywords, Regeln, Kartentyp, Glossar",
- "tip.rule": "Regelnummer",
  "home.foot": "Regeln: Comprehensive Rules, Stand {date} (englisch, verbindlich). Karten, Übersetzungen, Rulings und Bilder: Scryfall. Reminder Text: gedruckte Karten. Inoffizielles Fan-Werkzeug, nicht von Wizards of the Coast.",
  "settings": "Einstellungen",
  "version": "Version {v}",
@@ -195,5 +189,12 @@
  "rul.foot": "Quelle: Rulings von Wizards of the Coast (offiziell, wie auf Gatherer veröffentlicht), abgerufen über Scryfall. Einträge mit „Scryfall-Notiz“ stammen von Scryfall und sind nicht offiziell.",
  "report": "Problem mit dieser Seite melden",
  "foot.short": "Inoffizielles Fan-Werkzeug",
- "c.notFound": "Karte konnte nicht geladen werden. Prüfe die Verbindung und versuche es später erneut."
+ "c.notFound": "Karte konnte nicht geladen werden. Prüfe die Verbindung und versuche es später erneut.",
+ "home.tag": "Die Regeln zu jeder Magic-Karte – verlinkt, offline, in deiner Sprache.",
+ "home.try": "Probier",
+ "home.rulesSub": "{n} Regeln · Stand {date}",
+ "home.all": "Alle",
+ "home.cotd": "Karte des Tages",
+ "home.cotdGo": "Regeln ansehen",
+ "home.art": "Illustration: {artist} · {card}"
 }

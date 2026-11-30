@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.7.1';
+const VERSION = '2.8.0';
 const REPO = 'https://github.com/garritfra/mtgrules';
 /* Link scheme for generated links. 'slug' = #/card/lava-axe, 'name' = #/card/Lava%20Axe (v0.3 and older).
    Both forms are always understood, so switching never breaks shared links. */
@@ -313,21 +313,76 @@ function remHTML(x, l, self) {
 }
 
 /* ---------- pages ---------- */
+/* ---------- home: search-first hero over the card of the day, then everything to browse ---------- */
+let KWCOUNT = null;
+function popularKeywords(n) {
+  if (!KWCOUNT) { KWCOUNT = new Array(IDX.kw.length).fill(0); IDX.cards.forEach(c => c[3].forEach(k => KWCOUNT[k]++)); }
+  return IDX.kw.map((k, i) => [k, KWCOUNT[i]]).filter(([k]) => R.keywords[k] && R.keywords[k].kind === 'ability').sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
+}
+let COTD_POOL = null;
+function cardOfDay() {
+  const day = new Date().toISOString().slice(0, 10), st = LS.get('cotd', null);
+  if (st && st.date === day) { if (!st.art && navigator.onLine) fetchCotd(st); return st; }
+  if (!COTD_POOL) COTD_POOL = IDX.cards.map((c, i) => i).filter(i => { const c = IDX.cards[i]; return !c[5] && !/\bLand\b|Token|Basic/.test(c[1]) && c[3].length >= 1 && (IDX.cx[i] || []).length >= 4; });
+  let h = 2166136261; for (const ch of day) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const i = COTD_POOL[(h >>> 0) % COTD_POOL.length], o = { date: day, i, name: IDX.cards[i][0] };
+  LS.set('cotd', o); if (navigator.onLine) fetchCotd(o);
+  return o;
+}
+async function fetchCotd(o) {
+  if (!once('cotd:' + o.date)) return;
+  try {
+    const r = await sf('/cards/named?exact=' + enc(o.name)); if (!r.ok) return;
+    const c = await r.json(), f = faceList(c)[0];
+    Object.assign(o, { art: img(f, c, 'art_crop'), img: img(f, c, 'normal'), artist: c.artist || f.artist || '' });
+    LS.set('cotd', o); prefetchImages([o.art, o.img]);
+    if (route.p === 'home') scheduleRender();
+  } catch (e) { }
+}
 function pHome() {
-  const n = decks.length;
-  return `<div class="tiles">
-    <a class="tile" href="#/regeln"><b>${t('home.book')}</b><span>${t('home.bookSub', { n: Object.keys(R.sections).length })}</span></a>
-    <a class="tile" href="#/keywords"><b>${t('home.kw')}</b><span>${t('home.kwSub', { n: Object.keys(R.keywords).length, aw: ABILITY_WORDS.length })}</span></a>
-    <a class="tile" href="#/x"><b>${t('home.x')}</b><span>${t('home.xSub')}</span></a>
-    <a class="tile" href="#/themen"><b>${t('home.topics')}</b><span>${t('home.topicsSub')}</span></a>
-    <a class="tile" href="#/decks"><b>${t('home.decks')}</b><span>${n ? t('home.decksSaved', { n }) : t('home.decksNone')}</span></a>
-  </div>` +
-    (recent.length ? `<h2>${t('home.recent')}</h2><div class="list">${recent.slice(0, 10).map(id => { const r = recentLabel(id); return `<a class="item" href="${esc(id)}"><span class="main"><span class="t">${esc(r.label)}</span>${r.sub ? `<span class="s">${esc(r.sub)}</span>` : ''}</span><span class="r">›</span></a>`; }).join('')}</div>` : '') +
-    `<h2>${t('home.tips')}</h2><div class="list" style="padding:10px 12px;font-size:14px;color:var(--mut)">
-      <div><span class="kbd">${settings.ui === 'de' ? 'sonnenring' : 'sol ring'}</span> ${t('tip.cards')}</div>
-      <div style="margin-top:6px"><span class="kbd">deathtouch + indestructible</span> ${t('tip.pair')}</div>
-      <div style="margin-top:6px"><span class="kbd">kw:</span> <span class="kbd">r:</span> <span class="kbd">t:equipment</span> <span class="kbd">g:</span> ${t('tip.filters')}</div>
-      <div style="margin-top:6px"><span class="kbd">704.5g</span> ${t('tip.rule')}</div></div>` +
+  const cd = cardOfDay(), ci = cd.i != null && IDX.cards[cd.i] && IDX.cards[cd.i][0] === cd.name ? cd.i : cardIdx(cd.name);
+  const tries = [[settings.ui === 'de' ? 'sonnenring' : 'sol ring', '#/suche/' + enc(settings.ui === 'de' ? 'sonnenring' : 'sol ring')],
+    ['deathtouch + trample', xHref('kw:Deathtouch', 'kw:Trample')], ['702.19b', '#/rule/702.19b'], ['kw:ward', '#/suche/' + enc('kw:ward')], ['command zone', '#/suche/' + enc('command zone')]];
+  const chapters = Object.entries(R.sections);
+  const groups = CG.filter(g => g !== 'type');
+  const kws = popularKeywords(14);
+  const nRules = R.order.length;
+  const cKw = ci != null ? rowKws(ci) : { own: [], ment: [] }, cCx = ci != null ? cardConcepts(ci).filter(id => RBC.get(id).g !== 'type') : [];
+  return `<section class="hero"${cd.art ? ` style="--art:url('${esc(cd.art)}')"` : ''}>
+    <div class="hero-in">
+      <h1 class="brand"><span class="mark">§</span>${t('app')}</h1>
+      <p class="tag">${t('home.tag')}</p>
+      <div class="hsearch"><input id="hq" type="search" placeholder="${esc(t('searchPh'))}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${esc(t('searchPh'))}"><kbd class="qkey">/</kbd></div>
+      <p class="tries">${t('home.try')} ${tries.map(([q, h]) => `<a href="${h}">${esc(q)}</a>`).join('')}</p>
+    </div>
+    ${cd.art && ci != null ? `<a class="credit" href="${cardHref(ci)}">${t('home.art', { artist: esc(cd.artist), card: esc(locName(ci, settings.lang)) })}</a>` : ''}
+  </section>
+  <section class="browse">
+    <div class="bcol">
+      <a class="bh" href="#/regeln"><b>${t('home.book')}</b><span>${t('home.rulesSub', { n: num(nRules), date: esc(R.effective) })}</span></a>
+      <ol class="chap" lang="en">${chapters.map(([sn, name]) => `<li><a href="#/regeln/${sn}00"><span class="no">${sn}</span>${esc(name)}</a></li>`).join('')}
+        <li><a href="#/regeln/glossar"><span class="no">A–Z</span>${t('glossary')} <span class="dim">${t('b.terms', { n: num(Object.keys(R.glossary).length) })}</span></a></li></ol>
+    </div>
+    <div class="bstack">
+      <div class="bcol">
+        <a class="bh" href="#/keywords"><b>${t('home.kw')}</b><span>${t('home.kwSub', { n: Object.keys(R.keywords).length, aw: ABILITY_WORDS.length })}</span></a>
+        <div class="bchips">${kws.map(k => `<a class="chip sm" href="${kwHref(k)}">${esc(kwLabel(k))}</a>`).join('')}<a class="chip sm more2" href="#/keywords">${t('home.all')} →</a></div>
+      </div>
+      <div class="bcol">
+        <a class="bh" href="#/themen"><b>${t('home.topics')}</b><span>${t('home.topicsSub')}</span></a>
+        <div class="bchips">${groups.map(g => RBC.list.filter(c => c.g === g).slice(0, 2).map(c => `<a class="chip sm" href="${topicHref(c.id)}">${esc(cName(c.id))}</a>`).join('')).join('')}<a class="chip sm more2" href="#/themen">${t('home.all')} →</a></div>
+      </div>
+      <div class="bcol bduo">
+        <a class="bh" href="#/x"><b>${t('home.x')}</b><span>${t('home.xSub')}</span></a>
+        <a class="bh" href="${decks.length ? '#/decks' : '#/import'}"><b>${t('home.decks')}</b><span>${decks.length ? t('home.decksSaved', { n: decks.length }) : t('home.decksNone')}</span></a>
+      </div>
+    </div>
+  </section>` +
+    (ci != null ? `<section class="cotd"><h2>${t('home.cotd')}</h2><a class="cotd-card" href="${cardHref(ci)}">${cd.img ? `<img src="${esc(cd.img)}" alt="" loading="lazy">` : `<div class="cotd-ph">§</div>`}
+      <div class="cotd-txt"><b>${esc(locName(ci, settings.lang))}</b> ${mana(IDX.cards[ci][2])}<span class="sub">${esc(IDX.cards[ci][1])}</span>
+      <span class="chips">${cKw.own.concat(cKw.ment).slice(0, 6).map(k => `<span class="chip sm">${esc(kwLabel(k))}</span>`).join('')}${cCx.slice(0, 5).map(id => `<span class="chip sm m">${esc(cName(id))}</span>`).join('')}</span>
+      <span class="go">${t('home.cotdGo')} →</span></div></a></section>` : '') +
+    (recent.length ? `<h2>${t('home.recent')}</h2><div class="list">${recent.slice(0, 6).map(id => { const r = recentLabel(id); return `<a class="item" href="${esc(id)}"><span class="main"><span class="t">${esc(r.label)}</span>${r.sub ? `<span class="s">${esc(r.sub)}</span>` : ''}</span><span class="r">›</span></a>`; }).join('')}</div>` : '') +
     `<p class="foot">${t('home.foot', { date: esc(R.effective) })} ${t('version', { v: VERSION })} · <a href="#/einstellungen">${t('settings')}</a> · <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p>`;
 }
 
@@ -890,6 +945,7 @@ function render() {
   const strip = r => { const o = Object.assign({}, r); KEEP.forEach(k => delete o[k]); return JSON.stringify(o); };
   if (prev && strip(prev) === strip(route)) KEEP.forEach(k => { if (prev[k]) route[k] = prev[k]; });
   $('#back').hidden = route.p === 'home';
+  document.body.classList.toggle('home', route.p === 'home');
   if (!STR.en) { $('#view').innerHTML = '<p class="empty"><span class="spin"></span></p>'; return; }
   chrome();
   $('#crumb').textContent = CRUMB[route.p] ? t(CRUMB[route.p]) : '';
@@ -1002,9 +1058,13 @@ function resultKeys(e) {
 $('#q').addEventListener('keydown', resultKeys);
 document.addEventListener('keydown', e => { if (e.target.id === 'pickq') resultKeys(e); });
 document.addEventListener('keydown', e => {      // '/' focuses the search from anywhere (like Scryfall/GitHub)
-  if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); $('#q').select(); }
+  if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); const f = $('#hq') || $('#q'); f.focus(); f.select(); }
 });
 document.addEventListener('input', e => {
+  if (e.target.id === 'hq') {      // hand over to the header search (hidden on home) and keep typing there
+    const q = $('#q'), v = e.target.value; document.body.classList.remove('home');
+    q.value = v; q.focus(); q.setSelectionRange(v.length, v.length); q.dispatchEvent(new Event('input')); return;
+  }
   if (e.target.id === 'xq') return applyXFilter();
   if (e.target.id === 'pickq') { sel = -1; route.pq = e.target.value; $('#pickres').innerHTML = pickResults(e.target.value); }
 });

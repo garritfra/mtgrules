@@ -43,7 +43,6 @@
  "aw.noRule": "Ability words have no rule of their own.",
  "aw.noRuleCard": "Ability words have no rule of their own – the card text applies.",
  "home.book": "Rulebook",
- "home.bookSub": "Comprehensive Rules · {n} parts",
  "home.kw": "Keywords",
  "home.kwSub": "{n} + {aw} ability words",
  "home.x": "Interaction",
@@ -52,11 +51,6 @@
  "home.decksSaved": "{n} saved",
  "home.decksNone": "Import a decklist",
  "home.recent": "Recently viewed",
- "home.tips": "Search tips",
- "tip.cards": "cards in any language",
- "tip.pair": "interaction",
- "tip.filters": "only keywords, rules, card type, glossary",
- "tip.rule": "rule number",
  "home.foot": "Rules: Comprehensive Rules, effective {date} (English, binding). Cards, translations, rulings and images: Scryfall. Reminder text: printed cards. Unofficial fan tool, not affiliated with Wizards of the Coast.",
  "settings": "Settings",
  "version": "Version {v}",
@@ -195,5 +189,12 @@
  "rul.foot": "Source: rulings by Wizards of the Coast (official, as published on Gatherer), retrieved via Scryfall. Entries marked “Scryfall note” were written by Scryfall and are not official.",
  "report": "Report an issue with this page",
  "foot.short": "Unofficial fan tool",
- "c.notFound": "Card could not be loaded. Check your connection and try again later."
+ "c.notFound": "Card could not be loaded. Check your connection and try again later.",
+ "home.tag": "The rules for every Magic card – linked, offline, in your language.",
+ "home.try": "Try",
+ "home.rulesSub": "{n} rules · effective {date}",
+ "home.all": "All",
+ "home.cotd": "Card of the day",
+ "home.cotdGo": "Show its rules",
+ "home.art": "Art: {artist} · {card}"
 }
