@@ -284,13 +284,18 @@
     return -1;
   }
   /* cards: [[name,type,mana,kwIdx]]; loc: {lang: [names]} -> results [{i, lang, name, s}] */
+  /* Typing forward only narrows the result: every name that matches "sol ri" also matched "sol r".
+     So the next keystroke scans only the previous hits instead of all 35k cards × 11 languages. */
   function searchCards(idx, q, limit) {
     var nq = norm(q); if (nq.length < 2) return [];
-    var res = [], words = nq.split(' ');
-    for (var i = 0; i < idx.n.length; i++) {
+    var res = [], words = nq.split(' '), langs = Object.keys(idx.loc), sig = langs.join(',');
+    var last = idx._last, scan = last && last.sig === sig && nq.indexOf(last.nq) === 0 ? last.hits : null;
+    var hits = [], n = scan ? scan.length : idx.n.length;
+    for (var k = 0; k < n; k++) {
+      var i = scan ? scan[k] : k;
       var best = -1, lang = 'en', name = null;
       var s = scoreName(idx.n[i], nq); if (s >= 0) { best = s; name = idx.cards[i][0]; }
-      for (var L in idx.loc) {
+      for (var li = 0; li < langs.length; li++) { var L = langs[li];
         var ln = idx.loc[L][i]; if (!ln) continue;
         var s2 = scoreName(ln, nq);
         if (s2 >= 0 && (best < 0 || s2 < best)) { best = s2; lang = L; name = idx.raw[L][i]; }
@@ -299,8 +304,9 @@
         var all = [idx.n[i]].concat(Object.keys(idx.loc).map(function (L) { return idx.loc[L][i]; }));
         for (var j = 0; j < all.length; j++) if (all[j] && words.every(function (w) { return all[j].indexOf(w) >= 0; })) { best = 4; name = idx.cards[i][0]; break; }
       }
-      if (best >= 0) res.push({ i: i, s: best + (idx.cards[i][4] ? 5 : 0), lang: lang, name: name });
+      if (best >= 0) { hits.push(i); res.push({ i: i, s: best + (idx.cards[i][4] ? 5 : 0), lang: lang, name: name }); }
     }
+    idx._last = { nq: nq, sig: sig, hits: hits };
     res.sort(function (a, b) { return a.s - b.s || idx.n[a.i].length - idx.n[b.i].length; });
     return res.slice(0, limit || 30);
   }

@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.12.2';
+const VERSION = '2.12.3';
 const REPO = 'https://github.com/garritfra/mtgrules';
 const COFFEE = 'https://buymeacoffee.com/garrit';
 const AUTHOR = '<a href="https://garrit.xyz" target="_blank" rel="noopener">Garrit Franke</a>';
@@ -1110,14 +1110,21 @@ document.addEventListener('change', e => {
   if (e.target.name === 'lang') setCardLang(e.target.value);
   if (e.target.name === 'sl') { prefs.search = [...document.querySelectorAll('input[name=sl]:checked')].map(x => x.value); savePrefs(); settings.search.forEach(loadLang); }
 });
+/* Search while typing: the field itself is never touched by a render (typing = true), and results are
+   rendered at most once per animation frame, after the browser has drawn the typed character. */
+let qTimer = 0;
 $('#q').addEventListener('input', () => {
-  const q = $('#q').value;
   sel = -1;
-  typing = true;
-  if (!q.trim()) { if (route.p === 'search') history.back(); typing = false; return; }
-  const h = '#/search/' + enc(q);
-  if (route.p !== 'search') history.pushState(null, '', h); else history.replaceState(null, '', h);
-  render(); typing = false;
+  if (qTimer) return;
+  qTimer = setTimeout(() => requestAnimationFrame(() => {
+    qTimer = 0;
+    const q = $('#q').value;
+    typing = true;
+    if (!q.trim()) { if (route.p === 'search') history.back(); typing = false; return; }
+    const h = '#/search/' + enc(q);
+    if (route.p !== 'search') history.pushState(null, '', h); else history.replaceState(null, '', h);
+    render(); typing = false;
+  }), 60);
 });
 /* keyboard: ↑/↓ moves through the results while the cursor stays in the field, Enter opens, Esc leaves */
 let sel = -1;
