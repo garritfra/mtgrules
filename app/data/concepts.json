@@ -1,0 +1,1054 @@
+{
+ "_doc": "Rules concepts: which Comprehensive Rules a card touches, detected from Oracle text (o, lowercased, reminder text removed), type line (t) and mana cost (c). Names are interface labels; rule text is never paraphrased. Regexes must work in Python and JavaScript. See docs/CONCEPTS.md.",
+ "concepts": [
+  {
+   "id": "artifact",
+   "g": "type",
+   "name": {
+    "en": "Artifacts",
+    "de": "Artefakte"
+   },
+   "rules": [
+    "301.1",
+    "301"
+   ],
+   "t": "\\bartifact\\b"
+  },
+  {
+   "id": "creature",
+   "g": "type",
+   "name": {
+    "en": "Creatures",
+    "de": "Kreaturen"
+   },
+   "rules": [
+    "302.1",
+    "302.6",
+    "302"
+   ],
+   "t": "\\bcreature\\b"
+  },
+  {
+   "id": "enchantment",
+   "g": "type",
+   "name": {
+    "en": "Enchantments",
+    "de": "Verzauberungen"
+   },
+   "rules": [
+    "303.1",
+    "303"
+   ],
+   "t": "\\benchantment\\b"
+  },
+  {
+   "id": "aura",
+   "g": "type",
+   "name": {
+    "en": "Auras",
+    "de": "Auren"
+   },
+   "rules": [
+    "303.4",
+    "303.4a",
+    "701.3a"
+   ],
+   "t": "\\baura\\b"
+  },
+  {
+   "id": "equipment",
+   "g": "type",
+   "name": {
+    "en": "Equipment",
+    "de": "Ausrüstung"
+   },
+   "rules": [
+    "301.5",
+    "301.5a",
+    "702.6a",
+    "701.3a"
+   ],
+   "t": "\\bequipment\\b"
+  },
+  {
+   "id": "vehicle",
+   "g": "type",
+   "name": {
+    "en": "Vehicles",
+    "de": "Fahrzeuge"
+   },
+   "rules": [
+    "301.7"
+   ],
+   "t": "\\bvehicle\\b"
+  },
+  {
+   "id": "land",
+   "g": "type",
+   "name": {
+    "en": "Lands",
+    "de": "Länder"
+   },
+   "rules": [
+    "305.1",
+    "305.2",
+    "305.3",
+    "305.9",
+    "305"
+   ],
+   "t": "\\bland\\b",
+   "o": "\\bland cards?\\b|\\bplay (an additional |two additional )?lands?\\b|\\blands? you control\\b|\\bonto the battlefield tapped\\b"
+  },
+  {
+   "id": "basic",
+   "g": "type",
+   "name": {
+    "en": "Basic land types",
+    "de": "Standardlandtypen"
+   },
+   "rules": [
+    "305.6",
+    "305.7"
+   ],
+   "o": "\\bbasic lands?\\b|\\bbasic land (card|type)s?\\b|\\b(plains|island|swamp|mountain|forest)\\b",
+   "t": "\\b(plains|island|swamp|mountain|forest)\\b"
+  },
+  {
+   "id": "planeswalker",
+   "g": "type",
+   "name": {
+    "en": "Planeswalkers",
+    "de": "Planeswalker"
+   },
+   "rules": [
+    "306.5b",
+    "306.5d",
+    "306.9",
+    "306"
+   ],
+   "t": "\\bplaneswalker\\b"
+  },
+  {
+   "id": "battle",
+   "g": "type",
+   "name": {
+    "en": "Battles",
+    "de": "Kämpfe"
+   },
+   "rules": [
+    "310.1",
+    "310.4b",
+    "310.8",
+    "310"
+   ],
+   "t": "\\bbattle\\b"
+  },
+  {
+   "id": "instant",
+   "g": "type",
+   "name": {
+    "en": "Instants",
+    "de": "Spontanzauber"
+   },
+   "rules": [
+    "304.1",
+    "304"
+   ],
+   "t": "\\binstant\\b"
+  },
+  {
+   "id": "sorcery",
+   "g": "type",
+   "name": {
+    "en": "Sorceries",
+    "de": "Hexereien"
+   },
+   "rules": [
+    "307.1",
+    "307"
+   ],
+   "t": "\\bsorcery\\b"
+  },
+  {
+   "id": "saga",
+   "g": "type",
+   "name": {
+    "en": "Sagas",
+    "de": "Sagas"
+   },
+   "rules": [
+    "715"
+   ],
+   "t": "\\bsaga\\b"
+  },
+  {
+   "id": "class",
+   "g": "type",
+   "name": {
+    "en": "Classes",
+    "de": "Klassen"
+   },
+   "rules": [
+    "717"
+   ],
+   "t": "\\bclass\\b"
+  },
+  {
+   "id": "case",
+   "g": "type",
+   "name": {
+    "en": "Cases",
+    "de": "Fälle"
+   },
+   "rules": [
+    "720"
+   ],
+   "t": "\\bcase\\b"
+  },
+  {
+   "id": "legendary",
+   "g": "type",
+   "name": {
+    "en": "Legendary",
+    "de": "Legendär"
+   },
+   "rules": [
+    "205.4d",
+    "704.5j"
+   ],
+   "t": "\\blegendary\\b"
+  },
+  {
+   "id": "mana",
+   "g": "mana",
+   "name": {
+    "en": "Producing mana",
+    "de": "Mana erzeugen"
+   },
+   "rules": [
+    "106.1",
+    "106.3",
+    "106.4",
+    "605.1a",
+    "605.3a",
+    "605.3b"
+   ],
+   "o": "\\badd \\{|\\badd (one|two|three|four|five|x|that much|an amount of) |\\badds? [^.\\n]{0,40}\\bmana\\b|treasure"
+  },
+  {
+   "id": "colorless",
+   "g": "mana",
+   "name": {
+    "en": "Colorless mana",
+    "de": "Farbloses Mana"
+   },
+   "rules": [
+    "106.1b",
+    "107.4c"
+   ],
+   "o": "\\{c\\}|colorless mana",
+   "c": "\\{c\\}"
+  },
+  {
+   "id": "anycolor",
+   "g": "mana",
+   "name": {
+    "en": "Mana of any color",
+    "de": "Mana beliebiger Farbe"
+   },
+   "rules": [
+    "106.1a",
+    "106.7",
+    "106.5"
+   ],
+   "o": "mana of any (one )?(color|type)|could produce|treasure"
+  },
+  {
+   "id": "generic",
+   "g": "cost",
+   "name": {
+    "en": "Generic mana in costs",
+    "de": "Generisches Mana in Kosten"
+   },
+   "rules": [
+    "107.4b",
+    "202.1"
+   ],
+   "c": "\\{(\\d+|x)\\}",
+   "o": "(^|\\n)[^\\n:\"]*\\{\\d+\\}[^\\n:\"]*:"
+  },
+  {
+   "id": "hybrid",
+   "g": "cost",
+   "name": {
+    "en": "Hybrid and Phyrexian mana",
+    "de": "Hybrid- und phyrexanisches Mana"
+   },
+   "rules": [
+    "107.4e",
+    "107.4f"
+   ],
+   "c": "\\{[^}]*/[^}]*\\}",
+   "o": "\\{[wubrg2c]/[wubrgp]\\}"
+  },
+  {
+   "id": "x",
+   "g": "cost",
+   "name": {
+    "en": "X in costs",
+    "de": "X in Kosten"
+   },
+   "rules": [
+    "107.3",
+    "107.3a"
+   ],
+   "c": "\\{x\\}",
+   "o": "\\{x\\}"
+  },
+  {
+   "id": "manavalue",
+   "g": "cost",
+   "name": {
+    "en": "Mana value",
+    "de": "Manabetrag"
+   },
+   "rules": [
+    "202.3"
+   ],
+   "o": "mana value"
+  },
+  {
+   "id": "reduce",
+   "g": "cost",
+   "name": {
+    "en": "Cost reduction and increase",
+    "de": "Kosten senken und erhöhen"
+   },
+   "rules": [
+    "601.2f",
+    "118.7"
+   ],
+   "o": "\\bcosts? [^.\\n]{0,40}\\b(less|more)\\b|\\baffinity\\b|\\bconvoke\\b|\\bimprovise\\b|\\bdelve\\b"
+  },
+  {
+   "id": "addcost",
+   "g": "cost",
+   "name": {
+    "en": "Additional costs",
+    "de": "Zusätzliche Kosten"
+   },
+   "rules": [
+    "118.8",
+    "601.2f"
+   ],
+   "o": "as an additional cost"
+  },
+  {
+   "id": "altcost",
+   "g": "cost",
+   "name": {
+    "en": "Alternative costs",
+    "de": "Alternative Kosten"
+   },
+   "rules": [
+    "118.9",
+    "601.2f"
+   ],
+   "o": "without paying (its|their) mana costs?|rather than pay"
+  },
+  {
+   "id": "colors",
+   "g": "cost",
+   "name": {
+    "en": "Color of an object",
+    "de": "Farbe eines Objekts"
+   },
+   "rules": [
+    "202.2",
+    "105.2"
+   ],
+   "o": "\\b(white|blue|black|red|green|colorless|monocolored|multicolored)\\b(?! mana)"
+  },
+  {
+   "id": "activated",
+   "g": "ability",
+   "name": {
+    "en": "Activated abilities",
+    "de": "Aktivierte Fähigkeiten"
+   },
+   "rules": [
+    "602.1",
+    "602.2",
+    "117.3b"
+   ],
+   "o": "(^|\\n)(?!chapter|level)[^\\n:\"•—]{1,70}: "
+  },
+  {
+   "id": "tap",
+   "g": "ability",
+   "name": {
+    "en": "Tap symbol",
+    "de": "Tapp-Symbol"
+   },
+   "rules": [
+    "107.5",
+    "106.12",
+    "602.5a"
+   ],
+   "o": "\\{t\\}"
+  },
+  {
+   "id": "untap",
+   "g": "ability",
+   "name": {
+    "en": "Tapping and untapping",
+    "de": "Tappen und Enttappen"
+   },
+   "rules": [
+    "701.26a",
+    "701.26b",
+    "107.6"
+   ],
+   "o": "\\{q\\}|\\buntap\\b|\\btap (target|up to|all|each|another)"
+  },
+  {
+   "id": "triggered",
+   "g": "ability",
+   "name": {
+    "en": "Triggered abilities",
+    "de": "Ausgelöste Fähigkeiten"
+   },
+   "rules": [
+    "603.1",
+    "603.2",
+    "603.3b",
+    "603.4"
+   ],
+   "o": "(^|\\n|\\. )(when|whenever|at the beginning|at end of)\\b"
+  },
+  {
+   "id": "etb",
+   "g": "ability",
+   "name": {
+    "en": "Enters the battlefield",
+    "de": "Ins Spiel kommen"
+   },
+   "rules": [
+    "603.6a",
+    "614.12"
+   ],
+   "o": "\\benters\\b"
+  },
+  {
+   "id": "ltb",
+   "g": "ability",
+   "name": {
+    "en": "Leaves the battlefield / dies",
+    "de": "Das Spielfeld verlassen / sterben"
+   },
+   "rules": [
+    "603.10a",
+    "400.7"
+   ],
+   "o": "\\bdies\\b|leaves the battlefield|put into (a|your|an opponent's|its owner's) graveyard from the battlefield"
+  },
+  {
+   "id": "replacement",
+   "g": "ability",
+   "name": {
+    "en": "Replacement effects",
+    "de": "Ersatzeffekte"
+   },
+   "rules": [
+    "614.1",
+    "614.1a",
+    "616.1"
+   ],
+   "o": "\\binstead\\b|\\bwould\\b[^.\\n]{0,80}\\b(instead|skip)"
+  },
+  {
+   "id": "continuous",
+   "g": "ability",
+   "name": {
+    "en": "Continuous effects and layers",
+    "de": "Dauerhafte Effekte und Ebenen"
+   },
+   "rules": [
+    "611.1",
+    "611.3a",
+    "613.1",
+    "613.4c"
+   ],
+   "o": "\\b(get|gets|have|has) [+-]\\d|creatures you control (get|have)|\\bas long as\\b"
+  },
+  {
+   "id": "target",
+   "g": "ability",
+   "name": {
+    "en": "Targets",
+    "de": "Ziele"
+   },
+   "rules": [
+    "115.1",
+    "601.2c",
+    "608.2b",
+    "115.6"
+   ],
+   "o": "\\btargets?\\b"
+  },
+  {
+   "id": "token",
+   "g": "action",
+   "name": {
+    "en": "Tokens",
+    "de": "Spielsteine"
+   },
+   "rules": [
+    "111.1",
+    "111.10"
+   ],
+   "o": "\\btokens?\\b"
+  },
+  {
+   "id": "treasure",
+   "g": "action",
+   "name": {
+    "en": "Treasure",
+    "de": "Schatz"
+   },
+   "rules": [
+    "111.10a"
+   ],
+   "o": "\\btreasure\\b"
+  },
+  {
+   "id": "food",
+   "g": "action",
+   "name": {
+    "en": "Food",
+    "de": "Nahrung"
+   },
+   "rules": [
+    "111.10b"
+   ],
+   "o": "\\bfood\\b"
+  },
+  {
+   "id": "search",
+   "g": "action",
+   "name": {
+    "en": "Searching the library",
+    "de": "Bibliothek durchsuchen"
+   },
+   "rules": [
+    "701.23a",
+    "701.24a"
+   ],
+   "o": "\\bsearch (your|their|target player's|its owner's|that player's) library"
+  },
+  {
+   "id": "draw",
+   "g": "action",
+   "name": {
+    "en": "Drawing cards",
+    "de": "Karten ziehen"
+   },
+   "rules": [
+    "121.1",
+    "121.2",
+    "121.6"
+   ],
+   "o": "\\bdraws?\\b"
+  },
+  {
+   "id": "discard",
+   "g": "action",
+   "name": {
+    "en": "Discarding",
+    "de": "Abwerfen"
+   },
+   "rules": [
+    "701.9a",
+    "701.9b"
+   ],
+   "o": "\\bdiscards?\\b"
+  },
+  {
+   "id": "sacrifice",
+   "g": "action",
+   "name": {
+    "en": "Sacrificing",
+    "de": "Opfern"
+   },
+   "rules": [
+    "701.21a"
+   ],
+   "o": "\\bsacrific"
+  },
+  {
+   "id": "destroy",
+   "g": "action",
+   "name": {
+    "en": "Destroying",
+    "de": "Zerstören"
+   },
+   "rules": [
+    "701.8a",
+    "701.8b"
+   ],
+   "o": "\\bdestroy"
+  },
+  {
+   "id": "exile",
+   "g": "action",
+   "name": {
+    "en": "Exiling",
+    "de": "Ins Exil schicken"
+   },
+   "rules": [
+    "701.13a",
+    "400.7"
+   ],
+   "o": "\\bexile"
+  },
+  {
+   "id": "counterspell",
+   "g": "action",
+   "name": {
+    "en": "Countering",
+    "de": "Neutralisieren"
+   },
+   "rules": [
+    "701.6a"
+   ],
+   "o": "\\bcounter (target|that|it|up to|all|each)\\b"
+  },
+  {
+   "id": "counters",
+   "g": "action",
+   "name": {
+    "en": "Counters",
+    "de": "Marken"
+   },
+   "rules": [
+    "122.1",
+    "122.6",
+    "122.3"
+   ],
+   "o": "\\bcounters? on\\b|[+-]\\d/[+-]\\d counter|\\bcounters\\b(?! target)"
+  },
+  {
+   "id": "damage",
+   "g": "action",
+   "name": {
+    "en": "Damage",
+    "de": "Schaden"
+   },
+   "rules": [
+    "120.1",
+    "120.3"
+   ],
+   "o": "\\bdamage\\b"
+  },
+  {
+   "id": "fight",
+   "g": "action",
+   "name": {
+    "en": "Fight",
+    "de": "Kämpfen"
+   },
+   "rules": [
+    "701.14a"
+   ],
+   "o": "\\bfights?\\b"
+  },
+  {
+   "id": "life",
+   "g": "action",
+   "name": {
+    "en": "Life gain and loss",
+    "de": "Lebenspunkte"
+   },
+   "rules": [
+    "119.3",
+    "704.5a"
+   ],
+   "o": "\\b(gain|gains|lose|loses) [^.\\n]{0,20}\\blife\\b|\\blife total"
+  },
+  {
+   "id": "graveyard",
+   "g": "action",
+   "name": {
+    "en": "Graveyard",
+    "de": "Friedhof"
+   },
+   "rules": [
+    "404.1",
+    "400.7"
+   ],
+   "o": "\\bgraveyards?\\b"
+  },
+  {
+   "id": "copy",
+   "g": "action",
+   "name": {
+    "en": "Copies",
+    "de": "Kopien"
+   },
+   "rules": [
+    "707.1",
+    "707.10"
+   ],
+   "o": "\\bcop(y|ies)\\b"
+  },
+  {
+   "id": "combat",
+   "g": "action",
+   "name": {
+    "en": "Attacking and blocking",
+    "de": "Angreifen und Blocken"
+   },
+   "rules": [
+    "506.1",
+    "508.1a",
+    "509.1a"
+   ],
+   "o": "\\battack|\\bblock"
+  },
+  {
+   "id": "reveal",
+   "g": "action",
+   "name": {
+    "en": "Revealing",
+    "de": "Offenbaren"
+   },
+   "rules": [
+    "701.20a"
+   ],
+   "o": "\\breveal"
+  },
+  {
+   "id": "commander",
+   "g": "variant",
+   "name": {
+    "en": "Commander",
+    "de": "Commander"
+   },
+   "rules": [
+    "903.3",
+    "903.4",
+    "903.5c",
+    "903.6",
+    "903.8",
+    "903.9a",
+    "704.6c"
+   ],
+   "o": "\\bcommanders?\\b|color identity|command zone"
+  }
+ ],
+ "pairs": [
+  {
+   "a": "mana",
+   "b": "generic",
+   "rules": [
+    "107.4b",
+    "106.4",
+    "601.2g",
+    "601.2h",
+    "605.3a"
+   ]
+  },
+  {
+   "a": "colorless",
+   "b": "generic",
+   "rules": [
+    "107.4b",
+    "106.1b",
+    "107.4c"
+   ]
+  },
+  {
+   "a": "anycolor",
+   "b": "hybrid",
+   "rules": [
+    "107.4e",
+    "106.1a"
+   ]
+  },
+  {
+   "a": "mana",
+   "b": "x",
+   "rules": [
+    "107.3a",
+    "601.2f",
+    "601.2h"
+   ]
+  },
+  {
+   "a": "reduce",
+   "b": "generic",
+   "rules": [
+    "601.2f",
+    "118.7",
+    "107.4b"
+   ]
+  },
+  {
+   "a": "reduce",
+   "b": "x",
+   "rules": [
+    "601.2f",
+    "107.3a"
+   ]
+  },
+  {
+   "a": "mana",
+   "b": "activated",
+   "rules": [
+    "605.1a",
+    "605.3a",
+    "602.2"
+   ]
+  },
+  {
+   "a": "untap",
+   "b": "tap",
+   "rules": [
+    "701.26b",
+    "107.5",
+    "602.5a"
+   ]
+  },
+  {
+   "a": "tap",
+   "b": "creature",
+   "rules": [
+    "302.6",
+    "602.5a"
+   ]
+  },
+  {
+   "a": "triggered",
+   "b": "triggered",
+   "rules": [
+    "603.3b",
+    "603.2"
+   ]
+  },
+  {
+   "a": "etb",
+   "b": "token",
+   "rules": [
+    "603.6a",
+    "111.1"
+   ]
+  },
+  {
+   "a": "ltb",
+   "b": "token",
+   "rules": [
+    "111.7",
+    "603.10a"
+   ]
+  },
+  {
+   "a": "ltb",
+   "b": "sacrifice",
+   "rules": [
+    "603.10a",
+    "701.21a"
+   ]
+  },
+  {
+   "a": "ltb",
+   "b": "destroy",
+   "rules": [
+    "603.10a",
+    "701.8a"
+   ]
+  },
+  {
+   "a": "sacrifice",
+   "b": "token",
+   "rules": [
+    "701.21a",
+    "111.7"
+   ]
+  },
+  {
+   "a": "copy",
+   "b": "token",
+   "rules": [
+    "707.1",
+    "111.1"
+   ]
+  },
+  {
+   "a": "copy",
+   "b": "triggered",
+   "rules": [
+    "707.10",
+    "603.2"
+   ]
+  },
+  {
+   "a": "copy",
+   "b": "etb",
+   "rules": [
+    "707.1",
+    "603.6a"
+   ]
+  },
+  {
+   "a": "replacement",
+   "b": "replacement",
+   "rules": [
+    "616.1",
+    "614.1"
+   ]
+  },
+  {
+   "a": "continuous",
+   "b": "continuous",
+   "rules": [
+    "613.1",
+    "613.4c"
+   ]
+  },
+  {
+   "a": "continuous",
+   "b": "counters",
+   "rules": [
+    "613.4c",
+    "122.1a"
+   ]
+  },
+  {
+   "a": "graveyard",
+   "b": "exile",
+   "rules": [
+    "400.7",
+    "404.1"
+   ]
+  },
+  {
+   "a": "graveyard",
+   "b": "commander",
+   "rules": [
+    "903.9a",
+    "903.9"
+   ]
+  },
+  {
+   "a": "exile",
+   "b": "commander",
+   "rules": [
+    "903.9a",
+    "903.9"
+   ]
+  },
+  {
+   "a": "counterspell",
+   "b": "commander",
+   "rules": [
+    "903.9a"
+   ]
+  },
+  {
+   "a": "target",
+   "b": "exile",
+   "rules": [
+    "608.2b",
+    "400.7"
+   ]
+  },
+  {
+   "a": "commander",
+   "b": "anycolor",
+   "rules": [
+    "903.4",
+    "106.7"
+   ]
+  },
+  {
+   "a": "commander",
+   "b": "colors",
+   "rules": [
+    "903.4",
+    "202.2"
+   ]
+  },
+  {
+   "a": "manavalue",
+   "b": "x",
+   "rules": [
+    "202.3",
+    "107.3"
+   ]
+  },
+  {
+   "a": "damage",
+   "b": "life",
+   "rules": [
+    "120.3",
+    "119.3"
+   ]
+  },
+  {
+   "a": "aura",
+   "b": "target",
+   "rules": [
+    "303.4a",
+    "115.1"
+   ]
+  },
+  {
+   "a": "equipment",
+   "b": "creature",
+   "rules": [
+    "301.5",
+    "702.6a"
+   ]
+  },
+  {
+   "a": "land",
+   "b": "search",
+   "rules": [
+    "701.23a",
+    "305.6"
+   ]
+  },
+  {
+   "a": "draw",
+   "b": "replacement",
+   "rules": [
+    "121.6",
+    "614.1"
+   ]
+  },
+  {
+   "a": "replacement",
+   "b": "token",
+   "rules": [
+    "614.1",
+    "111.1"
+   ]
+  },
+  {
+   "a": "replacement",
+   "b": "counters",
+   "rules": [
+    "614.1",
+    "122.6"
+   ]
+  },
+  {
+   "a": "replacement",
+   "b": "etb",
+   "rules": [
+    "614.12",
+    "603.6a"
+   ]
+  }
+ ]
+}

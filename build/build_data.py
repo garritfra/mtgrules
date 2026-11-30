@@ -90,6 +90,17 @@ def mentions(oracle, own):
     return [k for k in out if not any(o != k and k.lower() in o.lower() for o in out)]
 
 
+# ---- rules concepts (app/data/concepts.json): same regexes as app/concepts.js ----
+CONC = json.load(open(os.path.join(OUT, 'concepts.json'), encoding='utf-8'))['concepts']
+CRX = [{k: re.compile(c[k]) for k in ('o', 't', 'c') if c.get(k)} for c in CONC]
+
+
+def concepts_of(oracle, type_line, mana):
+    o = re.sub(r'\([^)]*\)', ' ', oracle or '').lower()
+    f = {'o': o, 't': (type_line or '').lower(), 'c': (mana or '').lower()}
+    return [i for i, rx in enumerate(CRX) if any(r.search(f[k]) for k, r in rx.items())]
+
+
 # ---- pass ----
 cards = {}            # oracle_id -> entry
 first = {}
@@ -118,6 +129,8 @@ with gzip.open(SRC, 'rt', encoding='utf-8') as f:
                 cards[oid] = {'_d': date, 'n': c['name'], 't': c.get('type_line') or faces[0].get('type_line', ''),
                               'm': c.get('mana_cost') if c.get('mana_cost') is not None else faces[0].get('mana_cost', ''),
                               'k': own, 'g': mentions(text_of(c, 'oracle_text'), own),
+                              'x': concepts_of(text_of(c, 'oracle_text'), c.get('type_line') or ' // '.join(fc.get('type_line', '') for fc in faces),
+                                               c.get('mana_cost') if c.get('mana_cost') is not None else ' // '.join(fc.get('mana_cost', '') for fc in faces)),
                               'f': 1 if c.get('set_type') == 'funny' else 0}
         elif lang in LANGS:
             pn = ' // '.join(fc.get('printed_name') or fc.get('name') for fc in c['card_faces']) if c.get('card_faces') and all(fc.get('printed_name') for fc in c['card_faces']) else c.get('printed_name')
@@ -192,7 +205,8 @@ for base, idxs in groups.items():
         _, st, cn = first[order[i]]
         slug_x[i] = '-'.join(x for x in (base, st, slug(cn)) if x)
 assert len(set(slug_x.values())) == len(slug_x), 'duplicate suffixed slugs'
-json.dump({'langs': LANGS, 'kw': kw_list, 'cards': rows, 'slugs': slug_x}, open(os.path.join(OUT, 'cards.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+cx = [cards[oid]['x'] for oid in order]
+json.dump({'langs': LANGS, 'kw': kw_list, 'cards': rows, 'slugs': slug_x, 'cx': cx}, open(os.path.join(OUT, 'cards.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 for lang in LANGS:   # names per language, aligned with cards.json (0 = same as English / not printed)
     json.dump(per_lang[lang], open(os.path.join(OUT, f'names-{lang}.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 
