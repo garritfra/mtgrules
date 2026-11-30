@@ -1,0 +1,16 @@
+/* Only for design.html (the living style guide). Not loaded by the app. */
+.ds main{max-width:880px;padding-bottom:var(--s-7)}
+.ds code{font:var(--fs-3) var(--font-mono);color:var(--text-2)}
+.ds-swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s-2)}
+.ds-sw{border:var(--hairline) solid var(--border);border-radius:var(--r-md);overflow:hidden;background:var(--surface)}
+.ds-sw i{display:block;height:56px;border-bottom:var(--hairline) solid var(--border)}
+.ds-sw span{display:block;padding:var(--s-2) var(--s-3);font:var(--fs-2)/var(--lh-ui) var(--font-mono);color:var(--text-2)}
+.ds-sw b{display:block;font:600 var(--fs-2) var(--font-ui);color:var(--text)}
+.ds-type>div{display:grid;grid-template-columns:110px 1fr;align-items:baseline;gap:var(--s-3);padding:var(--s-2) 0;border-bottom:var(--hairline) solid var(--border)}
+.ds-type code{font-size:var(--fs-1)}
+.ds-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s-4);margin:var(--s-3) 0}
+.ds-row figure{margin:0;text-align:center}
+.ds-row figcaption{margin-top:var(--s-1);font:var(--fs-1) var(--font-mono);color:var(--text-3)}
+.ds-space{background:var(--accent);height:var(--s-3)}
+.ds-rad{width:64px;height:48px;background:var(--surface-2);border:var(--hairline) solid var(--border-strong)}
+.ds-elev{width:96px;height:64px;background:var(--surface);border-radius:var(--r-md)}

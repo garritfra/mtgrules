@@ -1,8 +1,8 @@
 /* Regelbuch service worker: shell + core data offline, extra languages and card images cached on first use */
-const V = 'rb-a5c046bd0e';
+const V = 'rb-04f0921597';
 const SHELL = ['./', 'index.html', 'app.js', 'logic.js', 'concepts.js', 'data/concepts.json', 'style.css', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png',
   'data/rules.json', 'data/reminders.json', 'data/cards.json', 'data/names-de.json', 'data/symbols.css', 'data/symbols.json',
-  'locales/en.json', 'locales/de.json'];
+  'locales/en.json', 'locales/de.json', 'fonts/serif.woff2', 'fonts/serif-italic.woff2', 'fonts/sans.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== 'rb-img').map(k => caches.delete(k)))).then(() => self.clients.claim()));

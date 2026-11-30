@@ -24,5 +24,7 @@ jobs:
         run: node build/test_concepts.js
       - name: Translations
         run: node build/check_locales.js
+      - name: Design system (no raw values outside the tokens)
+        run: node build/check_css.js
       - name: Service worker version matches app files
         run: node build/sw_version.js
