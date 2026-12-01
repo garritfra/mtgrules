@@ -8,6 +8,7 @@
    Data: app/data/seo/*.json (build/build_seo.py), official text only. No other logic, no storage. */
 
 const SITE = 'Regelbuch';
+export const ORIGIN = 'https://mtg.slashdev.space';   // canonical host, also on *.workers.dev and previews
 const cache = {};
 async function data(env, origin, path) {
   if (!cache[path]) cache[path] = env.ASSETS.fetch(new Request(origin + path)).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -100,7 +101,7 @@ export async function describe(env, url) {
 
 export async function sitemap(env, url) {
   const P = await data(env, url.origin, '/data/seo/pages.json'); if (!P) return new Response('unavailable', { status: 503 });
-  const u = p => `<url><loc>${esc(url.origin + p)}</loc></url>`;
+  const u = p => `<url><loc>${esc(ORIGIN + p)}</loc></url>`;
   const paths = ['/', '/rules', '/rules/glossary', '/keywords', '/topics']
     .concat(Object.keys(P.chapters).map(n => '/rules/' + n))
     .concat(Object.keys(P.kw).map(k => '/kw/' + k))
