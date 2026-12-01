@@ -19,17 +19,41 @@ async function cardImage(name, lang, ctx) {
     if (r.ok) {
       let d = await r.json(); if (d.data) d = d.data[0];
       const f = (d.card_faces || [])[0] || {}, iu = d.image_uris || f.image_uris;
-      if (iu) out = { img: iu.large || iu.normal, w: iu.large ? 672 : 488, h: iu.large ? 936 : 680, artist: d.artist || f.artist || '', name: d.printed_name || f.printed_name || d.name };
+      if (iu) out = { img: iu.large || iu.normal, png: iu.png, art: iu.art_crop, w: iu.large ? 672 : 488, h: iu.large ? 936 : 680, artist: d.artist || f.artist || '', name: d.printed_name || f.printed_name || d.name };
     } else if (lang && r.status === 404) return cardImage(name, null, ctx);
   } catch (e) { return null; }
   ctx.waitUntil(cache.put(key, new Response(JSON.stringify(out), { headers: { 'cache-control': `public, max-age=${out ? 604800 : 3600}` } })).catch(() => { }));
   return out;
 }
 
+/* 1200×630 share image for a card: its art blurred and darkened as background, the Regelbuch badge on the left,
+   the card on the right. Composed by Cloudflare Image Transformations (must be enabled for the zone, sources
+   cards.scryfall.io + this site). Without it, or over the free quota, it redirects to the plain card image. */
+async function cardShareImage(url, env, ctx) {
+  const m = /^\/og\/card\/([a-z0-9-]+)(?:\/([a-z]{2,3}))?\.jpg$/.exec(url.pathname); if (!m) return new Response('not found', { status: 404 });
+  const cache = caches.default, key = new Request(ORIGIN + url.pathname + url.search);
+  try { const hit = await cache.match(key); if (hit) return hit; } catch (e) { }
+  const d = await describe(env, new URL(url.origin + '/card/' + m[1]));
+  if (!d || !d.card) return new Response('not found', { status: 404 });
+  const img = await cardImage(d.card.name, m[2] && m[2] !== 'en' ? m[2] : null, ctx);
+  if (!img) return Response.redirect(ORIGIN + '/og.jpg', 302);
+  try {      // card as PNG: transparent rounded corners
+    const r = await fetch(img.art || img.img, { cf: { image: { width: 1200, height: 630, fit: 'cover', blur: 45, brightness: 0.45, format: 'jpeg', quality: 84,
+      draw: [{ url: ORIGIN + '/og-badge.png', left: 64, top: 165 }, { url: img.png || img.img, height: 574, right: 80, top: 28 }] } } });
+    if (r.ok && r.headers.get('cf-resized') && !/err=/.test(r.headers.get('cf-resized'))) {
+      const out = new Response(r.body, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=604800' } });
+      ctx.waitUntil(cache.put(key, out.clone()).catch(() => { }));
+      return out;
+    }
+  } catch (e) { }
+  return Response.redirect(img.img, 302);
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === '/sitemap.xml') return sitemap(env, url);
+    if (url.pathname.startsWith('/og/card/')) return cardShareImage(url, env, ctx);
     if (req.method !== 'GET' && req.method !== 'HEAD') return env.ASSETS.fetch(req);
     let m = null;
     try { m = await describe(env, url); } catch (e) { m = null; }
@@ -45,12 +69,10 @@ export default {
       .on('html', new Set_(e => { e.setAttribute('lang', 'en'); e.setAttribute('data-ssr', url.pathname); }));
     if (m.title) rw = rw.on('title', new Set_(e => e.setInnerContent(m.title))).on('meta[property="og:title"]', new Set_(e => e.setAttribute('content', img && img.name !== m.card.name ? `${img.name} (${m.card.name}) – MTG rules` : ogTitle)));
     if (m.description) rw = rw.on('meta[name="description"]', new Set_(e => e.setAttribute('content', m.description))).on('meta[property="og:description"]', new Set_(e => e.setAttribute('content', m.description)));
-    if (img) {
-      rw = rw.on('meta[property="og:image"]', new Set_(e => e.setAttribute('content', img.img)))
-        .on('meta[property="og:image:width"]', new Set_(e => e.setAttribute('content', String(img.w))))
-        .on('meta[property="og:image:height"]', new Set_(e => e.setAttribute('content', String(img.h))))
-        .on('meta[property="og:image:alt"]', new Set_(e => e.setAttribute('content', `${img.name} – Magic: The Gathering card${img.artist ? ', art by ' + img.artist : ''}`)))
-        .on('meta[name="twitter:card"]', new Set_(e => e.setAttribute('content', 'summary')));   // portrait card: X would crop a large image to a 2:1 strip
+    if (img) {      // 1200×630 composition (see cardShareImage), so Facebook, X and LinkedIn show the whole card
+      const share = `${ORIGIN}/og/card/${path.split('/')[2]}${m.card.lang ? '/' + m.card.lang : ''}.jpg?v=1`;
+      rw = rw.on('meta[property="og:image"]', new Set_(e => e.setAttribute('content', share)))
+        .on('meta[property="og:image:alt"]', new Set_(e => e.setAttribute('content', `${img.name} – Magic: The Gathering card${img.artist ? ', art by ' + img.artist : ''}`)));
     }
     rw = rw.on('link[rel="canonical"]', new Set_(e => e.setAttribute('href', canon)))
       .on('meta[property="og:url"]', new Set_(e => e.setAttribute('content', canon)))
