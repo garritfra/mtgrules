@@ -24,6 +24,17 @@ glow = Image.new('L', (W, H), 0)
 ImageDraw.Draw(glow).ellipse((-300, -350, 700, 450), fill=70)
 img.paste(Image.new('RGB', (W, H), '#5a3e10'), mask=glow.filter(ImageFilter.GaussianBlur(120)))
 d0 = ImageDraw.Draw(img)
+def brand_mark(draw, x, cap_top, cap_bottom, size, word_font, word, word_fill, mark_ink):
+    """Gold § square + wordmark: the square is centred on the wordmark's cap height, the § centred by its ink."""
+    cy = (cap_top + cap_bottom) / 2
+    draw.rounded_rectangle((x, cy - size / 2, x + size, cy + size / 2), round(size * .19), fill='#e8af4f')
+    fm = ImageFont.truetype(SERIF, round(size * .72))
+    l, t, r, b = draw.textbbox((0, 0), '§', font=fm)
+    draw.text((x + size / 2 - (l + r) / 2, cy - (t + b) / 2), '§', font=fm, fill=mark_ink)
+    # wordmark: place so that the top/bottom of "R" (cap height) is at cap_top/cap_bottom
+    l, t, r, b = draw.textbbox((0, 0), 'R', font=word_font)
+    draw.text((x + size + round(size * .3), cap_top - t), word, font=word_font, fill=word_fill)
+
 d = ImageDraw.Draw(img)
 
 # phones on the right, slightly fanned
@@ -46,11 +57,8 @@ for k, f in enumerate(shots):
 
 # brand + tagline on the left
 d.text((66, 112), 'MAGIC: THE GATHERING', font=ImageFont.truetype(SANSB, 22), fill='#e8af4f', spacing=4)
-mark = 74
-d.rounded_rectangle((64, 150, 64 + mark, 150 + mark), 14, fill='#e8af4f')
-f_mark = ImageFont.truetype(SERIF or SANSB, 54)
-tw = d.textlength('§', font=f_mark); d.text((64 + (mark - tw) / 2, 154), '§', font=f_mark, fill='#1d1406')
-d.text((64 + mark + 22, 146), 'Rulebook', font=ImageFont.truetype(SERIF, 72), fill='#efebe2')
+f_word = ImageFont.truetype(SERIF, 72); _l, _t, _r, _b = d.textbbox((0, 0), 'R', font=f_word)
+brand_mark(d, 64, 168, 168 + (_b - _t), 74, f_word, 'Rulebook', '#efebe2', '#291906')
 f_tag = ImageFont.truetype(SERIF, 32)
 for i, line in enumerate(['The official rules for', 'every card, keyword', 'and interaction.']):
     d.text((66, 262 + i * 42), line, font=f_tag, fill='#efebe2')
@@ -63,9 +71,8 @@ print(OUT, img.size, os.path.getsize(OUT) // 1024, 'KB')
 # badge for per-card share images (worker/index.js draws it over the blurred card art, the card on the right)
 b = Image.new('RGBA', (560, 300), (0, 0, 0, 0)); bd = ImageDraw.Draw(b)
 bd.text((2, 0), 'MAGIC: THE GATHERING', font=ImageFont.truetype(SANSB, 22), fill='#e8af4f')
-bd.rounded_rectangle((0, 44, 70, 114), 13, fill='#e8af4f')
-fm = ImageFont.truetype(SERIF, 52); tw = bd.textlength('§', font=fm); bd.text(((70 - tw) / 2, 46), '§', font=fm, fill='#291906')
-bd.text((90, 38), 'Rulebook', font=ImageFont.truetype(SERIF, 68), fill='#f5f1e8')
+f_word2 = ImageFont.truetype(SERIF, 68); _l, _t, _r, _b = bd.textbbox((0, 0), 'R', font=f_word2)
+brand_mark(bd, 0, 62, 62 + (_b - _t), 70, f_word2, 'Rulebook', '#f5f1e8', '#291906')
 for i, line in enumerate(['Rules, keywords and', 'rulings for this card']):
     bd.text((2, 140 + i * 42), line, font=ImageFont.truetype(SERIF, 34), fill='#f5f1e8')
 bd.text((2, 246), 'mtg.slashdev.space', font=ImageFont.truetype(SANSB, 24), fill='#e8af4f')
