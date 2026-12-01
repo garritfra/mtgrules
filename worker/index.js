@@ -70,7 +70,7 @@ export default {
     if (m.title) rw = rw.on('title', new Set_(e => e.setInnerContent(m.title))).on('meta[property="og:title"]', new Set_(e => e.setAttribute('content', img && img.name !== m.card.name ? `${img.name} (${m.card.name}) – MTG rules` : ogTitle)));
     if (m.description) rw = rw.on('meta[name="description"]', new Set_(e => e.setAttribute('content', m.description))).on('meta[property="og:description"]', new Set_(e => e.setAttribute('content', m.description)));
     if (img) {      // 1200×630 composition (see cardShareImage), so Facebook, X and LinkedIn show the whole card
-      const share = `${ORIGIN}/og/card/${path.split('/')[2]}${m.card.lang ? '/' + m.card.lang : ''}.jpg?v=2`;
+      const share = `${ORIGIN}/og/card/${path.split('/')[2]}${m.card.lang ? '/' + m.card.lang : ''}.jpg?v=3`;
       rw = rw.on('meta[property="og:image"]', new Set_(e => e.setAttribute('content', share)))
         .on('meta[property="og:image:alt"]', new Set_(e => e.setAttribute('content', `${img.name} – Magic: The Gathering card${img.artist ? ', art by ' + img.artist : ''}`)));
     }
