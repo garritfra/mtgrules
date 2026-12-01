@@ -327,7 +327,7 @@ function parse(h) {
    (plus title/description for search engines); old #/ links are rewritten on load. */
 const here = () => location.pathname;
 function go(path, replace) {
-  loopStopped = false; renderTimes = []; delete document.documentElement.dataset.ssr;
+  loopStopped = false; renderTimes = []; delete document.documentElement.dataset.ssr; searchTyped = false;
   if (path.startsWith('#')) path = path.slice(1);
   if (!path.startsWith('/')) path = '/' + path;
   if (here() === path) return render();
@@ -1062,7 +1062,7 @@ function scheduleRender() {
   }, 0);
 }
 const CRUMB = { topic: 'crumb.topic', topics: 'crumb.topics', search: 'crumb.search', card: 'crumb.card', kw: 'crumb.kw', rule: 'crumb.rule', gl: 'crumb.gl', x: 'crumb.x', book: 'crumb.book', keywords: 'crumb.keywords', decks: 'crumb.decks', deck: 'crumb.deck', import: 'crumb.import', settings: 'crumb.settings' };
-let typing = false;
+let typing = false, searchTyped = false;   // searchTyped: the current search came from the search field, never auto-jump
 /* Pages that need the card index (35k cards). Rule, keyword, glossary and topic pages render as soon as the
    rulebook has loaded; card lists on them fill in when the index arrives. */
 const NEEDS_CARDS = r => ['card', 'x', 'search', 'deck', 'decks', 'import', 'keywords', 'settings'].includes(r.p) || (r.p === 'kw' && !R.keywords[r.k]);
@@ -1147,14 +1147,14 @@ function render() {
   $('#view').innerHTML = fn() + pageFoot();
   document.documentElement.style.setProperty('--bar-h', $('#bar').offsetHeight + 'px');
   // a search opened from a link (not while typing) with exactly one result jumps straight to it
-  if (route.p === 'search' && !typing) {
+  if (route.p === 'search' && !typing && !searchTyped) {
     const hits = [...$('#view').querySelectorAll('a.item, a.btn.primary.block')].filter(a => !a.closest('.pagefoot') && /^\/[^/]/.test(a.getAttribute('href')));   // internal links (paths since v2.14)
     if (hits.length === 1 && !$('#view').querySelector('button.more, .empty')) return go(hits[0].getAttribute('href'), true);
     const pq = RB.parseQuery(route.q || '');      // kw:<exact keyword name, any language> -> keyword page
     if (pq.f === 'kw') { const k = kwSearch(pq.q, 1)[0]; if (k && k.s === 0) return go(kwHref(k.k), true); }
     if (!pq.f && !pq.pair && IDX) {   // exact card name (any language) -> that card
       const nq = RB.norm(pq.q), c = RB.searchCards(IDX, pq.q, 2)[0], k = kwSearch(pq.q, 1)[0];
-      if (c && !(k && k.s === 0) && (IDX.n[c.i] === nq || RB.norm(c.name || '') === nq)) return go(cardHref(c.i), true);
+      if (c && !(k && k.s <= 1) && (IDX.n[c.i] === nq || RB.norm(c.name || '') === nq)) return go(cardHref(c.i), true);
     }
   }
   if (route.p === 'book' && route.focus) requestAnimationFrame(() => jumpTo('r-' + route.focus));
@@ -1230,7 +1230,7 @@ document.addEventListener('change', e => {
 let qTimer = 0;
 $('#q').addEventListener('focus', loadSearchLangs);
 $('#q').addEventListener('input', () => {
-  loadSearchLangs();
+  loadSearchLangs(); searchTyped = true;
   sel = -1;
   if (qTimer) return;
   qTimer = setTimeout(() => requestAnimationFrame(() => {
