@@ -75,13 +75,13 @@ export function loadSearchLangs() {
   (async () => { await ensureCards(); for (const l of settings.search) await loadLang(l); })();
 }
 
-/* data/cards.json via workers/cards.js (parse + normalise off the main thread); the same work inline as a fallback */
+/* data/cards.json via the data worker (src/workers/cards.js) (parse + normalise off the main thread); the same work inline as a fallback */
 let worker = null, workerId = 0;
 const waiting = new Map();
 function dataWorker(msg) {      // -> Promise of the worker's answer, or null if there is no (working) worker
   if (worker === false || !window.Worker) return Promise.resolve(null);
-  if (!worker) {
-    try { worker = new Worker(new URL('./workers/cards.js', import.meta.url), { type: 'module' }); } catch (e) { worker = false; return Promise.resolve(null); }
+  if (!worker) {             // /cards-worker.js is bundled from src/workers/cards.js
+    try { worker = new Worker('/cards-worker.js', { type: 'module' }); } catch (e) { worker = false; return Promise.resolve(null); }
     worker.onmessage = e => { const f = waiting.get(e.data.id); waiting.delete(e.data.id); if (f) f(e.data.error ? null : e.data); };
     worker.onerror = () => { worker = false; waiting.forEach(f => f(null)); waiting.clear(); };
   }

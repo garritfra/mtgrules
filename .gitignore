@@ -12,3 +12,7 @@ __pycache__/
 docs/screenshots/.*.ttf
 test-results/
 playwright-report/
+app/app.js
+app/app.js.map
+app/cards-worker.js
+app/cards-worker.js.map

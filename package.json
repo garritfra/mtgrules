@@ -7,12 +7,13 @@
     "test": "node --test \"tests/unit/*.test.js\"",
     "test:e2e": "playwright test",
     "lint": "eslint .",
-    "build": "node build/sw_version.js --write",
+    "build": "node build/bundle.mjs && node build/sw_version.js --write",
     "check": "node build/sw_version.js && npm run lint && npm test",
     "serve": "node tests/serve.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
+    "esbuild": "^0.25.12",
     "eslint": "^9.39.5",
     "globals": "^17.14.0"
   },

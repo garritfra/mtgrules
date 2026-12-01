@@ -17,8 +17,9 @@ jobs:
       - run: npm ci
       - name: Data pipeline scripts compile
         run: python -m py_compile build/*.py
-      - name: Build manifest up to date (sw.js, index.html)
+      - name: Service worker version up to date
         run: node build/sw_version.js
+      - run: node build/bundle.mjs
       - run: npm run lint
       - run: npm test
 
