@@ -230,8 +230,8 @@
  "feedback.text": "Ideen, Wünsche, etwas, das dir gefallen oder gefehlt hat? Schreib es mir – es landet direkt im Projekt auf GitHub.",
  "i.hint2": "Füge einen Link zu einem Deck auf {sites} ein oder eine Deckliste – eine Karte pro Zeile (Moxfield, Archidekt, Arena oder einfach Namen). Kategorien wie {ex} werden erkannt.",
  "i.or": "oder eine Deckliste:",
- "i.otherSites": "Moxfield, MTGGoldfish, TappedOut …",
- "i.otherHow": "Diese Seiten lassen andere Apps ihre Decks nicht lesen. Exportiere die Liste dort und füge sie hier ein – Moxfield: „More“ → „Export“ → „Copy plain text“; MTGGoldfish: „Download“ → „Text File“; TappedOut: „Export“ → „Text“.",
+ "i.otherSites": "MTGGoldfish, TappedOut …",
+ "i.otherHow": "Diese Seiten lassen andere Apps ihre Decks nicht lesen. Exportiere die Liste dort und füge sie hier ein – MTGGoldfish: „Download“ → „Text File“; TappedOut: „Export“ → „Text“. (Moxfield-Links funktionieren meist; falls nicht: „More“ → „Export“ → „Copy plain text“.)",
  "i.fetching": "Deck wird geladen …",
  "i.offline": "Du bist offline – füge stattdessen die Deckliste ein.",
  "i.urlErr.unsupported": "Diese Seite wird noch nicht unterstützt. Füge stattdessen die Deckliste ein (siehe unten).",
@@ -256,5 +256,6 @@
  "d.addBtn": "Deck",
  "d.addTo": "Zu Deck hinzufügen",
  "d.has": "{n} im Deck",
- "d.newWith": "Neues Deck mit dieser Karte"
+ "d.newWith": "Neues Deck mit dieser Karte",
+ "d.addLabel": "Karten hinzufügen"
 }

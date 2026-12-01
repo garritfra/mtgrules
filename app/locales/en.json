@@ -230,8 +230,8 @@
  "feedback.text": "Ideas, wishes, something you liked or missed? Tell me – it goes straight to the project on GitHub.",
  "i.hint2": "Paste a link to a deck on {sites}, or a decklist – one card per line (Moxfield, Archidekt, Arena or just names). Categories like {ex} are recognised.",
  "i.or": "or a decklist:",
- "i.otherSites": "Moxfield, MTGGoldfish, TappedOut …",
- "i.otherHow": "These sites don't let other apps read their decks. Export the list there and paste it here – Moxfield: “More” → “Export” → “Copy plain text”; MTGGoldfish: “Download” → “Text File”; TappedOut: “Export” → “Text”.",
+ "i.otherSites": "MTGGoldfish, TappedOut …",
+ "i.otherHow": "These sites don't let other apps read their decks. Export the list there and paste it here – MTGGoldfish: “Download” → “Text File”; TappedOut: “Export” → “Text”. (Moxfield links usually work; if not: “More” → “Export” → “Copy plain text”.)",
  "i.fetching": "Fetching the deck …",
  "i.offline": "You are offline – paste the decklist instead.",
  "i.urlErr.unsupported": "This site isn't supported yet. Paste the decklist instead (see below).",
@@ -256,5 +256,6 @@
  "d.addBtn": "Deck",
  "d.addTo": "Add to deck",
  "d.has": "{n} in deck",
- "d.newWith": "New deck with this card"
+ "d.newWith": "New deck with this card",
+ "d.addLabel": "Add cards"
 }

@@ -918,7 +918,7 @@ function pDecks() {
     `<a class="btn primary block" href="/import">${t('d.import')}</a><button class="btn block" data-act="newdeck">${t('d.new')}</button>`;
 }
 /* Import: a deck link (Archidekt, EDHREC average decks – fetched by the Worker, see worker/decks.js) or a pasted list */
-const DECK_SITES = ['Archidekt', 'EDHREC'];
+const DECK_SITES = ['Moxfield', 'Archidekt', 'EDHREC'];
 function pImport() {
   return `<h1>${t('i.title')}</h1><p class="hint">${t('i.hint2', { sites: DECK_SITES.join(', '), ex: '<span class="kbd">[Commander]</span>' })}</p>
     <input id="dname" class="field" placeholder="${esc(t('i.name'))}"><textarea id="dtext" placeholder="https://archidekt.com/decks/…&#10;&#10;${esc(t('i.or'))}&#10;&#10;1x Muldrotha, the Gravetide (ecc) 128 [Commander]&#10;1x Sol Ring (c19) 221 [Ramp]&#10;…"></textarea>
@@ -953,8 +953,8 @@ function pDeck() {
       (topicChips ? `<h2>${t('d.topics')}</h2><div class="chips">${topicChips}</div>` : '') +
       (Object.keys(ment).length ? `<h2>${t('d.kwMent')}</h2><div class="chips">${chips(ment, 1)}</div>` : '');
   } else {
-    if (route.edit) h += `<input class="field" id="dren" value="${esc(d.name)}" aria-label="${esc(t('i.name'))}">
-      <input class="field" id="dadd" placeholder="${esc(t('d.addPh'))}" autocomplete="off" value="${esc(route.dq || '')}"><div id="daddres">${deckAddResults(route.dq || '')}</div>`;
+    if (route.edit) h += `<label class="dlabel" for="dren">${t('i.name')}</label><input class="field" id="dren" value="${esc(d.name)}">
+      <label class="dlabel" for="dadd">${t('d.addLabel')}</label><input class="field" id="dadd" placeholder="${esc(t('d.addPh'))}" autocomplete="off" value="${esc(route.dq || '')}"><div id="daddres">${deckAddResults(route.dq || '')}</div>`;
     const g = {};
     ents.forEach(e => { const ty = IDX.cards[e.i][1]; const grp = e.section === 'Commander' ? 'Commander' : e.section === 'Sideboard' ? 'Sideboard' : (TYPES.find(x => ty.includes(x)) || 'Other'); (g[grp] = g[grp] || []).push(e); });
     const coll = new Intl.Collator(settings.ui);
