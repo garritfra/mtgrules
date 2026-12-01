@@ -14,4 +14,4 @@ python3 build_data.py all-cards.jsonl.gz
 python3 symbols.py
 python3 build_seo.py
 node sw_version.js --write
-cd .. && node --test "tests/unit/*.test.js"
+cd .. && node build/bundle.mjs && npm test
