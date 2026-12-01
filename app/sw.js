@@ -25,6 +25,7 @@ self.addEventListener('fetch', e => {
     }));
     return;
   }
+  if (u.origin === location.origin && u.pathname.startsWith('/api/')) return;   // live answers (deck import): never from the cache
   if (u.origin === location.origin) {        // cache first, refresh in the background
     e.respondWith(caches.open(V).then(async c => {
       const hit = await c.match(e.request, { ignoreSearch: true });
