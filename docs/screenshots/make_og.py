@@ -50,7 +50,7 @@ mark = 74
 d.rounded_rectangle((64, 150, 64 + mark, 150 + mark), 14, fill='#e8af4f')
 f_mark = ImageFont.truetype(SERIF or SANSB, 54)
 tw = d.textlength('§', font=f_mark); d.text((64 + (mark - tw) / 2, 154), '§', font=f_mark, fill='#1d1406')
-d.text((64 + mark + 22, 146), 'Regelbuch', font=ImageFont.truetype(SERIF, 72), fill='#efebe2')
+d.text((64 + mark + 22, 146), 'Rulebook', font=ImageFont.truetype(SERIF, 72), fill='#efebe2')
 f_tag = ImageFont.truetype(SERIF, 32)
 for i, line in enumerate(['The official rules for', 'every card, keyword', 'and interaction.']):
     d.text((66, 262 + i * 42), line, font=f_tag, fill='#efebe2')
@@ -65,7 +65,7 @@ b = Image.new('RGBA', (560, 300), (0, 0, 0, 0)); bd = ImageDraw.Draw(b)
 bd.text((2, 0), 'MAGIC: THE GATHERING', font=ImageFont.truetype(SANSB, 22), fill='#e8af4f')
 bd.rounded_rectangle((0, 44, 70, 114), 13, fill='#e8af4f')
 fm = ImageFont.truetype(SERIF, 52); tw = bd.textlength('§', font=fm); bd.text(((70 - tw) / 2, 46), '§', font=fm, fill='#291906')
-bd.text((90, 38), 'Regelbuch', font=ImageFont.truetype(SERIF, 68), fill='#f5f1e8')
+bd.text((90, 38), 'Rulebook', font=ImageFont.truetype(SERIF, 68), fill='#f5f1e8')
 for i, line in enumerate(['Rules, keywords and', 'rulings for this card']):
     bd.text((2, 140 + i * 42), line, font=ImageFont.truetype(SERIF, 34), fill='#f5f1e8')
 bd.text((2, 246), 'mtg.slashdev.space', font=ImageFont.truetype(SANSB, 24), fill='#e8af4f')

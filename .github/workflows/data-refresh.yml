@@ -39,7 +39,7 @@ jobs:
         run: |
           if git diff --quiet && [ -z "$(git status --porcelain app/data)" ]; then echo "no changes"; exit 0; fi
           eff=$(python -c "import json;print(json.load(open('app/data/rules.json'))['effective'])")
-          git config user.name "Regelbuch data bot"
+          git config user.name "Rulebook data bot"
           git config user.email "hermes@slashdev.space"
           git add app/data
           git commit -am "Data refresh $(date -u +%Y-%m-%d): Scryfall + Comprehensive Rules ($eff)"

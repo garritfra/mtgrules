@@ -1,5 +1,5 @@
 /* =====================================================================
-   Regelbuch design system – see docs/DESIGN.md
+   Rulebook design system – see docs/DESIGN.md
    Layer 1  primitives   (fonts, scales)          – the only place with raw values
    Layer 2  themes       (semantic colour tokens) – dark default, light via setting / OS
    Layer 3  base         (reset, type)

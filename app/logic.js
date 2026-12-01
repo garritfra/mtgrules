@@ -1,4 +1,4 @@
-/* Regelbuch – pure logic shared by the app and the node tests (ES2017, no DOM). */
+/* Rulebook – pure logic shared by the app and the node tests (ES2017, no DOM). */
 (function (root) {
   'use strict';
   var R = null, KW_LC = {}, SEC_CACHE = {};

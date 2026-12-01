@@ -9,7 +9,7 @@ Usage: python3 symbols.py
 import json, os, time, urllib.parse, urllib.request
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'app', 'data')
-UA = {'User-Agent': 'Regelbuch/1.0 (mtg.slashdev.space)', 'Accept': 'application/json'}
+UA = {'User-Agent': 'Rulebook/1.0 (mtg.slashdev.space)', 'Accept': 'application/json'}
 
 
 def get(url):
