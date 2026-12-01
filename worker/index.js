@@ -3,6 +3,7 @@
    title, description, canonical, robots, Open Graph image (card pages: the card from Scryfall), JSON-LD
    and a small static summary with links inside <main> that the app replaces once its data has loaded. */
 import { describe, sitemap, ORIGIN } from './seo.js';
+import { deckImport } from './decks.js';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 class Set_ { constructor(fn) { this.fn = fn; } element(e) { this.fn(e); } }
@@ -75,6 +76,7 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === '/sitemap.xml') return sitemap(env, url);
     if (url.pathname.startsWith('/og/card/')) return cardShareImage(url, env, ctx);
+    if (url.pathname === '/api/deck') return deckImport(url, ctx);
     if (req.method !== 'GET' && req.method !== 'HEAD') return env.ASSETS.fetch(req);
     let m = null;
     try { m = await describe(env, url); } catch (e) { m = null; }
