@@ -1,0 +1,58 @@
+import { test, expect, en, view, tr } from './fixtures.js';
+
+test.describe('card page', () => {
+  test('shows the card, its keywords, rules topics and rulings', async ({ page }) => {
+    await page.goto('/card/questing-beast');
+    const v = view(page);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Questing Beast');
+    await expect(v.locator('.sub').first()).toContainText('Legendary Creature');
+    await expect(v.locator('.ctext')).toContainText('deathtouch');
+    for (const k of ['vigilance', 'deathtouch', 'haste']) await expect(v.locator(`.list a.item[href="/kw/${k}"]`)).toBeVisible();
+    await expect(v.getByRole('heading', { name: en['c.rules'] })).toBeVisible();
+    await expect(v.getByRole('heading', { name: en.rulings })).toBeVisible();
+    await expect(v.locator('.rulings .ruling').first()).toBeVisible();
+    await expect(v.locator('a.ext[href*="scryfall.com"]').first()).toBeVisible();
+    await expect(page).toHaveTitle(/Questing Beast/);
+  });
+
+  test('keyword links in the card text open a quick look', async ({ page }) => {
+    await page.goto('/card/questing-beast');
+    await view(page).locator('.ctext a.lk', { hasText: /^deathtouch$/i }).first().click();
+    const pop = page.locator('#pop');
+    await expect(pop).toBeVisible();
+    await expect(pop.locator('h3')).toContainText('Deathtouch');
+    await pop.getByRole('link', { name: en.open }).click();
+    await expect(page).toHaveURL('/kw/deathtouch');
+    await expect(pop).toBeHidden();
+  });
+
+  test('the card in another language: printed text and Oracle', async ({ page }) => {
+    await page.goto('/card/sol-ring/de');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Sonnenring');
+    const seg = view(page).locator('.seg');
+    await expect(seg.getByRole('button', { name: tr(en['c.printed'], { lang: 'Deutsch' }) })).toHaveClass(/on/);
+    await seg.getByRole('button', { name: en['c.oracle'] }).click();
+    await expect(view(page).locator('.ctext').first()).toHaveAttribute('lang', 'en');
+    await expect(view(page).locator('.ctext').first()).toContainText('Add');
+    await expect(view(page).locator('.langs a.chip.on')).toHaveText('DE');
+  });
+
+  test('German card text only links German keywords (issue #8)', async ({ page }) => {
+    await page.goto('/card/the-mimeoplasm/de');
+    await expect(view(page).locator('.ctext')).toContainText('Falls du dies tust');
+    await expect(view(page).locator('.ctext a.lk', { hasText: 'dies' })).toHaveCount(0);
+  });
+
+  test('compare starts an interaction with this card', async ({ page }) => {
+    await page.goto('/card/questing-beast');
+    await view(page).getByRole('link', { name: new RegExp(en.compare) }).click();
+    await expect(page).toHaveURL('/x/card:questing-beast');
+    await expect(page.locator('#pickq')).toBeVisible();
+  });
+
+  test('an unknown card says so and offers alternatives', async ({ page }) => {
+    await page.goto('/card/questing-beastt');
+    await expect(view(page).locator('.empty')).toContainText('questing beastt');
+    await expect(view(page).locator('a.item[href="/card/questing-beast"]')).toBeVisible();
+  });
+});

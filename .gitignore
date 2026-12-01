@@ -10,3 +10,5 @@ __pycache__/
 .wrangler/
 .dev.vars
 docs/screenshots/.*.ttf
+test-results/
+playwright-report/

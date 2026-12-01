@@ -1,0 +1,10 @@
+{
+ "request": "GET https://api.scryfall.com/cards/named?exact=questing-beastt",
+ "status": 404,
+ "body": {
+  "object": "error",
+  "code": "not_found",
+  "status": 404,
+  "details": "No cards found matching “questing-beastt”"
+ }
+}
