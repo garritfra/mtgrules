@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.12.3';
+const VERSION = '2.13.0';
 const REPO = 'https://github.com/garritfra/mtgrules';
 const COFFEE = 'https://buymeacoffee.com/garrit';
 const AUTHOR = '<a href="https://garrit.xyz" target="_blank" rel="noopener">Garrit Franke</a>';
@@ -26,6 +26,7 @@ const LS = {
 };
 /* prefs only hold explicit choices; everything else is derived from the browser */
 let prefs = LS.get('settings', {});
+applyTheme();
 const savePrefs = () => LS.set('settings', prefs);
 const navLangs = () => (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']).map(l => l.toLowerCase());
 function detectUI() { for (const l of navLangs()) { const b = l.split('-')[0]; if (LOCALES[b]) return b; } return 'en'; }
@@ -369,7 +370,7 @@ function pHome() {
   const kws = popularKeywords(14);
   const nRules = R.order.length;
   const cKw = ci != null ? rowKws(ci) : { own: [], ment: [] }, cCx = ci != null ? cardConcepts(ci).filter(id => RBC.get(id).g !== 'type') : [];
-  return `<section class="hero"${cd.art ? ` style="--art:url('${esc(cd.art)}')"` : ''}>
+  return `<section class="hero theme-dark"${cd.art ? ` style="--art:url('${esc(cd.art)}')"` : ''}>
     <div class="hero-in${cd.img && ci != null ? ' withcard' : ''}"><div class="hero-main">
       <p class="game">Magic: The Gathering</p>
       <h1 class="brand"><span class="mark">§</span>${t('app')}</h1>
@@ -452,7 +453,7 @@ function cardRow(i, viaLang, viaName) {
 }
 function kwRow(k, via) {
   const kw = R.keywords[k], local = kwName(k, via && via !== 'en' ? via : settings.lang);
-  return `<a class="item" href="${kwHref(k)}"><span class="main"><span class="t">${esc(k)}${local && local.toLowerCase() !== k.toLowerCase() ? ` <span style="color:var(--mut);font-weight:400">· ${esc(local)}</span>` : ''}</span><span class="s">${kw ? kw.sec + ' · ' + kindLabel(kw) : t('kind.aw')}</span></span><span class="r">›</span></a>`;
+  return `<a class="item" href="${kwHref(k)}"><span class="main"><span class="t">${esc(k)}${local && local.toLowerCase() !== k.toLowerCase() ? ` <span class="alt">· ${esc(local)}</span>` : ''}</span><span class="s">${kw ? kw.sec + ' · ' + kindLabel(kw) : t('kind.aw')}</span></span><span class="r">›</span></a>`;
 }
 function resolveThing(q) {     // free text -> thing id (kw:/card:/rule:)
   const s = q.trim(); if (!s) return null;
@@ -542,7 +543,7 @@ function pCard() {
     conceptList(cardConcepts(i, c), t('c.rules')) +
     `<div class="actions"><a class="btn" href="${xHref('card:' + en)}">⇄ ${t('compare')}</a><button class="btn" data-act="share">${t('share')}</button></div>
     <a class="item ext" href="${esc(scry)}" target="_blank" rel="noopener"><span class="main"><span class="t">${t('c.scryfall')} ↗</span><span class="s">${t('c.scryfallHint')}</span></span></a>` +
-    `<h2>${t('rulings')}</h2>` + (c && c.rulings ? (c.rulings.length ? `<div class="list" style="padding:0 12px">${c.rulings.map(r => rulingHTML(r)).join('')}</div>${rulingsFoot()}` : `<p class="hint">${t('c.noRulings')}</p>`) : `<p class="hint">${navigator.onLine ? `<span class="spin"></span>${t('loading')}` : t('offlineNA')}</p>`) +
+    `<h2>${t('rulings')}</h2>` + (c && c.rulings ? (c.rulings.length ? `<div class="list rulings">${c.rulings.map(r => rulingHTML(r)).join('')}</div>${rulingsFoot()}` : `<p class="hint">${t('c.noRulings')}</p>`) : `<p class="hint">${navigator.onLine ? `<span class="spin"></span>${t('loading')}` : t('offlineNA')}</p>`) +
     decksWith(en);
 }
 function lev(a, b, max) {             // edit distance, gives up above max
@@ -576,7 +577,7 @@ function notFoundHTML(q, key) {        // empty / error state with a way forward
 }
 function kwLine(k, m) {
   const rem = REM[k] || {}, l = settings.lang, x = (rem[l] && rem[l].text) ? rem[l] : rem.en, kw = R.keywords[k];
-  return `<a class="item" href="${kwHref(k)}"><span class="main"><span class="t">${esc(kwLabel(k))}${kwLabel(k) !== k ? ` <span style="color:var(--mut);font-weight:400">· ${esc(k)}</span>` : ''}${m ? `<span class="badge">${t('c.mentioned')}</span>` : ''}</span><span class="s">${x && x.text ? esc(x.text.replace(/^[^(（]*[(（]/, '').replace(/[)）]\s*$/, '')) : kw ? t('ruleN', { n: kw.sec }) : t('kind.aw')}</span></span><span class="r">›</span></a>`;
+  return `<a class="item" href="${kwHref(k)}"><span class="main"><span class="t">${esc(kwLabel(k))}${kwLabel(k) !== k ? ` <span class="alt">· ${esc(k)}</span>` : ''}${m ? `<span class="badge">${t('c.mentioned')}</span>` : ''}</span><span class="s">${x && x.text ? esc(x.text.replace(/^[^(（]*[(（]/, '').replace(/[)）]\s*$/, '')) : kw ? t('ruleN', { n: kw.sec }) : t('kind.aw')}</span></span><span class="r">›</span></a>`;
 }
 function decksWith(en) {
   const ds = decks.filter(d => d.entries.some(e => e.name === en));
@@ -600,7 +601,7 @@ function topicRow(id) {
 }
 function conceptList(ids, title) {
   if (!ids.length) return '';
-  return `<h2>${title}</h2>` + CG.map(g => { const xs = ids.filter(id => RBC.get(id).g === g); return xs.length ? `<div class="list" style="margin-bottom:8px">${xs.map(topicRow).join('')}</div>` : ''; }).join('');
+  return `<h2>${title}</h2>` + CG.map(g => { const xs = ids.filter(id => RBC.get(id).g === g); return xs.length ? `<div class="list stack">${xs.map(topicRow).join('')}</div>` : ''; }).join('');
 }
 function pTopic() {
   const c = RBC.get(route.id); if (!c) return `<p class="empty">${t('s.noneShort')}</p>`;
@@ -631,7 +632,7 @@ function pKw() {
   const names = Object.keys(LANGS).filter(x => x !== 'en' && kwName(k, x)).map(x => `<span class="chip sm${x === l ? ' on' : ''}">${SHORT[x]} · ${esc(kwName(k, x))}</span>`).join('');
   const lim = route.more ? 200 : 12;
   return `<div class="kicker">${kw ? kindLabel(kw) + ' · ' + t('ruleN', { n: kw.sec }) : isAW ? t('kind.aw') : t('kind.kw')}</div><h1>${esc(kwLabel(k))}</h1>${kwLabel(k) !== k ? `<p class="sub">${esc(k)}</p>` : ''}` +
-    (names ? `<div class="chips" style="margin:6px 0 10px">${names}</div>` : '') +
+    (names ? `<div class="chips kw-names">${names}</div>` : '') +
     (rem[l] && l !== 'en' ? remHTML(rem[l], l, 'kw:' + k) : '') + (rem.en ? remHTML(rem.en, 'en', 'kw:' + k) : '') +
     `<div class="actions"><a class="btn" href="${xHref('kw:' + k)}">⇄ ${t('compare')}</a><button class="btn" data-act="share">${t('share')}</button></div>` +
     (kw ? `<h2>${t('crTitle')} <span class="binding">· ${t('binding')}</span></h2>${RB.section(kw.sec).map(n => ruleHTML(n, { self: 'kw:' + k })).join('')}`
@@ -639,7 +640,7 @@ function pKw() {
         : `<p class="hint">${t('k.noSection', { date: esc(R.effective) })}</p>`) +
     (withIt.length ? `<h2>${t('k.withIt', { k: esc(kwLabel(k)) })} <span class="n">${num(withIt.length)}</span></h2><div class="list">${withIt.slice(0, lim).map(i => cardRow(i)).join('')}${withIt.length > lim ? `<button class="more" data-act="more">${t('showMore')}</button>` : ''}</div>` : '') +
     (grants.length ? `<h2>${t('k.grants', { k: esc(kwLabel(k)) })} <span class="n">${num(grants.length)}</span></h2><div class="list">${grants.slice(0, route.more ? 200 : 6).map(i => cardRow(i)).join('')}</div>` : '') +
-    `<div class="list" style="margin-top:12px"><a class="item ext" href="${esc(scryfallSearch((kw ? 'keyword:"' : 'o:"') + k.toLowerCase() + '"'))}" target="_blank" rel="noopener"><span class="main"><span class="t">${t('k.scryfall')} ↗</span><span class="s">${t('c.scryfallHint')}</span></span></a></div>`;
+    `<div class="list gap-top"><a class="item ext" href="${esc(scryfallSearch((kw ? 'keyword:"' : 'o:"') + k.toLowerCase() + '"'))}" target="_blank" rel="noopener"><span class="main"><span class="t">${t('k.scryfall')} ↗</span><span class="s">${t('c.scryfallHint')}</span></span></a></div>`;
 }
 
 /* --- rule / glossary --- */
@@ -681,7 +682,7 @@ function sideHTML(id, which) {
   const th = thing(id);
   if (!th) return `<button class="side empty" data-act="pick" data-side="${which}">${t('x.pick')}</button>`;
   const chips = th.own ? th.own.map(k => `<span class="chip sm">${esc(kwLabel(k))}</span>`).concat(th.ment.map(k => `<span class="chip sm m">${esc(kwLabel(k))}</span>`)).join('') : '';
-  return `<button class="side" data-act="pick" data-side="${which}"><span class="k">${th.kind}</span><b>${esc(th.label)}</b>${th.sub ? `<span class="sub" style="display:block;margin:2px 0 0;font-size:12.5px">${esc(th.sub)}</span>` : ''}${chips ? `<span class="chips">${chips}</span>` : ''}</button>`;
+  return `<button class="side" data-act="pick" data-side="${which}"><span class="k">${th.kind}</span><b>${esc(th.label)}</b>${th.sub ? `<span class="sub side-sub">${esc(th.sub)}</span>` : ''}${chips ? `<span class="chips">${chips}</span>` : ''}</button>`;
 }
 /* reason tokens from logic.js: key \u0001 arg \u0001 arg */
 function whyText(w) {
@@ -712,7 +713,7 @@ function pX() {
     const terms = (y.kws || []).concat(y.aw ? [y.aw] : []).map(k => k.toLowerCase()).concat(y.name ? [y.name.toLowerCase()] : []).concat(y.rule ? [y.rule] : []);
     c.rulings.filter(r => terms.some(tt => r.t.toLowerCase().includes(tt))).forEach(r => rul.push([x.label, r]));
   });
-  if (rul.length) h += `<h2>${t('rulings')}</h2><div class="list" style="padding:0 12px">${rul.map(([who, r]) => rulingHTML(r, who)).join('')}</div>${rulingsFoot()}`;
+  if (rul.length) h += `<h2>${t('rulings')}</h2><div class="list rulings">${rul.map(([who, r]) => rulingHTML(r, who)).join('')}</div>${rulingsFoot()}`;
   const secs = [...new Set(A.kws.concat(B.kws))];
   if (secs.length || A.rule || B.rule) h += `<h2>${t('x.sections')}</h2>` + secs.map(k => `<details class="box"><summary>${esc(kwLabel(k))} · ${R.keywords[k].sec}</summary><div class="in">${RB.section(R.keywords[k].sec).map(n => ruleHTML(n, { self: 'kw:' + k })).join('')}</div></details>`).join('') +
     [A.rule, B.rule].filter(Boolean).map(n => `<details class="box"><summary>${t('ruleN', { n })}</summary><div class="in">${RB.subtree(/^\d{3}\.\d+[a-z]$/.test(n) ? RB.parentOf(n) : n).slice(0, 60).map(x => ruleHTML(x, { focus: x === n })).join('')}</div></details>`).join('');
@@ -801,7 +802,7 @@ function pBook() {
     const chapters = R.order.filter(n => /^\d{3}$/.test(n));
     return `<div class="kicker">Comprehensive Rules · ${esc(R.effective)}</div><h1>${t('b.title')}</h1><p class="sub">${t('b.sub')}</p>` +
       Object.entries(R.sections).map(([s, name]) => `<details class="box" lang="en"><summary>${s}. ${esc(name)}</summary><div class="list">${chapters.filter(c => c[0] === s).map(c => `<a class="item" href="#/rules/${c}"><span class="main"><span class="t">${c}. ${esc(R.rules[c])}</span></span><span class="r">›</span></a>`).join('')}</div></details>`).join('') +
-      `<div class="list" style="margin-top:8px"><a class="item" href="#/rules/glossary"><span class="main"><span class="t">${t('glossary')}</span><span class="s">${t('b.terms', { n: num(Object.keys(R.glossary).length) })}</span></span><span class="r">›</span></a></div>`;
+      `<div class="list gap-top"><a class="item" href="#/rules/glossary"><span class="main"><span class="t">${t('glossary')}</span><span class="s">${t('b.terms', { n: num(Object.keys(R.glossary).length) })}</span></span><span class="r">›</span></a></div>`;
   }
   if (route.ch === 'glossary') {
     const terms = Object.keys(R.glossary), letters = [...new Set(terms.map(x => x[0].toUpperCase()))].sort();
@@ -843,10 +844,9 @@ function pDeck() {
   const d = decks.find(x => x.id === route.id); if (!d) return `<p class="empty">${t('d.notFound')}</p>`;
   const tab = route.tab;
   const ents = d.entries.map(e => Object.assign({ i: cardIdx(e.name) }, e)).filter(e => e.i != null);
-  const segStyle = on => `flex:1;text-align:center;padding:8px;border-radius:8px;font-weight:600;color:${on ? 'var(--ink);background:var(--bg3)' : 'var(--mut)'}`;
   const cmd = d.cmd && cardIdx(d.cmd) != null ? locName(cardIdx(d.cmd), settings.lang) : d.cmd;
   let h = `<div class="kicker">${t('d.kicker')}</div><h1>${esc(d.name)}</h1><p class="sub">${t('d.cards', { n: ents.reduce((a, e) => a + e.count, 0) })}${cmd ? ' · ' + t('d.commander', { name: esc(cmd) }) : ''}${d.sync ? ' · <span class="spin"></span>' + esc(syncText(d.sync)) : ''}</p>
-    <div class="seg"><a href="#/deck/${d.id}/rules" data-replace="1" style="${segStyle(tab === 'rules')}">${t('d.tabRules')}</a><a href="#/deck/${d.id}/cards" data-replace="1" style="${segStyle(tab === 'cards')}">${t('d.tabCards')}</a></div>`;
+    <div class="seg"><a href="#/deck/${d.id}/rules" data-replace="1" class="${tab === 'rules' ? 'on' : ''}">${t('d.tabRules')}</a><a href="#/deck/${d.id}/cards" data-replace="1" class="${tab === 'cards' ? 'on' : ''}">${t('d.tabCards')}</a></div>`;
   if (tab === 'rules') {
     const own = {}, ment = {};
     ents.filter(e => e.section !== 'Sideboard').forEach(e => { const k = rowKws(e.i); k.own.forEach(x => own[x] = (own[x] || 0) + e.count); k.ment.forEach(x => ment[x] = (ment[x] || 0) + e.count); });
@@ -935,6 +935,7 @@ function pSettings() {
   const radio = (name, val, label, on) => `<label class="opt"><input type="radio" name="${name}" value="${val}" ${on ? 'checked' : ''}> ${label}</label>`;
   return `<h1>${t('settings')}</h1>
     <h2>${t('set.ui')}</h2><div class="list">${radio('ui', '', esc(t('set.uiAuto', { lang: autoUI })), !prefs.ui)}${Object.keys(LOCALES).map(l => radio('ui', l, esc(LOCALES[l]), prefs.ui === l)).join('')}</div>
+    <h2>${t('set.theme')}</h2><div class="seg">${['', 'dark', 'light'].map(v => `<button data-act="theme" data-v="${v}" class="${(prefs.theme || '') === v ? 'on' : ''}">${t('set.theme.' + (v || 'auto'))}</button>`).join('')}</div>
     <h2>${t('set.cardLang')}</h2><select class="field" name="lang"><option value="">${esc(t('set.cardAuto', { lang: autoCard }))}</option>${Object.keys(LANGS).map(l => `<option value="${l}"${prefs.lang === l ? ' selected' : ''}>${esc(LANGS[l])}</option>`).join('')}</select>
     <h2>${t('set.search')}</h2><div class="list">${Object.keys(LANGS).filter(l => l !== 'en').map(l => `<label class="opt"><input type="checkbox" name="sl" value="${l}" ${settings.search.includes(l) ? 'checked' : ''}> ${LANGS[l]}</label>`).join('')}</div>
     <p class="hint">${t('set.searchHint')}</p>
@@ -998,6 +999,13 @@ function pageTitle() {        // tab / bookmark / search-result title for the cu
     : r.p === 'gl' ? r.g : r.p === 'topic' ? cName(r.id) : r.p === 'x' ? [r.a, r.b].filter(Boolean).map(thingLabel).join(' × ') : CRUMB[r.p] ? t(CRUMB[r.p]) : '';
   return name ? name + ' – ' + app : app;
 }
+/* theme: '' follows the OS (CSS media query), 'dark' / 'light' force it. Tokens live in style.css. */
+function applyTheme() {
+  const th = prefs.theme || '', html = document.documentElement;
+  if (th) html.dataset.theme = th; else delete html.dataset.theme;
+  const dark = th ? th === 'dark' : !matchMedia('(prefers-color-scheme: light)').matches;
+  document.querySelectorAll('meta[name=theme-color]').forEach(m => { m.content = dark ? '#12100e' : '#f8f5ef'; if (th) m.removeAttribute('media'); });
+}
 const DESK = matchMedia('(min-width:900px)');
 function placeNav() {         // phone: fixed bottom bar; desktop: inside the header row, before the card-language button
   const nav = $('#nav'); if (!nav) return;
@@ -1027,6 +1035,7 @@ function render() {
   if (prev && strip(prev) === strip(route)) KEEP.forEach(k => { if (prev[k]) route[k] = prev[k]; });
   $('#back').hidden = route.p === 'home';
   document.body.classList.toggle('home', route.p === 'home');
+  $('#bar').classList.toggle('theme-dark', route.p === 'home');      // the header floats over the (always dark) hero
   if (!STR.en) { $('#view').innerHTML = '<p class="empty"><span class="spin"></span></p>'; return; }
   chrome();
   $('#crumb').textContent = CRUMB[route.p] ? t(CRUMB[route.p]) : '';
@@ -1038,7 +1047,7 @@ function render() {
   if (can && can !== location.hash) history.replaceState(null, '', can);
   const fn = { home: pHome, search: pSearch, card: pCard, kw: pKw, rule: pRule, gl: pGl, x: pX, book: pBook, keywords: pKeywords, decks: pDecks, deck: pDeck, import: pImport, settings: pSettings, topic: pTopic, topics: pTopics }[route.p] || pHome;
   $('#view').innerHTML = fn() + pageFoot();
-  document.documentElement.style.setProperty('--barh', $('#bar').offsetHeight + 'px');
+  document.documentElement.style.setProperty('--bar-h', $('#bar').offsetHeight + 'px');
   // a search opened from a link (not while typing) with exactly one result jumps straight to it
   if (route.p === 'search' && !typing) {
     const hits = [...$('#view').querySelectorAll('a.item, a.btn.primary.block')].filter(a => !a.closest('.pagefoot') && a.getAttribute('href').startsWith('#'));
@@ -1058,6 +1067,7 @@ document.addEventListener('click', async e => {
   if (a.classList.contains('pop-scrim')) return closePop();
   const d = a.dataset;
   if (d.t) { e.preventDefault(); return openPop(d.t); }
+  if (d.act === 'theme') { if (d.v) prefs.theme = d.v; else delete prefs.theme; savePrefs(); applyTheme(); return render(); }
   if (d.act === 'zoom') { e.preventDefault(); return a.classList.toggle('big'); }
   if (d.act === 'toc') { const tb = $('#toc'); if (tb) { tb.open = true; jumpTo('toc'); } return; }
   if (a.tagName === 'A' && a.getAttribute('href') && a.getAttribute('href').startsWith('#')) {
@@ -1066,8 +1076,8 @@ document.addEventListener('click', async e => {
   if (a.id === 'back') return history.length > 1 ? history.back() : go('#/');
   if (a.id === 'langBtn') {
     const pc = $('.pop-card');
-    pc.innerHTML = `<h3>${t('set.cardLang')}</h3><div class="chips" style="margin-top:8px">${Object.keys(LANGS).map(l => `<button class="chip${l === settings.lang ? ' on' : ''}" data-setlang="${l}">${LANGS[l]}</button>`).join('')}</div>
-      <h3 style="margin-top:16px">${t('set.ui')}</h3><div class="chips" style="margin-top:8px">${Object.keys(LOCALES).map(l => `<button class="chip${l === settings.ui ? ' on' : ''}" data-setui="${l}">${LOCALES[l]}</button>`).join('')}</div>
+    pc.innerHTML = `<h3>${t('set.cardLang')}</h3><div class="chips gap-top">${Object.keys(LANGS).map(l => `<button class="chip${l === settings.lang ? ' on' : ''}" data-setlang="${l}">${LANGS[l]}</button>`).join('')}</div>
+      <h3 class="gap-top">${t('set.ui')}</h3><div class="chips gap-top">${Object.keys(LOCALES).map(l => `<button class="chip${l === settings.ui ? ' on' : ''}" data-setui="${l}">${LOCALES[l]}</button>`).join('')}</div>
       <p class="hint">${t('pop.langHint')} <a href="#/settings">${t('pop.more')}</a></p>`;
     $('#pop').hidden = false; return;
   }

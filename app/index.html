@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://cards.scryfall.io data:; connect-src 'self' https://api.scryfall.com https://cards.scryfall.io https://analytics.slashdev.space; style-src 'self' 'unsafe-inline'; script-src 'self' https://analytics.slashdev.space">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111317">
+<meta name="theme-color" content="#12100e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f8f5ef" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Regelbuch – Magic: The Gathering rules for every card</title>
@@ -27,6 +29,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="data/symbols.css">
 </head>
@@ -34,8 +38,7 @@
 <header id="bar">
   <div class="row1">
     <button id="back" class="iconbtn" aria-label="Zurück" hidden>‹</button>
-    <a id="logo" href="#/">Regelbuch</a>
-    <span id="crumb"></span>
+    <span class="brandrow"><a id="logo" href="#/">Regelbuch</a><span id="crumb"></span></span>
     <button id="langBtn" class="langbtn" aria-label="Kartensprache">DE</button>
   </div>
   <div class="row2"><div class="qwrap"><input id="q" type="search" placeholder="Karte, Keyword oder Regel" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><kbd class="qkey" id="qkey" aria-hidden="true">/</kbd></div><div class="qhint" id="qhint" aria-hidden="true"></div></div>

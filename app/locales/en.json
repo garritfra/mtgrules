@@ -220,5 +220,9 @@
  "nav.kws": "Keywords",
  "nav.topics": "Topics",
  "nav.decks": "Decks",
- "home.unofficial": "Unofficial fan tool, not affiliated with or endorsed by Wizards of the Coast."
+ "home.unofficial": "Unofficial fan tool, not affiliated with or endorsed by Wizards of the Coast.",
+ "set.theme": "Appearance",
+ "set.theme.auto": "Automatic",
+ "set.theme.dark": "Dark",
+ "set.theme.light": "Light"
 }

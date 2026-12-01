@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Regelbuch – design system</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="data/symbols.css">
+<link rel="stylesheet" href="design.css">
+</head>
+<body class="ds">
+<main>
+  <p class="kicker">Regelbuch · design system</p>
+  <h1>Tokens and components</h1>
+  <p class="sub">Rendered from the live <code>style.css</code> – nothing on this page is a picture of the app, it is the app's CSS. Rules and rationale: <a href="https://github.com/garritfra/mtgrules/blob/main/docs/DESIGN.md">docs/DESIGN.md</a>.</p>
+  <div class="seg" id="themes"><button data-v="" class="on">Automatic</button><button data-v="dark">Dark</button><button data-v="light">Light</button></div>
+
+  <h2>Colour</h2>
+  <div class="ds-swatches" id="sw"></div>
+
+  <h2>Type</h2>
+  <div class="ds-type" id="type"></div>
+
+  <h2>Space · radius · elevation</h2>
+  <div class="ds-row" id="space"></div>
+  <div class="ds-row" id="radius"></div>
+  <div class="ds-row" id="elev"></div>
+
+  <h2>Buttons</h2>
+  <div class="actions"><a class="btn primary" href="#">Primary</a><a class="btn" href="#">⇄ Default</a><a class="btn ghost" href="#">Ghost</a><a class="btn danger" href="#">Danger</a></div>
+
+  <h2>Chips</h2>
+  <div class="chips"><a class="chip" href="#">Flying</a><a class="chip on" href="#">Selected <b>9</b></a><span class="chip m">Mentioned</span><a class="chip sm" href="#">Small</a></div>
+
+  <h2>Search &amp; fields</h2>
+  <input class="field" placeholder="Card, keyword or rule">
+  <select class="field"><option>Automatic (German)</option></select>
+  <div class="seg"><button class="on">Printed</button><button>Oracle</button></div>
+
+  <h2>List</h2>
+  <div class="list">
+    <a class="item" href="#"><span class="main"><span class="t">Lightning Bolt<span class="badge">DE</span></span><span class="s">Blitzschlag · Instant</span></span><span class="r"><span class="mana"><span class="ms ms78" role="img" aria-label="{R}"></span></span></span></a>
+    <a class="item" href="#"><span class="main"><span class="t">Ward <span class="alt">· Abwehr</span></span><span class="s">702.21 · Keyword ability</span></span><span class="r">›</span></a>
+    <button class="more">Show all 40</button>
+  </div>
+
+  <h2>Rule text</h2>
+  <div class="rule"><span class="num">702.21a</span>Ward is a triggered ability. Ward [cost] means “Whenever this permanent becomes the target of a spell or ability an opponent controls, <a class="lk">counter</a> that spell or ability unless that player pays [cost].”</div>
+  <div class="rule focus"><span class="num">702.21b</span>Focused rule (linked to directly).</div>
+  <div class="rem"><span class="lang">DE</span>Abwehr (Immer wenn diese Kreatur das Ziel eines Zauberspruchs oder einer Fähigkeit wird, den bzw. die ein Gegner kontrolliert, neutralisiere ihn bzw. sie, es sei denn, jener Spieler bezahlt [Kosten].)<small>Reminder text · printed card</small></div>
+
+  <h2>Disclosure</h2>
+  <details class="box" open><summary>702. Keyword Abilities</summary><div class="in"><div class="rule"><span class="num">702.1</span>Most abilities describe exactly what they do in the card’s rules text.</div></div></details>
+
+  <h2>Interaction</h2>
+  <div class="pair"><button class="side"><span class="k">Keyword</span><b>Deathtouch</b></button><span class="times">×</span><button class="side empty">+ choose</button></div>
+  <p class="legend"><span class="who A">A</span>Deathtouch · <span class="who B">B</span>Trample · <span class="who AB">A+B</span> = both</p>
+
+  <h2>Hints &amp; states</h2>
+  <p class="hint">Hint text explains the next step.</p>
+  <p class="note">Note: smallest readable text, for provenance and caveats.</p>
+  <p class="empty"><span class="spin"></span>Loading …</p>
+  <p>Press <kbd>/</kbd> to search, <kbd>↑</kbd><kbd>↓</kbd> to move.</p>
+</main>
+<script src="design.js"></script>
+</body>
+</html>
