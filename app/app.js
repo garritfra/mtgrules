@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.16.3';
+const VERSION = '2.16.4';
 const REPO = 'https://github.com/garritfra/mtgrules';
 const COFFEE = 'https://buymeacoffee.com/garrit';
 const AUTHOR = '<a href="https://garrit.xyz" target="_blank" rel="noopener">Garrit Franke</a>';
@@ -904,7 +904,8 @@ function pDecks() {
 function pImport() {
   return `<h1>${t('i.title')}</h1><p class="hint">${t('i.hint', { ex: '<span class="kbd">[Commander]</span>' })}</p>
     <input id="dname" class="field" placeholder="${esc(t('i.name'))}"><textarea id="dtext" placeholder="1x Muldrotha, the Gravetide (ecc) 128 [Commander]&#10;1x Sol Ring (c19) 221 [Ramp]&#10;…"></textarea>
-    <button class="btn primary block" data-act="doimport">${t('i.btn')}</button><p id="istat" class="hint"></p>`;
+    <button class="btn primary block" data-act="doimport">${t('i.btn')}</button><p id="istat" class="hint"></p>
+    <details class="box"><summary>${t('i.howTitle')}</summary><div class="in"><p class="hint">${t('i.how')}</p></div></details>`;
 }
 const TYPES = ['Creature', 'Planeswalker', 'Battle', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Land'];
 function syncText(s) { return Array.isArray(s) ? t(s[0], s[1]) : ''; }
@@ -914,7 +915,9 @@ function pDeck() {
   const ents = d.entries.map(e => Object.assign({ i: cardIdx(e.name) }, e)).filter(e => e.i != null);
   const cmd = d.cmd && cardIdx(d.cmd) != null ? locName(cardIdx(d.cmd), settings.lang) : d.cmd;
   let h = `<div class="kicker">${t('d.kicker')}</div><h1>${esc(d.name)}</h1><p class="sub">${t('d.cards', { n: ents.reduce((a, e) => a + e.count, 0) })}${cmd ? ' · ' + t('d.commander', { name: esc(cmd) }) : ''}${d.sync ? ' · <span class="spin"></span>' + esc(syncText(d.sync)) : ''}</p>
-    <div class="seg"><a href="/deck/${d.id}/rules" data-replace="1" class="${tab === 'rules' ? 'on' : ''}">${t('d.tabRules')}</a><a href="/deck/${d.id}/cards" data-replace="1" class="${tab === 'cards' ? 'on' : ''}">${t('d.tabCards')}</a></div>`;
+    <div class="seg"><a href="/deck/${d.id}/rules" data-replace="1" class="${tab === 'rules' ? 'on' : ''}">${t('d.tabRules')}</a><a href="/deck/${d.id}/cards" data-replace="1" class="${tab === 'cards' ? 'on' : ''}">${t('d.tabCards')}</a></div>
+    ${route.ren ? `<input class="field" id="dren" value="${esc(d.name)}" aria-label="${esc(t('i.name'))}">` : ''}
+    <div class="actions"><button class="btn" data-act="rendeck">✎ ${t(route.ren ? 'd.renDone' : 'd.rename')}</button><button class="btn" data-act="copydeck">⧉ ${t('d.copy')}</button></div>`;
   if (tab === 'rules') {
     const own = {}, ment = {};
     ents.filter(e => e.section !== 'Sideboard').forEach(e => { const k = rowKws(e.i); k.own.forEach(x => own[x] = (own[x] || 0) + e.count); k.ment.forEach(x => ment[x] = (ment[x] || 0) + e.count); });
@@ -1123,7 +1126,7 @@ function chrome() {           // static shell strings
 }
 function render() {
   const prev = route; route = parse(here());
-  const KEEP = ['more', 'oracle', 'pick', 'pq', 'kf'];
+  const KEEP = ['more', 'oracle', 'pick', 'pq', 'kf', 'ren'];
   const strip = r => { const o = Object.assign({}, r); KEEP.forEach(k => delete o[k]); return JSON.stringify(o); };
   if (prev && strip(prev) === strip(route)) KEEP.forEach(k => { if (prev[k]) route[k] = prev[k]; });
   $('#back').hidden = route.p === 'home';
@@ -1203,6 +1206,13 @@ document.addEventListener('click', async e => {
     case 'swap': return go(xHref(route.b, route.a), true);
     case 'share': return share();
     case 'clearcache': { const keep = new Set(decks.flatMap(x => x.entries.map(en => en.name.toLowerCase()))); Object.keys(cache).forEach(k => { if (!keep.has(k)) delete cache[k]; }); saveCache(); toast(t('set.cleared')); return render(); }
+    case 'rendeck': { route.ren = route.ren ? 0 : 1; render(); if (route.ren) { const f = $('#dren'); f.focus(); f.select(); } return; }
+    case 'copydeck': {       // plain list (Moxfield / Archidekt / Arena paste format), sections as [tags]
+      const d = decks.find(x => x.id === route.id); if (!d) return;
+      const txt = ['Commander', 'Deck', 'Sideboard'].flatMap(sec => d.entries.filter(e => (e.section || 'Deck') === sec).map(e => `${e.count} ${e.name}${sec !== 'Deck' ? ` [${sec}]` : ''}`)).join('\n');
+      try { await navigator.clipboard.writeText(txt); toast(t('d.copied')); } catch (err) { toast(t('d.copyFail')); }
+      return;
+    }
     case 'deldeck': {
       if (a.dataset.sure !== '1') { a.dataset.sure = '1'; a.textContent = t('d.deleteSure'); return; }
       decks = decks.filter(x => x.id !== route.id); LS.set('decks', decks); return go('/decks', true);
@@ -1223,6 +1233,7 @@ document.addEventListener('change', e => {
   if (e.target.name === 'ui') setUI(e.target.value);
   if (e.target.name === 'stats') { if (e.target.checked) localStorage.removeItem('plausible_ignore'); else localStorage.setItem('plausible_ignore', 'true'); }
   if (e.target.name === 'lang') setCardLang(e.target.value);
+  if (e.target.id === 'dren') { const d = decks.find(x => x.id === route.id), v = e.target.value.trim(); if (d && v) { d.name = v; LS.set('decks', decks); } route.ren = 0; render(); }
   if (e.target.name === 'sl') { prefs.search = [...document.querySelectorAll('input[name=sl]:checked')].map(x => x.value); savePrefs(); settings.search.forEach(loadLang); }
 });
 /* Search while typing: the field itself is never touched by a render (typing = true), and results are

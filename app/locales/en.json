@@ -227,5 +227,12 @@
  "set.theme.light": "Light",
  "feedback": "Send feedback",
  "feedback.title": "Feedback",
- "feedback.text": "Ideas, wishes, something you liked or missed? Tell me – it goes straight to the project on GitHub."
+ "feedback.text": "Ideas, wishes, something you liked or missed? Tell me – it goes straight to the project on GitHub.",
+ "i.howTitle": "Deck on Moxfield, Archidekt, MTGGoldfish …?",
+ "i.how": "Copy the list there and paste it above – Moxfield: “More” → “Export” → “Copy plain text”; Archidekt: “Export”; MTGGoldfish: “Download” → “Text File”; TappedOut: “Export” → “Text”; MTG Arena: “Export” in the deck builder.",
+ "d.rename": "Rename",
+ "d.renDone": "Done",
+ "d.copy": "Copy list",
+ "d.copied": "Decklist copied",
+ "d.copyFail": "Couldn’t copy – your browser blocked the clipboard"
 }
