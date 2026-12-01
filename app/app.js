@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.15.0';
+const VERSION = '2.16.0';
 const REPO = 'https://github.com/garritfra/mtgrules';
 const COFFEE = 'https://buymeacoffee.com/garrit';
 const AUTHOR = '<a href="https://garrit.xyz" target="_blank" rel="noopener">Garrit Franke</a>';
@@ -62,16 +62,34 @@ function t(k, v) {
   if (v) s = s.replace(/\{(\w+)\}/g, (m, x) => v[x] != null ? v[x] : m);
   return s;
 }
-const num = n => Number(n).toLocaleString(settings.ui);
+/* thousands separator by hand: the first Intl.NumberFormat costs ~50 ms on a phone (locale data), for 3 numbers on home */
+const num = n => String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g, settings.ui === 'de' ? '.' : ',');
 
 /* ---------- data ---------- */
 let R = null, REM = {}, IDX = null, NAMEIDX = null;
 const loadedLangs = new Set();
 async function loadJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }
+/* Card names in another language: fetched and normalised for search in the data worker (cards-worker.js). Only the card language loads at start; the other search
+   languages load once the user starts searching, or when the browser is idle. */
+const tick = () => new Promise(r => setTimeout(r, 0));
 async function loadLang(l) {
   if (l === 'en' || loadedLangs.has(l) || !IDX) return;
   loadedLangs.add(l);
-  try { RB.addLang(IDX, l, await loadJSON(`data/names-${l}.json`)); NAMEIDX = null; } catch (e) { loadedLangs.delete(l); }
+  try {
+    const r = await dataWorker({ type: 'lang', l });
+    let names, loc;
+    if (r) ({ names, loc } = r);
+    else {                                                  // no worker: same work in ~20 ms slices
+      names = await loadJSON(`data/names-${l}.json`); loc = new Array(names.length);
+      for (let i = 0; i < names.length; i += 500) { for (let j = i; j < Math.min(i + 500, names.length); j++) loc[j] = names[j] ? RB.norm(names[j]) : 0; await tick(); }
+    }
+    IDX.raw[l] = names; IDX.loc[l] = loc; NAMEIDX = null;
+  } catch (e) { loadedLangs.delete(l); }
+}
+let searchLangsQueued = false;
+function loadSearchLangs() {            // on first search input (and once the card index is there)
+  if (searchLangsQueued || !R) return; searchLangsQueued = true;
+  (async () => { await ensureCards(); for (const l of settings.search) await loadLang(l); if (route.p === 'search') scheduleRender(); })();
 }
 function kwName(k, l) { return (l && l !== 'en' && REM[k] && REM[k][l] && REM[k][l].name) || null; }
 function kwLabel(k) { const n = kwName(k, settings.lang); return n && n.toLowerCase() !== k.toLowerCase() ? n : k; }
@@ -80,7 +98,7 @@ function cardIdx(name) {       // EN name -> index row number
     NAMEIDX = new Map(); const loose = new Map();
     IDX.cards.forEach((c, i) => {
       if (!NAMEIDX.has(c[0])) NAMEIDX.set(c[0], i);
-      if (!loose.has(RB.norm(c[0]))) loose.set(RB.norm(c[0]), i);
+      if (!loose.has(IDX.n[i])) loose.set(IDX.n[i], i);         // IDX.n = RB.norm(name), computed once at start
       if (c[0].includes(' // ')) { const f = c[0].split(' // ')[0]; if (!NAMEIDX.has(f)) NAMEIDX.set(f, i); if (!loose.has(RB.norm(f))) loose.set(RB.norm(f), i); }
     });
     NAMEIDX.loose = loose;
@@ -90,7 +108,11 @@ function cardIdx(name) {       // EN name -> index row number
 }
 function locName(i, l) { return (l !== 'en' && IDX.raw[l] && IDX.raw[l][i]) || IDX.cards[i][0]; }
 function rowKws(i) { const c = IDX.cards[i]; return { own: c[3].map(x => IDX.kw[x]), ment: (c[4] || []).map(x => IDX.kw[x]) }; }
-let ABILITY_WORDS = [];
+let ABILITY_WORDS = [], POPULAR = [];
+function awFromRules() {        // ability word names from rule 207.2c (lower case), before the card index is there
+  const m = /The ability words are (.+?)\./.exec((R && R.rules['207.2c']) || '');
+  return m ? m[1].replace(/, and |, | and /g, '|').split('|').map(w => w.trim().toLowerCase().replace(/’/g, "'")) : [];
+}
 /* rules concepts (concepts.js + data/concepts.json) */
 const CG = ['type', 'mana', 'cost', 'ability', 'action', 'variant'];
 const cName = id => { const c = RBC.get(id); return c ? (c.name[settings.ui] || c.name.en) : id; };
@@ -218,26 +240,33 @@ function prefetchImages(urls) {
 
 /* ---------- links ---------- */
 let SLUG2I = null, I2SLUG = null, KWSLUG = null, GLSLUG = null;
-function buildSlugs() {
-  I2SLUG = IDX.cards.map((c, i) => IDX.slugs[i] || RB.slug(c[0]));
-  SLUG2I = new Map();
-  I2SLUG.forEach((x, i) => { if (!SLUG2I.has(x)) SLUG2I.set(x, i); });
-  IDX.cards.forEach((c, i) => { const b = RB.slug(c[0]); if (b && !SLUG2I.has(b)) SLUG2I.set(b, i); });   // plain slug of an all-joke group -> first
+const ASCII = /^[\x20-\x7e]*$/;
+function buildRuleSlugs() {     // keywords + glossary: available as soon as the rulebook has loaded
   KWSLUG = new Map(Object.keys(R.keywords).concat(ABILITY_WORDS).map(k => [RB.slug(k), k]));
   GLSLUG = new Map(Object.keys(R.glossary).map(g => [RB.slug(g), g]));
 }
+function buildSlugs(base) {
+  // plain-ASCII names: slug === normalised name with '-' for ' ' (checked in test.js), so no second pass over the text
+  base = base || IDX.cards.map((c, i) => ASCII.test(c[0]) ? IDX.n[i].replace(/ /g, '-') : RB.slug(c[0]));
+  I2SLUG = base.map((b, i) => IDX.slugs[i] || b);
+  SLUG2I = new Map();
+  I2SLUG.forEach((x, i) => { if (!SLUG2I.has(x)) SLUG2I.set(x, i); });
+  base.forEach((b, i) => { if (b && !SLUG2I.has(b)) SLUG2I.set(b, i); });   // plain slug of an all-joke group -> first
+  buildRuleSlugs();
+}
 const slugMode = () => LINKS === 'slug' && I2SLUG;
+const ruleSlugMode = () => LINKS === 'slug' && KWSLUG;
 function cardParam(en) {        // EN name or index row
   if (typeof en === 'number') return slugMode() ? I2SLUG[en] : enc(IDX.cards[en][0]);
   const i = slugMode() ? cardIdx(en) : null; return i != null ? I2SLUG[i] : enc(en);
 }
-function kwParam(k) { return slugMode() && KWSLUG.get(RB.slug(k)) === k ? RB.slug(k) : enc(k); }
-function glParam(g) { return slugMode() && GLSLUG.get(RB.slug(g)) === g ? RB.slug(g) : enc(g); }
+function kwParam(k) { return ruleSlugMode() && KWSLUG.get(RB.slug(k)) === k ? RB.slug(k) : enc(k); }
+function glParam(g) { return ruleSlugMode() && GLSLUG.get(RB.slug(g)) === g ? RB.slug(g) : enc(g); }
 const cardHref = (en, lang) => '/card/' + cardParam(en) + (lang ? '/' + lang : '');
 const kwHref = k => '/kw/' + kwParam(k);
 const glHref = g => '/gl/' + glParam(g);
 function idParam(id) {          // thing id ('card:Lava Axe') -> URL segment
-  if (!slugMode()) return enc(id);
+  if (!slugMode() && !ruleSlugMode()) return enc(id);
   const [ty, ...r] = id.split(':'), v = r.join(':');
   return ty + ':' + (ty === 'card' ? cardParam(v) : ty === 'kw' ? kwParam(v) : enc(v));
 }
@@ -330,11 +359,6 @@ function remHTML(x, l, self) {
 
 /* ---------- pages ---------- */
 /* ---------- home: search-first hero over the card of the day, then everything to browse ---------- */
-let KWCOUNT = null;
-function popularKeywords(n) {
-  if (!KWCOUNT) { KWCOUNT = new Array(IDX.kw.length).fill(0); IDX.cards.forEach(c => c[3].forEach(k => KWCOUNT[k]++)); }
-  return IDX.kw.map((k, i) => [k, KWCOUNT[i]]).filter(([k]) => R.keywords[k] && R.keywords[k].kind === 'ability').sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
-}
 let COTD_POOL = null;
 function cardOfDay() {
   const day = new Date().toISOString().slice(0, 10), st = LS.get('cotd', null);
@@ -344,6 +368,14 @@ function cardOfDay() {
   const i = COTD_POOL[(h >>> 0) % COTD_POOL.length], o = { date: day, i, name: IDX.cards[i][0] };
   LS.set('cotd', o); if (navigator.onLine) fetchCotd(o);
   return cotdView(o);
+}
+/* Before the card index has loaded: today's card as the Worker put it into the page (<meta name="rb-cotd">), else
+   from the last visit. Stored like cardOfDay() stores it, so the later full render shows the very same card. */
+function earlyCotd() {
+  const day = new Date().toISOString().slice(0, 10), st = LS.get('cotd', null);
+  if (st && st.date === day) return st;
+  try { const m = document.querySelector('meta[name="rb-cotd"]'), o = m && JSON.parse(m.content); if (o && o.date === day) { LS.set('cotd', o); return o; } } catch (e) { }
+  return null;
 }
 /* the card of the day in the card language: image, art and artist of the newest print in that language, if one exists */
 function cotdView(o) { const x = settings.lang !== 'en' && o.loc && o.loc[settings.lang]; return x ? Object.assign({}, o, x) : o; }
@@ -367,26 +399,35 @@ async function fetchCotd(o) {
   } catch (e) { }
 }
 function pHome() {
-  const cd = cardOfDay(), ci = cd.i != null && IDX.cards[cd.i] && IDX.cards[cd.i][0] === cd.name ? cd.i : cardIdx(cd.name);
+  // Before the data has loaded, the hero (brand, search, examples) renders on its own – it is the largest element on
+  // the page, so drawing it early is what makes the first visit feel fast (Lighthouse LCP). Card of the day: from cache.
+  // Home never waits for the card index (35k cards): popular keywords come from data/popular.json, today's card
+  // from the Worker. The index loads only when a page needs it (card, search, interaction …).
+  const ready = !!R, st = IDX ? null : earlyCotd();
+  const cd = IDX ? cardOfDay() : (st ? cotdView(st) : {});
+  const ci = !IDX ? null : cd.i != null && IDX.cards[cd.i] && IDX.cards[cd.i][0] === cd.name ? cd.i : cardIdx(cd.name);
+  const cardLink = ci != null ? cardHref(ci) : cd.slug ? '/card/' + cd.slug : null, cardName = ci != null ? locName(ci, settings.lang) : cd.name;
   const tries = [[settings.ui === 'de' ? 'sonnenring' : 'sol ring', '/search/' + enc(settings.ui === 'de' ? 'sonnenring' : 'sol ring')],
     ['deathtouch + trample', xHref('kw:Deathtouch', 'kw:Trample')], ['702.19b', '/rule/702.19b'], ['kw:ward', '/search/' + enc('kw:ward')], ['command zone', '/search/' + enc('command zone')]];
-  const chapters = Object.entries(R.sections);
-  const groups = CG.filter(g => g !== 'type');
-  const kws = popularKeywords(14);
-  const nRules = R.order.length;
-  const cKw = ci != null ? rowKws(ci) : { own: [], ment: [] }, cCx = ci != null ? cardConcepts(ci).filter(id => RBC.get(id).g !== 'type') : [];
-  return `<section class="hero theme-dark"${cd.art ? ` style="--art:url('${esc(cd.art)}')"` : ''}>
-    <div class="hero-in${cd.img && ci != null ? ' withcard' : ''}"><div class="hero-main">
+  const hero = `<section class="hero theme-dark"${cd.art ? ` style="--art:url('${esc(cd.art)}')"` : ''}>
+    <div class="hero-in${cd.img && cardLink ? ' withcard' : ''}"><div class="hero-main">
       <p class="game">Magic: The Gathering</p>
       <h1 class="brand"><span class="mark">§</span>${t('app')}</h1>
       <p class="tag">${t('home.tag')}</p>
       <div class="hsearch"><input id="hq" type="search" placeholder="${esc(t('searchPh'))}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${esc(t('searchPh'))}"><kbd class="qkey">/</kbd></div>
       <p class="tries">${t('home.try')} ${tries.map(([q, h]) => `<a href="${h}">${esc(q)}</a>`).join('')}</p>
       <p class="unoff">${t('home.unofficial')}</p>
-      ${recent.length ? `<div class="hrecent"><span>${t('home.recent')}</span>${recent.slice(0, 5).map(id => `<a class="chip sm" href="${esc(id)}">${esc(recentLabel(id).label)}</a>`).join('')}</div>` : ''}
-    </div>${cd.img && ci != null ? `<a class="hcard" href="${cardHref(ci)}" aria-label="${esc(t('home.cotd'))}: ${esc(locName(ci, settings.lang))}"><img src="${esc(cd.img)}" alt="" loading="eager"><span>${t('home.cotd')}</span></a>` : ''}</div>
-    ${cd.art && ci != null ? `<a class="credit" href="${cardHref(ci)}">${t('home.art', { artist: esc(cd.artist), card: esc(locName(ci, settings.lang)) })}</a>` : ''}
-  </section>
+      ${recent.length && IDX ? `<div class="hrecent"><span>${t('home.recent')}</span>${recent.slice(0, 5).map(id => `<a class="chip sm" href="${esc(id)}">${esc(recentLabel(id).label)}</a>`).join('')}</div>` : ''}
+    </div>${cd.img && cardLink ? `<a class="hcard" href="${cardLink}" aria-label="${esc(t('home.cotd'))}: ${esc(cardName)}"><img src="${esc(cd.img)}" alt="" width="488" height="680" loading="eager"><span>${t('home.cotd')}</span></a>` : ''}</div>
+    ${cd.art && cardLink ? `<a class="credit" href="${cardLink}">${t('home.art', { artist: esc(cd.artist), card: esc(cardName) })}</a>` : ''}
+  </section>`;
+  if (!ready) return hero;
+  const chapters = Object.entries(R.sections);
+  const groups = CG.filter(g => g !== 'type');
+  const kws = POPULAR.slice(0, 14);
+  const nRules = R.order.length;
+  const cKw = ci != null ? rowKws(ci) : { own: [], ment: [] }, cCx = ci != null ? cardConcepts(ci).filter(id => RBC.get(id).g !== 'type') : [];
+  return hero + `
   <section class="browse">
     <div class="bcol">
       <a class="bh" href="/rules"><b>${t('home.book')}</b><span>${t('home.rulesSub', { n: num(nRules), date: esc(R.effective) })}</span></a>
@@ -395,7 +436,7 @@ function pHome() {
     </div>
     <div class="bstack">
       <div class="bcol">
-        <a class="bh" href="/keywords"><b>${t('home.kw')}</b><span>${t('home.kwSub', { n: Object.keys(R.keywords).length, aw: ABILITY_WORDS.length })}</span></a>
+        <a class="bh" href="/keywords"><b>${t('home.kw')}</b><span>${t('home.kwSub', { n: Object.keys(R.keywords).length, aw: ABILITY_WORDS.length || awFromRules().length })}</span></a>
         <div class="bchips">${kws.map(k => `<a class="chip sm" href="${kwHref(k)}">${esc(kwLabel(k))}</a>`).join('')}<a class="chip sm more2" href="/keywords">${t('home.all')} →</a></div>
       </div>
       <div class="bcol">
@@ -408,7 +449,9 @@ function pHome() {
       </div>
     </div>
   </section>` +
-    (ci != null ? `<section class="cotd"><h2>${t('home.cotd')}</h2><a class="cotd-card" href="${cardHref(ci)}">${cd.img ? `<img src="${esc(cd.img)}" alt="" loading="lazy">` : `<div class="cotd-ph">§</div>`}
+    (ci == null && cardLink ? `<section class="cotd"><h2>${t('home.cotd')}</h2><a class="cotd-card" href="${cardLink}">${cd.img ? `<img src="${esc(cd.img)}" alt="" width="488" height="680" loading="lazy">` : `<div class="cotd-ph">§</div>`}
+      <div class="cotd-txt"><b>${esc(cardName)}</b><span class="go">${t('home.cotdGo')} →</span></div></a></section>` : '') +
+    (ci != null ? `<section class="cotd"><h2>${t('home.cotd')}</h2><a class="cotd-card" href="${cardHref(ci)}">${cd.img ? `<img src="${esc(cd.img)}" alt="" width="488" height="680" loading="lazy">` : `<div class="cotd-ph">§</div>`}
       <div class="cotd-txt"><b>${esc(locName(ci, settings.lang))}</b> ${mana(IDX.cards[ci][2])}<span class="sub">${esc(IDX.cards[ci][1])}</span>
       <span class="chips">${cKw.own.concat(cKw.ment).slice(0, 6).map(k => `<span class="chip sm">${esc(kwLabel(k))}</span>`).join('')}${cCx.slice(0, 5).map(id => `<span class="chip sm m">${esc(cName(id))}</span>`).join('')}</span>
       <span class="go">${t('home.cotdGo')} →</span></div></a></section>` : '') +
@@ -631,7 +674,7 @@ function pKw() {
   const k = route.k, kw = R.keywords[k], rem = REM[k] || {}, l = settings.lang;
   const isAW = !kw && (RB.isAbilityWord(k) || ABILITY_WORDS.includes(k));
   pushRecent(kwHref(k));
-  const kwi = IDX.kw.indexOf(k);
+  const kwi = IDX ? IDX.kw.indexOf(k) : -1;
   const withIt = [], grants = [];
   if (kwi >= 0) IDX.cards.forEach((c, i) => { if (c[3].includes(kwi)) withIt.push(i); else if ((c[4] || []).includes(kwi)) grants.push(i); });
   const names = Object.keys(LANGS).filter(x => x !== 'en' && kwName(k, x)).map(x => `<span class="chip sm${x === l ? ' on' : ''}">${SHORT[x]} · ${esc(kwName(k, x))}</span>`).join('');
@@ -643,6 +686,7 @@ function pKw() {
     (kw ? `<h2>${t('crTitle')} <span class="binding">· ${t('binding')}</span></h2>${RB.section(kw.sec).map(n => ruleHTML(n, { self: 'kw:' + k })).join('')}`
       : isAW ? `<h2>${t('rule')}</h2><p class="hint">${t('aw.noRuleCard')}</p>${ruleHTML('207.2c')}`
         : `<p class="hint">${t('k.noSection', { date: esc(R.effective) })}</p>`) +
+    (!IDX ? `<h2>${t('k.withIt', { k: esc(kwLabel(k)) })}</h2><p class="hint" data-need-cards><span class="spin"></span>${t('loading')}</p>` : '') +
     (withIt.length ? `<h2>${t('k.withIt', { k: esc(kwLabel(k)) })} <span class="n">${num(withIt.length)}</span></h2><div class="list">${withIt.slice(0, lim).map(i => cardRow(i)).join('')}${withIt.length > lim ? `<button class="more" data-act="more">${t('showMore')}</button>` : ''}</div>` : '') +
     (grants.length ? `<h2>${t('k.grants', { k: esc(kwLabel(k)) })} <span class="n">${num(grants.length)}</span></h2><div class="list">${grants.slice(0, route.more ? 200 : 6).map(i => cardRow(i)).join('')}</div>` : '') +
     `<div class="list gap-top"><a class="item ext" href="${esc(scryfallSearch((kw ? 'keyword:"' : 'o:"') + k.toLowerCase() + '"'))}" target="_blank" rel="noopener"><span class="main"><span class="t">${t('k.scryfall')} ↗</span><span class="s">${t('c.scryfallHint')}</span></span></a></div>`;
@@ -947,6 +991,7 @@ function pSettings() {
     <h2>${t('set.stats')}</h2><div class="list"><label class="opt"><input type="checkbox" name="stats" ${localStorage.getItem('plausible_ignore') === 'true' ? '' : 'checked'}> ${t('set.statsOn')}</label></div>
     <p class="hint">${t('set.statsHint')}</p>
     <h2>${t('set.storage')}</h2><p class="hint">${t('set.stored', { n: num(Object.keys(cache).length), kb: num(kb) })}</p><button class="btn block" data-act="clearcache">${t('set.clear')}</button>
+    <h2>${t('feedback.title')}</h2><div class="support"><p>${t('feedback.text')}</p><a class="btn" href="${esc(feedbackURL())}" target="_blank" rel="noopener">✎ ${t('feedback')}</a></div>
     <h2>${t('coffee.title')}</h2><div class="support"><p>${t('coffee.home')}</p>${coffeeBtn()}</div>
     <p class="foot">${t('foot.by', { author: AUTHOR })}.<br>${t('set.foot', { v: VERSION, date: esc(R.effective), n: num(IDX.cards.length) })}</p>`;
 }
@@ -971,9 +1016,11 @@ function issueURL() {
   ].filter(x => x != null).join('\n');
   return REPO + '/issues/new?' + new URLSearchParams({ title: '[' + subject.slice(0, 80) + '] ', body }).toString();
 }
+/* general feedback (ideas, wishes, praise): GitHub issue form .github/ISSUE_TEMPLATE/feedback.yml, labelled "feedback" */
+function feedbackURL() { return REPO + '/issues/new?' + new URLSearchParams({ template: 'feedback.yml', title: '[Feedback] ', page: location.href, version: VERSION }).toString(); }
 function pageFoot() {
   const withBox = route.p === 'home' || route.p === 'settings';   // those pages already show the support box
-  return `<div class="pagefoot"><div class="pfbtns"><a class="btn ghost" href="${esc(issueURL())}" target="_blank" rel="noopener" id="report">⚑ ${t('report')}</a>${withBox ? '' : coffeeBtn()}</div>
+  return `<div class="pagefoot"><div class="pfbtns"><a class="btn ghost" href="${esc(issueURL())}" target="_blank" rel="noopener" id="report">⚑ ${t('report')}</a><a class="btn ghost" href="${esc(feedbackURL())}" target="_blank" rel="noopener" id="feedback">✎ ${t('feedback')}</a>${withBox ? '' : coffeeBtn()}</div>
     <p class="foot">${t('foot.by', { author: AUTHOR })} · ${t('foot.short')} · <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p></div>`;
 }
 
@@ -997,9 +1044,31 @@ function scheduleRender() {
 }
 const CRUMB = { topic: 'crumb.topic', topics: 'crumb.topics', search: 'crumb.search', card: 'crumb.card', kw: 'crumb.kw', rule: 'crumb.rule', gl: 'crumb.gl', x: 'crumb.x', book: 'crumb.book', keywords: 'crumb.keywords', decks: 'crumb.decks', deck: 'crumb.deck', import: 'crumb.import', settings: 'crumb.settings' };
 let typing = false;
+/* Pages that need the card index (35k cards). Rule, keyword, glossary and topic pages render as soon as the
+   rulebook has loaded; card lists on them fill in when the index arrives. */
+const NEEDS_CARDS = r => ['card', 'x', 'search', 'deck', 'decks', 'import', 'keywords', 'settings'].includes(r.p) || (r.p === 'kw' && !R.keywords[r.k]);
+/* The card index (data/cards.json, 35k cards) is loaded on first need: a page that shows cards, the first search,
+   or the "cards with this keyword" list scrolling into view. Rule, keyword, glossary, topic pages and home don't wait. */
+let CARDSP = null;
+function ensureCards() {
+  if (!CARDSP) CARDSP = (async () => {
+    const cards = await loadCards();
+    IDX = { cards: cards.json.cards, kw: cards.json.kw, slugs: cards.json.slugs || {}, n: cards.n, loc: {}, raw: {}, cx: cards.json.cx };
+    const aw = new Set(awFromRules());
+    ABILITY_WORDS = IDX.kw.filter(k => !R.keywords[k] && aw.has(k.toLowerCase().replace(/’/g, "'")));
+    await tick();
+    buildSlugs(cards.base);
+    await tick();
+    scheduleRender();
+    await loadLang(settings.lang);
+    if (settings.lang !== 'en') scheduleRender();
+    decks.filter(d => d.entries.some(e => !cache[e.name.toLowerCase()])).forEach(syncDeck);
+  })();
+  return CARDSP;
+}
 function pageTitle() {        // tab / bookmark / search-result title for the current page
   const r = route, app = t('app');
-  if (!R || !IDX || r.p === 'home') return t('title.home');
+  if (!R || r.p === 'home' || (!IDX && NEEDS_CARDS(r))) return t('title.home');
   const name = r.p === 'card' ? (r.ci != null ? locName(r.ci, settings.lang) : r.name) : r.p === 'kw' ? kwLabel(r.k) : r.p === 'rule' ? t('ruleN', { n: r.n })
     : r.p === 'gl' ? r.g : r.p === 'topic' ? cName(r.id) : r.p === 'x' ? [r.a, r.b].filter(Boolean).map(thingLabel).join(' × ') : CRUMB[r.p] ? t(CRUMB[r.p]) : '';
   return name ? name + ' – ' + app : app;
@@ -1027,8 +1096,8 @@ function chrome() {           // static shell strings
   $('#qhint').innerHTML = t('kbd.hint', { up: '<kbd>↑</kbd><kbd>↓</kbd>', enter: '<kbd>Enter</kbd>', esc: '<kbd>Esc</kbd>' });
   $('#qhint').classList.toggle('on', route.p === 'search');
   $('#back').setAttribute('aria-label', t('back'));
-  $('#langBtn').setAttribute('aria-label', t('cardLangBtn'));
   $('#langBtn').textContent = t('cardsShort') + ' ' + SHORT[settings.lang];
+  $('#langBtn').setAttribute('aria-label', $('#langBtn').textContent + ' – ' + t('cardLangBtn'));   // accessible name contains the visible text
   const nav = { search: ['/', 'nav.search', 'home|search'], rules: ['/rules', 'nav.rules', 'book|rule|gl'], kws: ['/keywords', 'nav.kws', 'keywords|kw'], topics: ['/topics', 'nav.topics', 'topics|topic'], decks: ['/decks', 'nav.decks', 'decks|deck|import'] };
   placeNav();
   $('#nav').innerHTML = Object.values(nav).map(([h, k, ps]) => `<a href="${h}"${ps.split('|').includes(route.p) ? ' class="on" aria-current="page"' : ''}>${t(k)}</a>`).join('');
@@ -1045,7 +1114,12 @@ function render() {
   chrome();
   $('#crumb').textContent = CRUMB[route.p] ? t(CRUMB[route.p]) : '';
   if (!typing) $('#q').value = route.p === 'search' ? route.q : '';
-  if (!R || !IDX) { if (!$('#view .ssr')) $('#view').innerHTML = `<p class="empty"><span class="spin"></span>${t('loadingData')}</p>`; return; }
+  if (R && !IDX && NEEDS_CARDS(route)) ensureCards();
+  if (!R || (!IDX && NEEDS_CARDS(route))) {
+    if (route.p === 'home') { if (!$('#view .hero')) $('#view').innerHTML = pHome(); }
+    else if (!$('#view .ssr')) $('#view').innerHTML = `<p class="empty"><span class="spin"></span>${t('loadingData')}</p>`;
+    return;
+  }
   const fixed = aliasFix(here()) || (/^\/deck\/[^/]+\/(regeln|karten)$/.test(here()) ? here().replace(/regeln$/, 'rules').replace(/karten$/, 'cards') : null);
   if (fixed) history.replaceState(null, '', fixed);
   const can = canonical(route);
@@ -1061,6 +1135,8 @@ function render() {
     if (pq.f === 'kw') { const k = kwSearch(pq.q, 1)[0]; if (k && k.s === 0) return go(kwHref(k.k), true); }
   }
   if (route.p === 'book' && route.focus) requestAnimationFrame(() => jumpTo('r-' + route.focus));
+  const need = !IDX && $('#view [data-need-cards]');      // card list further down: load the index when it comes into view
+  if (need) { if (window.IntersectionObserver) new IntersectionObserver((es, o) => { if (es.some(x => x.isIntersecting)) { o.disconnect(); ensureCards(); } }, { rootMargin: '0px' }).observe(need); else ensureCards(); }
   if (route.p === 'x' && (route.pick || !route.a || !route.b) && !typing) { const pi = $('#pickq'); if (pi && !('ontouchstart' in window)) pi.focus(); }
 }
 async function setUI(l) { if (l) prefs.ui = l; else delete prefs.ui; savePrefs(); await loadLocale(settings.ui); await loadLang(settings.lang); render(); }
@@ -1129,7 +1205,9 @@ document.addEventListener('change', e => {
 /* Search while typing: the field itself is never touched by a render (typing = true), and results are
    rendered at most once per animation frame, after the browser has drawn the typed character. */
 let qTimer = 0;
+$('#q').addEventListener('focus', loadSearchLangs);
 $('#q').addEventListener('input', () => {
+  loadSearchLangs();
   sel = -1;
   if (qTimer) return;
   qTimer = setTimeout(() => requestAnimationFrame(() => {
@@ -1205,7 +1283,25 @@ function migrate() {
 }
 
 /* ---------- start ---------- */
+/* data/cards.json via cards-worker.js (parse + normalise off the main thread); same work inline as a fallback */
+let DATAW = null, DATAW_ID = 0;
+const DATAW_WAIT = new Map();
+function dataWorker(msg) {      // -> Promise of the worker's answer, or null if there is no (working) worker
+  if (DATAW === false || !window.Worker) return Promise.resolve(null);
+  if (!DATAW) {
+    try { DATAW = new Worker('cards-worker.js'); } catch (e) { DATAW = false; return Promise.resolve(null); }
+    DATAW.onmessage = e => { const f = DATAW_WAIT.get(e.data.id); DATAW_WAIT.delete(e.data.id); if (f) f(e.data.error ? null : e.data); };
+    DATAW.onerror = () => { DATAW = false; DATAW_WAIT.forEach(f => f(null)); DATAW_WAIT.clear(); };
+  }
+  const id = ++DATAW_ID; return new Promise(res => { DATAW_WAIT.set(id, res); DATAW.postMessage(Object.assign({ id }, msg)); });
+}
+async function loadCards() {
+  const r = await dataWorker({ type: 'cards' });
+  if (r && r.json) return r;
+  const json = await loadJSON('data/cards.json'); await tick(); const idx = RB.makeCardIndex(json); return { json, n: idx.n, base: null };
+}
 (async function start() {
+  { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'data/symbols.css'; document.head.appendChild(l); }   // mana symbols: not render-blocking
   render();
   if ('serviceWorker' in navigator) {
     // a new version takes over -> reload once, so nobody keeps running a stale build
@@ -1218,17 +1314,12 @@ function migrate() {
   migrate();
   await Promise.all([loadLocale('en'), loadLocale(settings.ui)]);
   render();
-  const [rules, rem, cards, syms, conc] = await Promise.all([loadJSON('data/rules.json'), loadJSON('data/reminders.json').catch(() => ({})), loadJSON('data/cards.json'), loadJSON('data/symbols.json').catch(() => ({})), loadJSON('data/concepts.json')]);
-  SYM = syms;
-  R = rules; REM = rem; RB.init(R); IDX = RB.makeCardIndex(cards); IDX.cx = cards.cx; RBC.init(conc);
-  const m = /The ability words are (.+?)\./.exec(R.rules['207.2c'] || '');
-  const aw = new Set(m ? m[1].replace(/, and |, | and /g, '|').split('|').map(w => w.trim().toLowerCase().replace(/’/g, "'")) : []);
-  ABILITY_WORDS = IDX.kw.filter(k => !R.keywords[k] && aw.has(k.toLowerCase().replace(/’/g, "'")));
+  const [rules, rem, syms, conc, pop] = await Promise.all([loadJSON('data/rules.json'), loadJSON('data/reminders.json').catch(() => ({})), loadJSON('data/symbols.json').catch(() => ({})), loadJSON('data/concepts.json'), loadJSON('data/popular.json').catch(() => [])]);
+  SYM = syms; POPULAR = pop;
+  R = rules; REM = rem; RB.init(R); RBC.init(conc);
   const extra = {}; Object.keys(REM).forEach(k => Object.keys(REM[k]).forEach(l => { if (REM[k][l].name) extra[REM[k][l].name.toLowerCase()] = k; }));
   RB.buildLinker(extra);
-  buildSlugs();
-  await loadLang(settings.lang);
-  render();
-  for (const l of settings.search) await loadLang(l);   // other search languages in the background
-  decks.filter(d => d.entries.some(e => !cache[e.name.toLowerCase()])).forEach(syncDeck);
+  buildRuleSlugs();
+  render();                                              // everything that doesn't list cards is usable from here
+  if (decks.length) (window.requestIdleCallback || setTimeout)(() => ensureCards(), { timeout: 10000 });   // keep saved decks in sync
 })();

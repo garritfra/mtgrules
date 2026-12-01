@@ -1,0 +1,21 @@
+name: Feedback
+description: Ideas, wishes, praise or anything else about Rulebook (German or English is fine)
+title: "[Feedback] "
+labels: ["feedback"]
+body:
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Your feedback
+      description: What would make Rulebook better for you? What did you like, what was missing or confusing?
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page (optional)
+      description: The page you were on, if it is about a specific one.
+  - type: input
+    id: version
+    attributes:
+      label: App version

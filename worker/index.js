@@ -19,7 +19,7 @@ async function cardImage(name, lang, ctx) {
     if (r.ok) {
       let d = await r.json(); if (d.data) d = d.data[0];
       const f = (d.card_faces || [])[0] || {}, iu = d.image_uris || f.image_uris;
-      if (iu) out = { img: iu.large || iu.normal, png: iu.png, art: iu.art_crop, w: iu.large ? 672 : 488, h: iu.large ? 936 : 680, artist: d.artist || f.artist || '', name: d.printed_name || f.printed_name || d.name };
+      if (iu) out = { img: iu.large || iu.normal, normal: iu.normal, png: iu.png, art: iu.art_crop, oid: d.oracle_id, w: iu.large ? 672 : 488, h: iu.large ? 936 : 680, artist: d.artist || f.artist || '', name: d.printed_name || f.printed_name || d.name };
     } else if (lang && r.status === 404) return cardImage(name, null, ctx);
   } catch (e) { return null; }
   ctx.waitUntil(cache.put(key, new Response(JSON.stringify(out), { headers: { 'cache-control': `public, max-age=${out ? 604800 : 3600}` } })).catch(() => { }));
@@ -49,6 +49,27 @@ async function cardShareImage(url, env, ctx) {
   return Response.redirect(img.img, 302);
 }
 
+/* Card of the day for the home page: same pool (data/seo/cotd.json) and date hash as app.js cardOfDay(). The Worker
+   resolves it once per day (cached), so the hero art can be preloaded and drawn before the app's data arrives. */
+let COTD = null;   // per isolate: { day, value }
+async function cardOfDay(env, url, ctx) {
+  const day = new Date().toISOString().slice(0, 10);
+  if (COTD && COTD.day === day) return COTD.value;
+  const value = await pickCardOfDay(env, url, ctx, day);
+  if (value) COTD = { day, value };
+  return value;
+}
+async function pickCardOfDay(env, url, ctx, day) {
+  try {
+    const pool = await (await env.ASSETS.fetch(new Request(url.origin + '/data/seo/cotd.json'))).json();
+    let h = 2166136261; for (const ch of day) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    const sl = pool[(h >>> 0) % pool.length];
+    const C = await (await env.ASSETS.fetch(new Request(`${url.origin}/data/seo/cards-${/^[a-z]/.test(sl) ? sl[0] : '0'}.json`))).json(), c = C[sl];
+    const img = c && await cardImage(c[0], null, ctx);
+    return img ? { date: day, name: c[0], slug: sl, art: img.art, img: img.normal || img.img, artist: img.artist, oid: img.oid } : null;
+  } catch (e) { return null; }
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
@@ -64,6 +85,7 @@ export default {
     if (!m) return env.ASSETS.fetch(req);
     const status = m.status || 200, path = m.canonical || url.pathname.replace(/\/+$/, '') || '/', canon = ORIGIN + path;
     const img = m.card ? await cardImage(m.card.name, m.card.lang, ctx) : null;
+    const cotd = m.home ? await cardOfDay(env, url, ctx) : null;
     const ogTitle = m.title ? m.title.replace(/ \| Rulebook$/, '').replace(/ \| MTG$/, '') : null;
     let rw = new HTMLRewriter()
       .on('html', new Set_(e => { e.setAttribute('lang', 'en'); e.setAttribute('data-ssr', url.pathname); }));
@@ -78,6 +100,7 @@ export default {
       .on('meta[property="og:url"]', new Set_(e => e.setAttribute('content', canon)))
       .on('head', new Set_(e => {
         if (status !== 200 || m.noindex || url.hostname !== new URL(ORIGIN).hostname) e.append('<meta name="robots" content="noindex">', { html: true });
+        if (cotd) e.append(`<link rel="preload" as="image" href="${esc(cotd.art)}" fetchpriority="high"><meta name="rb-cotd" content="${esc(JSON.stringify(cotd))}">`, { html: true });
         if (m.crumbs && m.crumbs.length > 1) e.append(ld({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: m.crumbs.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: ORIGIN + p })) }), { html: true });
         if (m.term) e.append(ld({ '@context': 'https://schema.org', '@type': 'DefinedTerm', name: m.term, description: m.lead || m.description, url: canon, inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'Magic: The Gathering Comprehensive Rules', url: ORIGIN + '/rules' } }), { html: true });
       }));

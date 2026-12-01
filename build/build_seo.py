@@ -74,6 +74,15 @@ pages = {
     'chapters': {n: R['rules'][n] for n in R['order'] if re.fullmatch(r'\d{3}', n)},
     'topics': {c['id']: [c['name']['en'], c['name'].get('de'), c['rules'][:4]] for c in CONC['concepts']},
 }
+# card-of-the-day pool, exactly as app.js cardOfDay() builds it, so the Worker can put today's card into the home page
+suffixed_ = {int(i): s for i, s in CARDS['slugs'].items()}
+COTD = [suffixed_.get(i) or slug(c[0]) for i, c in enumerate(CARDS['cards'])
+                 if not (len(c) > 5 and c[5]) and not re.search(r'\bLand\b|Token|Basic', c[1]) and len(c[3]) >= 1 and len((CARDS['cx'][i] if i < len(CARDS['cx']) else None) or []) >= 4]
+json.dump(COTD, open(os.path.join(OUT, 'cotd.json'), 'w'), separators=(',', ':'))
+# most common keyword abilities (home page chips) – same as app.js popularKeywords(), so home needs no card index
+cnt = collections.Counter(CARDS['kw'][x] for c in CARDS['cards'] for x in c[3])
+json.dump([k for k, _ in cnt.most_common() if k in R['keywords'] and R['keywords'][k]['kind'] == 'ability'][:24],
+          open(os.path.join(DATA, 'popular.json'), 'w'), separators=(',', ':'))
 json.dump(pages, open(os.path.join(OUT, 'pages.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 json.dump({n: clip(R['rules'][n], 200) for n in R['order']}, open(os.path.join(OUT, 'rules.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 
