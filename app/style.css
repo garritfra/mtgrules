@@ -469,3 +469,6 @@ body.home .hero{margin-top:calc(-1 * (var(--bar-h) + var(--s-3)));padding-top:ca
 .ssr .crumbs a{color:var(--text-2)}
 .ssr-card{display:block;width:200px;height:auto;margin:var(--s-3) 0;border-radius:var(--r-card);box-shadow:var(--shadow-1)}
 .ssr-links{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-3);list-style:none;margin:var(--s-4) 0 0;padding:0;font-size:var(--fs-3)}
+/* the § glyph's ink sits ~0.06em below the centre of its line box (Source Serif 4 metrics); lift it inside its square */
+#logo::before,.brand .mark{box-sizing:border-box;padding-bottom:.062em}
+.brand .mark{line-height:.8;padding-bottom:.124em;padding-right:.06em}   /* line box smaller than the square, so the padding can move the glyph */
