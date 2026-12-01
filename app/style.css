@@ -264,7 +264,7 @@ a.lk:hover,a.ref:hover{text-decoration-color:currentColor}
   -webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);border-bottom:var(--hairline) solid var(--border)}
 .row1{display:flex;align-items:center;gap:var(--s-2);min-height:36px;max-width:var(--measure);margin:0 auto}
 #logo{display:inline-flex;align-items:center;gap:var(--s-2);font:600 var(--fs-6)/1 var(--font-read);color:var(--text);white-space:nowrap}
-#logo::before{content:'§';display:grid;place-items:center;width:26px;height:26px;border-radius:var(--r-sm);background:var(--accent);color:var(--on-accent);font:600 var(--fs-5)/1 var(--font-read)}
+#logo .mark{flex:0 0 auto;width:26px;height:26px;display:block}   /* app/icon.svg – same mark as favicon and app icon (docs/screenshots/make_icons.py) */
 #crumb{min-width:0;color:var(--text-3);font-size:var(--fs-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #crumb::before{content:'/';margin-right:var(--s-2);color:var(--border-strong)}
 #crumb:empty::before{content:none}
@@ -398,7 +398,7 @@ body.home main{max-width:var(--measure-wide)}
 .hero-in{max-width:680px;margin:0 auto}
 .game{margin:0 0 var(--s-3);font:700 var(--fs-1) var(--font-ui);letter-spacing:.16em;text-transform:uppercase;color:var(--accent-text)}
 .brand{display:flex;align-items:center;gap:var(--s-3);margin:0;font:600 var(--fs-9)/1 var(--font-read);letter-spacing:-.02em}
-.brand .mark{flex:0 0 auto;display:inline-grid;place-items:center;width:1em;height:1em;border-radius:.18em;background:var(--accent);color:var(--on-accent);font-size:.78em;box-shadow:var(--shadow-2)}
+.brand .mark{flex:0 0 auto;display:block;width:.78em;height:.78em;box-shadow:var(--shadow-2);border-radius:.183em}   /* icon.svg, radius = its rx (120/512) */
 .tag{max-width:40ch;margin:var(--s-4) 0 var(--s-5);font:400 var(--fs-6)/var(--lh-ui) var(--font-read);color:var(--hero-ink-2);text-wrap:pretty}
 .hsearch{position:relative}
 .hsearch input{width:100%;height:60px;line-height:normal;padding:0 var(--s-5);border-radius:var(--r-lg);border:var(--hairline) solid var(--border-strong);background:var(--glass);color:var(--text);font-size:var(--fs-6);
@@ -470,7 +470,5 @@ body.home .hero{margin-top:calc(-1 * (var(--bar-h) + var(--s-3)));padding-top:ca
 .ssr-card{display:block;width:200px;height:auto;margin:var(--s-3) 0;border-radius:var(--r-card);box-shadow:var(--shadow-1)}
 .ssr-links{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-3);list-style:none;margin:var(--s-4) 0 0;padding:0;font-size:var(--fs-3)}
 /* the § glyph's ink sits ~0.06em below the centre of its line box (Source Serif 4 metrics); lift it inside its square */
-#logo::before,.brand .mark{box-sizing:border-box;padding-bottom:.062em}
-.brand .mark{line-height:.8;padding-bottom:.124em;padding-right:.06em}   /* line box smaller than the square, so the padding can move the glyph */
 /* links inside running text are underlined, not only coloured (WCAG 1.4.1) */
 .foot a,.hint a,.note a,.sub a,.support p a{text-decoration:underline;text-decoration-color:var(--link-line);text-underline-offset:3px}

@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.16.5';
+const VERSION = '2.16.6';
 const REPO = 'https://github.com/garritfra/mtgrules';
 const COFFEE = 'https://buymeacoffee.com/garrit';
 const AUTHOR = '<a href="https://garrit.xyz" target="_blank" rel="noopener">Garrit Franke</a>';
@@ -429,7 +429,7 @@ function pHome() {
   const hero = `<section class="hero theme-dark"${cd.art ? ` style="--art:url('${esc(cd.art)}')"` : ''}>
     <div class="hero-in${cd.img && cardLink ? ' withcard' : ''}"><div class="hero-main">
       <p class="game">Magic: The Gathering</p>
-      <h1 class="brand"><span class="mark">§</span>${t('app')}</h1>
+      <h1 class="brand"><img class="mark" src="/icon.svg" alt="">${t('app')}</h1>
       <p class="tag">${t('home.tag')}</p>
       <div class="hsearch"><input id="hq" type="search" placeholder="${esc(t('searchPh'))}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${esc(t('searchPh'))}"><kbd class="qkey">/</kbd></div>
       <p class="tries">${t('home.try')} ${tries.map(([q, h]) => `<a href="${h}">${esc(q)}</a>`).join('')}</p>
@@ -1112,7 +1112,7 @@ DESK.addEventListener('change', placeNav);
 function chrome() {           // static shell strings
   document.documentElement.lang = settings.ui;
   if (document.documentElement.dataset.ssr !== here()) document.title = pageTitle();   // the first page keeps the Worker's SEO title
-  $('#logo').textContent = t('app');
+  $('#logoname').textContent = t('app');
   $('#q').placeholder = t('searchPh');
   $('#qkey').title = t('kbd.focus');
   $('#qhint').innerHTML = t('kbd.hint', { up: '<kbd>↑</kbd><kbd>↓</kbd>', enter: '<kbd>Enter</kbd>', esc: '<kbd>Esc</kbd>' });
