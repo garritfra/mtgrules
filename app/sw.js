@@ -1,5 +1,5 @@
 /* Rulebook service worker: shell + core data offline, extra languages and card images cached on first use */
-const V = 'rb-924be1afea';
+const V = 'rb-90d3ee81f1';
 const SHELL = ['./', 'index.html', 'app.js', 'logic.js', 'concepts.js', 'cards-worker.js', 'data/concepts.json', 'style.css', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png',
   'data/rules.json', 'data/reminders.json', 'data/cards.json', 'data/names-de.json', 'data/symbols.css', 'data/symbols.json', 'data/popular.json',
   'locales/en.json', 'locales/de.json', 'fonts/serif.woff2', 'fonts/serif-italic.woff2', 'fonts/sans.woff2'];

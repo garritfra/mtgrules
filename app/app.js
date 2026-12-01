@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.16.2';
+const VERSION = '2.16.3';
 const REPO = 'https://github.com/garritfra/mtgrules';
 const COFFEE = 'https://buymeacoffee.com/garrit';
 const AUTHOR = '<a href="https://garrit.xyz" target="_blank" rel="noopener">Garrit Franke</a>';
@@ -335,7 +335,7 @@ function go(path, replace) {
   closePop(); render(); window.scrollTo(0, 0);
 }
 if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1));
-window.addEventListener('popstate', () => { delete document.documentElement.dataset.ssr; closePop(); render(); });
+window.addEventListener('popstate', () => { delete document.documentElement.dataset.ssr; searchTyped = true; closePop(); render(); });   // back to a search never jumps forward again
 
 /* ---------- popover (5etools-style quick look) ---------- */
 function openPop(id) {
