@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.16.1';
+const VERSION = '2.16.3';
 const REPO = 'https://github.com/garritfra/mtgrules';
 const COFFEE = 'https://buymeacoffee.com/garrit';
 const AUTHOR = '<a href="https://garrit.xyz" target="_blank" rel="noopener">Garrit Franke</a>';
@@ -327,7 +327,7 @@ function parse(h) {
    (plus title/description for search engines); old #/ links are rewritten on load. */
 const here = () => location.pathname;
 function go(path, replace) {
-  loopStopped = false; renderTimes = []; delete document.documentElement.dataset.ssr;
+  loopStopped = false; renderTimes = []; delete document.documentElement.dataset.ssr; searchTyped = false;
   if (path.startsWith('#')) path = path.slice(1);
   if (!path.startsWith('/')) path = '/' + path;
   if (here() === path) return render();
@@ -335,7 +335,7 @@ function go(path, replace) {
   closePop(); render(); window.scrollTo(0, 0);
 }
 if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1));
-window.addEventListener('popstate', () => { delete document.documentElement.dataset.ssr; closePop(); render(); });
+window.addEventListener('popstate', () => { delete document.documentElement.dataset.ssr; searchTyped = true; closePop(); render(); });   // back to a search never jumps forward again
 
 /* ---------- popover (5etools-style quick look) ---------- */
 function openPop(id) {
@@ -423,7 +423,8 @@ function pHome() {
   const cd = IDX ? cardOfDay() : (st ? cotdView(st) : {});
   const ci = !IDX ? null : cd.i != null && IDX.cards[cd.i] && IDX.cards[cd.i][0] === cd.name ? cd.i : cardIdx(cd.name);
   const cardLink = ci != null ? cardHref(ci) : cd.slug ? '/card/' + cd.slug : null, cardName = ci != null ? locName(ci, settings.lang) : (cd.pname || cd.name);
-  const tries = [[settings.ui === 'de' ? 'sonnenring' : 'sol ring', '/search/' + enc(settings.ui === 'de' ? 'sonnenring' : 'sol ring')],
+  const ex = settings.ui === 'de' ? 'questentier' : 'questing beast';   // a card with unexplained keywords, rulings and many rules
+  const tries = [[ex, '/search/' + enc(ex)],
     ['deathtouch + trample', xHref('kw:Deathtouch', 'kw:Trample')], ['702.19b', '/rule/702.19b'], ['kw:ward', '/search/' + enc('kw:ward')], ['command zone', '/search/' + enc('command zone')]];
   const hero = `<section class="hero theme-dark"${cd.art ? ` style="--art:url('${esc(cd.art)}')"` : ''}>
     <div class="hero-in${cd.img && cardLink ? ' withcard' : ''}"><div class="hero-main">
@@ -1061,7 +1062,7 @@ function scheduleRender() {
   }, 0);
 }
 const CRUMB = { topic: 'crumb.topic', topics: 'crumb.topics', search: 'crumb.search', card: 'crumb.card', kw: 'crumb.kw', rule: 'crumb.rule', gl: 'crumb.gl', x: 'crumb.x', book: 'crumb.book', keywords: 'crumb.keywords', decks: 'crumb.decks', deck: 'crumb.deck', import: 'crumb.import', settings: 'crumb.settings' };
-let typing = false;
+let typing = false, searchTyped = false;   // searchTyped: the current search came from the search field, never auto-jump
 /* Pages that need the card index (35k cards). Rule, keyword, glossary and topic pages render as soon as the
    rulebook has loaded; card lists on them fill in when the index arrives. */
 const NEEDS_CARDS = r => ['card', 'x', 'search', 'deck', 'decks', 'import', 'keywords', 'settings'].includes(r.p) || (r.p === 'kw' && !R.keywords[r.k]);
@@ -1146,11 +1147,15 @@ function render() {
   $('#view').innerHTML = fn() + pageFoot();
   document.documentElement.style.setProperty('--bar-h', $('#bar').offsetHeight + 'px');
   // a search opened from a link (not while typing) with exactly one result jumps straight to it
-  if (route.p === 'search' && !typing) {
-    const hits = [...$('#view').querySelectorAll('a.item, a.btn.primary.block')].filter(a => !a.closest('.pagefoot') && a.getAttribute('href').startsWith('#'));
+  if (route.p === 'search' && !typing && !searchTyped) {
+    const hits = [...$('#view').querySelectorAll('a.item, a.btn.primary.block')].filter(a => !a.closest('.pagefoot') && /^\/[^/]/.test(a.getAttribute('href')));   // internal links (paths since v2.14)
     if (hits.length === 1 && !$('#view').querySelector('button.more, .empty')) return go(hits[0].getAttribute('href'), true);
     const pq = RB.parseQuery(route.q || '');      // kw:<exact keyword name, any language> -> keyword page
     if (pq.f === 'kw') { const k = kwSearch(pq.q, 1)[0]; if (k && k.s === 0) return go(kwHref(k.k), true); }
+    if (!pq.f && !pq.pair && IDX) {   // exact card name (any language) -> that card
+      const nq = RB.norm(pq.q), c = RB.searchCards(IDX, pq.q, 2)[0], k = kwSearch(pq.q, 1)[0];
+      if (c && !(k && k.s <= 1) && (IDX.n[c.i] === nq || RB.norm(c.name || '') === nq)) return go(cardHref(c.i), true);
+    }
   }
   if (route.p === 'book' && route.focus) requestAnimationFrame(() => jumpTo('r-' + route.focus));
   const need = !IDX && $('#view [data-need-cards]');      // card list further down: load the index when it comes into view
@@ -1225,7 +1230,7 @@ document.addEventListener('change', e => {
 let qTimer = 0;
 $('#q').addEventListener('focus', loadSearchLangs);
 $('#q').addEventListener('input', () => {
-  loadSearchLangs();
+  loadSearchLangs(); searchTyped = true;
   sel = -1;
   if (qTimer) return;
   qTimer = setTimeout(() => requestAnimationFrame(() => {
