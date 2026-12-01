@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.16.0';
+const VERSION = '2.16.1';
 const REPO = 'https://github.com/garritfra/mtgrules';
 const COFFEE = 'https://buymeacoffee.com/garrit';
 const AUTHOR = '<a href="https://garrit.xyz" target="_blank" rel="noopener">Garrit Franke</a>';
@@ -161,9 +161,18 @@ async function sf(path, opts = {}) {
 }
 const faceList = c => (c.card_faces && c.card_faces.length ? c.card_faces : [c]);
 const img = (f, c, size) => (f.image_uris || c.image_uris || {})[size] || null;
-function pushRecent(id) { recent = [id].concat(recent.filter(r => r !== id)).slice(0, 20); LS.set('recent', recent); }
+function pushRecent(id) {
+  recent = [id].concat(recent.filter(r => r !== id)).slice(0, 20); LS.set('recent', recent);
+  if (IDX && /^\/(card|x)\//.test(id)) { try { RLABEL[id] = recentLabel(id); const keep = {}; recent.forEach(r => { if (RLABEL[r]) keep[r] = RLABEL[r]; }); RLABEL = keep; LS.set('rlabels', RLABEL); } catch (e) { } }
+}
 /* labels are computed at render time so they follow the current languages */
+let RLABEL = LS.get('rlabels', {});
 function recentLabel(id) {
+  if (!IDX && /^\/(card|x)\//.test(id)) {      // card names need the index; until it's there use the label stored at the visit
+    if (RLABEL[id]) return RLABEL[id];
+    const nice = seg => decodeURIComponent(seg).replace(/^[a-z]+:/, '').replace(/-/g, ' ').replace(/\b\p{L}/gu, c => c.toUpperCase());
+    const segs = id.split('/').slice(2); return { label: id.startsWith('/x/') ? segs.map(nice).join(' × ') : nice(segs[0]), sub: '' };
+  }
   const r = parse(id);
   if (r.p === 'card') { const i = cardIdx(r.name); return i != null ? { label: locName(i, settings.lang), sub: IDX.cards[i][1] } : { label: r.name, sub: t('card') }; }
   if (r.p === 'kw') return { label: kwLabel(r.k), sub: R.keywords[r.k] ? t('kind.kw') + ' · ' + R.keywords[r.k].sec : t('kind.aw') };
@@ -365,24 +374,30 @@ function cardOfDay() {
   if (st && st.date === day) { if (navigator.onLine && (!st.art || (settings.lang !== 'en' && !(st.loc || {}).hasOwnProperty(settings.lang)))) fetchCotd(st); return cotdView(st); }
   if (!COTD_POOL) COTD_POOL = IDX.cards.map((c, i) => i).filter(i => { const c = IDX.cards[i]; return !c[5] && !/\bLand\b|Token|Basic/.test(c[1]) && c[3].length >= 1 && (IDX.cx[i] || []).length >= 4; });
   let h = 2166136261; for (const ch of day) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-  const i = COTD_POOL[(h >>> 0) % COTD_POOL.length], o = { date: day, i, name: IDX.cards[i][0] };
+  const i = COTD_POOL[(h >>> 0) % COTD_POOL.length], o = { date: day, i, name: IDX.cards[i][0], slug: I2SLUG && I2SLUG[i], type: IDX.cards[i][1], mana: IDX.cards[i][2], kws: IDX.cards[i][3].map(x => IDX.kw[x]) };
   LS.set('cotd', o); if (navigator.onLine) fetchCotd(o);
   return cotdView(o);
 }
 /* Before the card index has loaded: today's card as the Worker put it into the page (<meta name="rb-cotd">), else
    from the last visit. Stored like cardOfDay() stores it, so the later full render shows the very same card. */
 function earlyCotd() {
-  const day = new Date().toISOString().slice(0, 10), st = LS.get('cotd', null);
-  if (st && st.date === day) return st;
-  try { const m = document.querySelector('meta[name="rb-cotd"]'), o = m && JSON.parse(m.content); if (o && o.date === day) { LS.set('cotd', o); return o; } } catch (e) { }
-  return null;
+  const day = new Date().toISOString().slice(0, 10), st0 = LS.get('cotd', null), st = st0 && st0.date === day ? st0 : null;
+  if (st && st.slug && st.art && st.type) return st;
+  let meta = null;
+  try { const m = document.querySelector('meta[name="rb-cotd"]'); meta = m && JSON.parse(m.content); } catch (e) { }
+  if (meta && meta.date === day && (!st || st.name === meta.name)) {     // older entries lack slug/type: complete them
+    const o = Object.assign({}, meta, st || {}, { slug: meta.slug, type: meta.type, mana: meta.mana, kws: meta.kws });
+    if (!o.art) o.art = meta.art; if (!o.img) o.img = meta.img;
+    LS.set('cotd', o); return o;
+  }
+  return st;
 }
 /* the card of the day in the card language: image, art and artist of the newest print in that language, if one exists */
 function cotdView(o) { const x = settings.lang !== 'en' && o.loc && o.loc[settings.lang]; return x ? Object.assign({}, o, x) : o; }
 async function fetchCotd(o) {
   const l = settings.lang;
   if (!once('cotd:' + o.date + ':' + l)) return;
-  const pick = c => { const f = faceList(c)[0]; return { art: img(f, c, 'art_crop'), img: img(f, c, 'normal'), artist: c.artist || f.artist || '' }; };
+  const pick = c => { const f = faceList(c)[0]; return { art: img(f, c, 'art_crop'), img: img(f, c, 'normal'), artist: c.artist || f.artist || '', pname: c.printed_name || f.printed_name || null }; };
   try {
     let oid = o.oid;
     if (!o.art) {
@@ -404,9 +419,10 @@ function pHome() {
   // Home never waits for the card index (35k cards): popular keywords come from data/popular.json, today's card
   // from the Worker. The index loads only when a page needs it (card, search, interaction …).
   const ready = !!R, st = IDX ? null : earlyCotd();
+  if (st && navigator.onLine && settings.lang !== 'en' && !(st.loc || {}).hasOwnProperty(settings.lang)) fetchCotd(st);   // German etc. print
   const cd = IDX ? cardOfDay() : (st ? cotdView(st) : {});
   const ci = !IDX ? null : cd.i != null && IDX.cards[cd.i] && IDX.cards[cd.i][0] === cd.name ? cd.i : cardIdx(cd.name);
-  const cardLink = ci != null ? cardHref(ci) : cd.slug ? '/card/' + cd.slug : null, cardName = ci != null ? locName(ci, settings.lang) : cd.name;
+  const cardLink = ci != null ? cardHref(ci) : cd.slug ? '/card/' + cd.slug : null, cardName = ci != null ? locName(ci, settings.lang) : (cd.pname || cd.name);
   const tries = [[settings.ui === 'de' ? 'sonnenring' : 'sol ring', '/search/' + enc(settings.ui === 'de' ? 'sonnenring' : 'sol ring')],
     ['deathtouch + trample', xHref('kw:Deathtouch', 'kw:Trample')], ['702.19b', '/rule/702.19b'], ['kw:ward', '/search/' + enc('kw:ward')], ['command zone', '/search/' + enc('command zone')]];
   const hero = `<section class="hero theme-dark"${cd.art ? ` style="--art:url('${esc(cd.art)}')"` : ''}>
@@ -417,7 +433,7 @@ function pHome() {
       <div class="hsearch"><input id="hq" type="search" placeholder="${esc(t('searchPh'))}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${esc(t('searchPh'))}"><kbd class="qkey">/</kbd></div>
       <p class="tries">${t('home.try')} ${tries.map(([q, h]) => `<a href="${h}">${esc(q)}</a>`).join('')}</p>
       <p class="unoff">${t('home.unofficial')}</p>
-      ${recent.length && IDX ? `<div class="hrecent"><span>${t('home.recent')}</span>${recent.slice(0, 5).map(id => `<a class="chip sm" href="${esc(id)}">${esc(recentLabel(id).label)}</a>`).join('')}</div>` : ''}
+      ${recent.length && R ? `<div class="hrecent"><span>${t('home.recent')}</span>${recent.slice(0, 5).map(id => { let lb; try { lb = recentLabel(id).label; } catch (e) { return ''; } return `<a class="chip sm" href="${esc(id)}">${esc(lb)}</a>`; }).join('')}</div>` : ''}
     </div>${cd.img && cardLink ? `<a class="hcard" href="${cardLink}" aria-label="${esc(t('home.cotd'))}: ${esc(cardName)}"><img src="${esc(cd.img)}" alt="" width="488" height="680" loading="eager"><span>${t('home.cotd')}</span></a>` : ''}</div>
     ${cd.art && cardLink ? `<a class="credit" href="${cardLink}">${t('home.art', { artist: esc(cd.artist), card: esc(cardName) })}</a>` : ''}
   </section>`;
@@ -450,7 +466,9 @@ function pHome() {
     </div>
   </section>` +
     (ci == null && cardLink ? `<section class="cotd"><h2>${t('home.cotd')}</h2><a class="cotd-card" href="${cardLink}">${cd.img ? `<img src="${esc(cd.img)}" alt="" width="488" height="680" loading="lazy">` : `<div class="cotd-ph">§</div>`}
-      <div class="cotd-txt"><b>${esc(cardName)}</b><span class="go">${t('home.cotdGo')} →</span></div></a></section>` : '') +
+      <div class="cotd-txt"><b>${esc(cardName)}</b> ${mana(cd.mana || '')}${cd.type ? `<span class="sub">${esc(cd.type)}</span>` : ''}
+      ${(cd.kws || []).length ? `<span class="chips">${cd.kws.slice(0, 6).map(k => `<span class="chip sm">${esc(kwLabel(k))}</span>`).join('')}</span>` : ''}
+      <span class="go">${t('home.cotdGo')} →</span></div></a></section>` : '') +
     (ci != null ? `<section class="cotd"><h2>${t('home.cotd')}</h2><a class="cotd-card" href="${cardHref(ci)}">${cd.img ? `<img src="${esc(cd.img)}" alt="" width="488" height="680" loading="lazy">` : `<div class="cotd-ph">§</div>`}
       <div class="cotd-txt"><b>${esc(locName(ci, settings.lang))}</b> ${mana(IDX.cards[ci][2])}<span class="sub">${esc(IDX.cards[ci][1])}</span>
       <span class="chips">${cKw.own.concat(cKw.ment).slice(0, 6).map(k => `<span class="chip sm">${esc(kwLabel(k))}</span>`).join('')}${cCx.slice(0, 5).map(id => `<span class="chip sm m">${esc(cName(id))}</span>`).join('')}</span>
@@ -1300,9 +1318,10 @@ async function loadCards() {
   if (r && r.json) return r;
   const json = await loadJSON('data/cards.json'); await tick(); const idx = RB.makeCardIndex(json); return { json, n: idx.n, base: null };
 }
+const safeRender = () => { try { render(); } catch (e) { console.error('Rulebook: render failed', e); } };   // start-up must go on loading data even if one render throws
 (async function start() {
   { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'data/symbols.css'; document.head.appendChild(l); }   // mana symbols: not render-blocking
-  render();
+  safeRender();
   if ('serviceWorker' in navigator) {
     // a new version takes over -> reload once, so nobody keeps running a stale build
     if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!window.__reloading) { window.__reloading = true; location.reload(); } });
@@ -1313,13 +1332,13 @@ async function loadCards() {
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   migrate();
   await Promise.all([loadLocale('en'), loadLocale(settings.ui)]);
-  render();
+  safeRender();
   const [rules, rem, syms, conc, pop] = await Promise.all([loadJSON('data/rules.json'), loadJSON('data/reminders.json').catch(() => ({})), loadJSON('data/symbols.json').catch(() => ({})), loadJSON('data/concepts.json'), loadJSON('data/popular.json').catch(() => [])]);
   SYM = syms; POPULAR = pop;
   R = rules; REM = rem; RB.init(R); RBC.init(conc);
   const extra = {}; Object.keys(REM).forEach(k => Object.keys(REM[k]).forEach(l => { if (REM[k][l].name) extra[REM[k][l].name.toLowerCase()] = k; }));
   RB.buildLinker(extra);
   buildRuleSlugs();
-  render();                                              // everything that doesn't list cards is usable from here
+  safeRender();                                          // everything that doesn't list cards is usable from here
   if (decks.length) (window.requestIdleCallback || setTimeout)(() => ensureCards(), { timeout: 10000 });   // keep saved decks in sync
 })();

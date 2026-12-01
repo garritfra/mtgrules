@@ -11,7 +11,7 @@ class Set_ { constructor(fn) { this.fn = fn; } element(e) { this.fn(e); } }
    Cached at the edge for a week (an hour when Scryfall had nothing), so Scryfall sees ~1 request per card. */
 async function cardImage(name, lang, ctx) {
   const key = new Request(`https://og-cache.invalid/card/${encodeURIComponent(name)}/${lang || 'en'}`), cache = caches.default;
-  try { const hit = await cache.match(key); if (hit) return await hit.json(); } catch (e) { }
+  try { const hit = await cache.match(key); if (hit) { const v = await hit.json(); if (!v || v.art) return v; } } catch (e) { }   // entries cached before art_crop was kept are refreshed
   let out = null;
   try {
     const q = lang ? `/cards/search?unique=prints&order=released&dir=desc&q=${encodeURIComponent(`!"${name}" lang:${lang}`)}` : `/cards/named?exact=${encodeURIComponent(name)}`;
@@ -66,7 +66,7 @@ async function pickCardOfDay(env, url, ctx, day) {
     const sl = pool[(h >>> 0) % pool.length];
     const C = await (await env.ASSETS.fetch(new Request(`${url.origin}/data/seo/cards-${/^[a-z]/.test(sl) ? sl[0] : '0'}.json`))).json(), c = C[sl];
     const img = c && await cardImage(c[0], null, ctx);
-    return img ? { date: day, name: c[0], slug: sl, art: img.art, img: img.normal || img.img, artist: img.artist, oid: img.oid } : null;
+    return img ? { date: day, name: c[0], slug: sl, type: c[1], mana: c[2], kws: c[3] || [], art: img.art, img: img.normal || img.img, artist: img.artist, oid: img.oid } : null;
   } catch (e) { return null; }
 }
 
@@ -100,7 +100,7 @@ export default {
       .on('meta[property="og:url"]', new Set_(e => e.setAttribute('content', canon)))
       .on('head', new Set_(e => {
         if (status !== 200 || m.noindex || url.hostname !== new URL(ORIGIN).hostname) e.append('<meta name="robots" content="noindex">', { html: true });
-        if (cotd) e.append(`<link rel="preload" as="image" href="${esc(cotd.art)}" fetchpriority="high"><meta name="rb-cotd" content="${esc(JSON.stringify(cotd))}">`, { html: true });
+        if (cotd) e.append(`${cotd.art ? `<link rel="preload" as="image" href="${esc(cotd.art)}" fetchpriority="high">` : ''}<meta name="rb-cotd" content="${esc(JSON.stringify(cotd))}">`, { html: true });
         if (m.crumbs && m.crumbs.length > 1) e.append(ld({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: m.crumbs.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: ORIGIN + p })) }), { html: true });
         if (m.term) e.append(ld({ '@context': 'https://schema.org', '@type': 'DefinedTerm', name: m.term, description: m.lead || m.description, url: canon, inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'Magic: The Gathering Comprehensive Rules', url: ORIGIN + '/rules' } }), { html: true });
       }));
