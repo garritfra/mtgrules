@@ -1,6 +1,7 @@
 // Tests for the Cloudflare Worker's page descriptions (worker/seo.js) against the real data in app/data/seo.
 import { readFileSync } from 'node:fs';
 import { describe, sitemap } from '../worker/seo.js';
+await import('../worker/index.js');   // the entry module must at least parse
 const root = new URL('../app', import.meta.url).pathname;
 const env = { ASSETS: { fetch: async req => { const p = new URL(req.url).pathname; try { return new Response(readFileSync(root + p)); } catch (e) { return new Response('nf', { status: 404 }); } } } };
 const d = p => describe(env, new URL('https://mtg.slashdev.space' + p));
