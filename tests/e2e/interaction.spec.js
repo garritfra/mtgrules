@@ -1,7 +1,7 @@
-import { test, expect, en, view, tr } from './fixtures.js';
+import { test, expect, en, view } from './fixtures.js';
 
 test.describe('interaction', () => {
-  test('two keywords: ranked rules, filters, swap', async ({ page }) => {
+  test('two keywords: ranked rules, filters, swap', { tag: '@desktop' }, async ({ page }) => {
     await page.goto('/x/kw:deathtouch/kw:trample');
     const v = view(page);
     await expect(v.getByRole('heading', { name: en['x.ranked'] })).toBeVisible();

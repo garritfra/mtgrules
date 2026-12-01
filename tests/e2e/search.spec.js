@@ -1,7 +1,7 @@
 import { test, expect, en, view, typeSearch } from './fixtures.js';
 
 test.describe('search', () => {
-  test('typing shows keywords, cards, rules and glossary – and never jumps away', async ({ page }) => {
+  test('typing shows keywords, cards, rules and glossary – and never jumps away', { tag: '@desktop' }, async ({ page }) => {
     await typeSearch(page, 'trample');
     await expect(page).toHaveURL('/search/trample');
     const v = view(page);

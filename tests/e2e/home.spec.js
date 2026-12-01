@@ -1,7 +1,7 @@
 import { test, expect, en, view } from './fixtures.js';
 
 test.describe('home', () => {
-  test('shows the search, the examples and everything to browse', async ({ page }) => {
+  test('shows the search, the examples and everything to browse', { tag: '@desktop' }, async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: en.app })).toBeVisible();
     await expect(page.locator('#hq')).toHaveAttribute('placeholder', en.searchPh);
@@ -12,7 +12,7 @@ test.describe('home', () => {
     await expect(view(page).locator('.bchips a').first()).toHaveAttribute('href', /^\/(kw|topic)\//);
   });
 
-  test('card of the day links to a card page', async ({ page }) => {
+  test('card of the day links to a card page', { tag: '@desktop' }, async ({ page }) => {
     // On a first visit the Worker puts today's card into the page (tested in build/check_worker.mjs). Without it,
     // home shows the card once the card index is there – e.g. coming back from a page that loaded it.
     await page.goto('/search/sol');

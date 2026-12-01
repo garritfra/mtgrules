@@ -3,6 +3,7 @@
    title, description, canonical, robots, Open Graph image (card pages: the card from Scryfall), JSON-LD
    and a small static summary with links inside <main> that the app replaces once its data has loaded. */
 import { describe, sitemap, ORIGIN } from './seo.js';
+import { cotdIndex } from '../app/src/lib/cotd.js';   // the same card of the day as the app
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 class Set_ { constructor(fn) { this.fn = fn; } element(e) { this.fn(e); } }
@@ -52,7 +53,7 @@ async function cardShareImage(url, env, ctx) {
   return new Response(null, { status: 302, headers: { location: img.img, 'cache-control': 'no-store' } });
 }
 
-/* Card of the day for the home page: same pool (data/seo/cotd.json) and date hash as app.js cardOfDay(). The Worker
+/* Card of the day for the home page: same pool (data/seo/cotd.json) and date hash as the app (app/src/lib/cotd.js). The Worker
    resolves it once per day (cached), so the hero art can be preloaded and drawn before the app's data arrives. */
 let COTD = null;   // per isolate: { day, value }
 async function cardOfDay(env, url, ctx) {
@@ -65,8 +66,7 @@ async function cardOfDay(env, url, ctx) {
 async function pickCardOfDay(env, url, ctx, day) {
   try {
     const pool = await (await env.ASSETS.fetch(new Request(url.origin + '/data/seo/cotd.json'))).json();
-    let h = 2166136261; for (const ch of day) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-    const sl = pool[(h >>> 0) % pool.length];
+    const sl = pool[cotdIndex(day, pool.length)];
     const C = await (await env.ASSETS.fetch(new Request(`${url.origin}/data/seo/cards-${/^[a-z]/.test(sl) ? sl[0] : '0'}.json`))).json(), c = C[sl];
     const img = c && await cardImage(c[0], null, ctx);
     return img ? { date: day, name: c[0], slug: sl, type: c[1], mana: c[2], kws: c[3] || [], art: img.art, img: img.normal || img.img, artist: img.artist, oid: img.oid } : null;

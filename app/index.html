@@ -35,6 +35,46 @@
 <link rel="preconnect" href="https://cards.scryfall.io" crossorigin>
 <link rel="preconnect" href="https://api.scryfall.com" crossorigin>
 <link rel="stylesheet" href="style.css">
+<!-- modules: preloaded flat, so the import graph doesn't load level by level (written by build/sw_version.js) -->
+<!-- modulepreload:start -->
+<link rel="modulepreload" href="/src/main.js">
+<link rel="modulepreload" href="/src/config.js">
+<link rel="modulepreload" href="/src/cotd.js">
+<link rel="modulepreload" href="/src/data.js">
+<link rel="modulepreload" href="/src/events.js">
+<link rel="modulepreload" href="/src/i18n.js">
+<link rel="modulepreload" href="/src/lib/concepts.js">
+<link rel="modulepreload" href="/src/lib/cotd.js">
+<link rel="modulepreload" href="/src/lib/deck.js">
+<link rel="modulepreload" href="/src/lib/linker.js">
+<link rel="modulepreload" href="/src/lib/rules.js">
+<link rel="modulepreload" href="/src/lib/search.js">
+<link rel="modulepreload" href="/src/links.js">
+<link rel="modulepreload" href="/src/model.js">
+<link rel="modulepreload" href="/src/pages/card.js">
+<link rel="modulepreload" href="/src/pages/decks.js">
+<link rel="modulepreload" href="/src/pages/home.js">
+<link rel="modulepreload" href="/src/pages/index.js">
+<link rel="modulepreload" href="/src/pages/interaction.js">
+<link rel="modulepreload" href="/src/pages/keyword.js">
+<link rel="modulepreload" href="/src/pages/keywords.js">
+<link rel="modulepreload" href="/src/pages/rules.js">
+<link rel="modulepreload" href="/src/pages/search.js">
+<link rel="modulepreload" href="/src/pages/settings.js">
+<link rel="modulepreload" href="/src/pages/topics.js">
+<link rel="modulepreload" href="/src/prefs.js">
+<link rel="modulepreload" href="/src/recent.js">
+<link rel="modulepreload" href="/src/render.js">
+<link rel="modulepreload" href="/src/router.js">
+<link rel="modulepreload" href="/src/scryfall.js">
+<link rel="modulepreload" href="/src/services/decks.js">
+<link rel="modulepreload" href="/src/state.js">
+<link rel="modulepreload" href="/src/store.js">
+<link rel="modulepreload" href="/src/ui/html.js">
+<link rel="modulepreload" href="/src/ui/popover.js">
+<link rel="modulepreload" href="/src/ui/searchbox.js">
+<link rel="modulepreload" href="/src/util.js">
+<!-- modulepreload:end -->
 </head>
 <body>
 <header id="bar">
@@ -51,8 +91,6 @@
 <div id="toast" hidden></div>
 <script async src="https://analytics.slashdev.space/js/pa-lCY650Kv1IO4AKwLVmkJv.js"></script>
 <script defer src="plausible-init.js"></script>
-<script defer src="logic.js"></script>
-<script defer src="concepts.js"></script>
-<script defer src="app.js"></script>
+<script type="module" src="/src/main.js"></script>
 </body>
 </html>

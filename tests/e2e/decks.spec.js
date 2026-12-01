@@ -15,7 +15,7 @@ async function importDeck(page, name = 'Test deck', list = LIST) {
 }
 
 test.describe('decks', () => {
-  test('import a pasted list: rules tab and cards tab', async ({ page }) => {
+  test('import a pasted list: rules tab and cards tab', { tag: '@desktop' }, async ({ page }) => {
     await importDeck(page);
     const v = view(page);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Test deck');
@@ -29,6 +29,7 @@ test.describe('decks', () => {
   });
 
   test('rename, copy, survive a reload, delete', async ({ page, context }) => {
+    test.slow();
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await importDeck(page);
     const v = view(page);

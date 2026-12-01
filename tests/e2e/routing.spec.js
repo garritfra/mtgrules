@@ -1,4 +1,4 @@
-import { test, expect, en, view } from './fixtures.js';
+import { test, expect, en } from './fixtures.js';
 
 test.describe('links and navigation', () => {
   test('old links keep working', async ({ page }) => {

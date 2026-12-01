@@ -1,7 +1,7 @@
 import { test, expect, en, view, tr } from './fixtures.js';
 
 test.describe('card page', () => {
-  test('shows the card, its keywords, rules topics and rulings', async ({ page }) => {
+  test('shows the card, its keywords, rules topics and rulings', { tag: '@desktop' }, async ({ page }) => {
     await page.goto('/card/questing-beast');
     const v = view(page);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Questing Beast');

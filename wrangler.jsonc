@@ -10,7 +10,7 @@
   "compatibility_date": "2026-11-30",
   // Runs before every `wrangler deploy` (also in Cloudflare's Git builds): a failing check aborts the deploy.
   "build": {
-    "command": "node build/test.js && node build/test_concepts.js && node build/check_locales.js && node build/check_css.js && node build/check_worker.mjs && node build/sw_version.js"
+    "command": "node build/sw_version.js && node --test \"tests/unit/*.test.js\""
   },
   // Workers Logs + traces in the dashboard (Worker → Observability). Every invocation is kept (sampling 1 = 100 %);
   // the Worker only runs for page routes, so this stays far below the free plan's daily log allowance.
