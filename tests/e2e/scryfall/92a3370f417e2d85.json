@@ -1,0 +1,14 @@
+{
+ "request": "POST https://api.scryfall.com/cards/collection",
+ "post": "{\"identifiers\":[{\"name\":\"Definitely Not A Card\"}]}",
+ "status": 200,
+ "body": {
+  "object": "list",
+  "not_found": [
+   {
+    "name": "Definitely Not A Card"
+   }
+  ],
+  "data": []
+ }
+}

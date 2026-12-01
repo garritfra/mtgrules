@@ -9,8 +9,7 @@ card types, producing mana, costs, ability types, common actions (search, sacrif
 - `pairs` connect two concepts across two cards (e.g. `mana` × `generic` → 107.4b, 605.3a …). That is what lets
   Sol Ring × Arcane Signet find "generic mana can be paid with any type of mana".
 - `build/build_data.py` computes the concepts for every card (`cx` in cards.json, aligned with `cards`).
-  `app/concepts.js` does the same for cards fetched online and ranks interactions; scores are merged with the keyword ranking.
+  `app/src/lib/concepts.js` does the same for cards fetched online and ranks interactions; scores are merged with the keyword ranking.
 - No rule text is written by us: a concept only selects rule numbers. Topic names are interface labels.
 
-Check after changes: `node build/test_concepts.js` (expected concepts on known cards, card × card top 5, coverage)
-and `node build/test_concepts.js --deck` to eyeball every card of the test deck.
+Check after changes: `npm test` (`tests/unit/concepts.test.js`: expected concepts on known cards, card × card top 5).

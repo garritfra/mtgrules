@@ -5,28 +5,34 @@ on:
   workflow_dispatch:
 
 jobs:
-  test:
+  unit:
+    name: Lint + unit tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with: { node-version: 22, cache: npm }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - name: Syntax
-        run: |
-          for f in app/*.js build/*.js; do node --check "$f"; done
-          python -m py_compile build/*.py
-          for f in app/data/*.json app/locales/*.json app/manifest.json; do python -m json.tool "$f" > /dev/null; done
-      - name: Rules, search, links, deck import
-        run: node build/test.js
-      - name: Rules concepts
-        run: node build/test_concepts.js
-      - name: Translations
-        run: node build/check_locales.js
-      - name: Design system (no raw values outside the tokens)
-        run: node build/check_css.js
-      - name: Worker page descriptions
-        run: node build/check_worker.mjs
-      - name: Service worker version matches app files
+      - run: npm ci
+      - name: Data pipeline scripts compile
+        run: python -m py_compile build/*.py
+      - name: Service worker version up to date
         run: node build/sw_version.js
+      - run: node build/bundle.mjs
+      - run: npm run lint
+      - run: npm test
+
+  e2e:
+    name: End-to-end (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright-traces, path: test-results/, retention-days: 7 }

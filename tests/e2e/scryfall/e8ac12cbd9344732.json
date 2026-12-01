@@ -1,0 +1,739 @@
+{
+ "request": "POST https://api.scryfall.com/cards/collection",
+ "post": "{\"identifiers\":[{\"name\":\"Muldrotha, the Gravetide\"},{\"name\":\"Sol Ring\"},{\"name\":\"Questing Beast\"},{\"name\":\"Llanowar Elves\"},{\"name\":\"Swords to Plowshares\"}]}",
+ "status": 200,
+ "body": {
+  "object": "list",
+  "not_found": [],
+  "data": [
+   {
+    "object": "card",
+    "id": "705b4d97-2f50-47f7-9053-d748f4337553",
+    "oracle_id": "e4625704-1d52-44e4-804f-2f45644d76ac",
+    "multiverse_ids": [],
+    "resource_id": "0D8023FC11CD50E33EF7D42A30A6ED967BA52052DFF6040FCCD0C597FA06971E",
+    "mtgo_id": 146191,
+    "tcgplayer_id": 671275,
+    "cardmarket_id": 865060,
+    "name": "Muldrotha, the Gravetide",
+    "lang": "en",
+    "released_at": "2026-01-23",
+    "uri": "https://api.scryfall.com/cards/705b4d97-2f50-47f7-9053-d748f4337553",
+    "scryfall_uri": "https://scryfall.com/card/ecc/128/muldrotha-the-gravetide?utm_source=api",
+    "layout": "normal",
+    "highres_image": true,
+    "image_status": "highres_scan",
+    "image_updated_at": "2026-07-13T01:02:18Z",
+    "image_uris": {
+     "small": "https://cards.scryfall.io/small/front/7/0/705b4d97-2f50-47f7-9053-d748f4337553.jpg?1783904538",
+     "normal": "https://cards.scryfall.io/normal/front/7/0/705b4d97-2f50-47f7-9053-d748f4337553.jpg?1783904538",
+     "large": "https://cards.scryfall.io/large/front/7/0/705b4d97-2f50-47f7-9053-d748f4337553.jpg?1783904538",
+     "png": "https://cards.scryfall.io/png/front/7/0/705b4d97-2f50-47f7-9053-d748f4337553.png?1783904538",
+     "art_crop": "https://cards.scryfall.io/art_crop/front/7/0/705b4d97-2f50-47f7-9053-d748f4337553.jpg?1783904538",
+     "border_crop": "https://cards.scryfall.io/border_crop/front/7/0/705b4d97-2f50-47f7-9053-d748f4337553.jpg?1783904538",
+     "thumb": "https://cards.scryfall.io/thumb/front/7/0/705b4d97-2f50-47f7-9053-d748f4337553.webp?1783904538",
+     "grid": "https://cards.scryfall.io/grid/front/7/0/705b4d97-2f50-47f7-9053-d748f4337553.webp?1783904538",
+     "display": "https://cards.scryfall.io/display/front/7/0/705b4d97-2f50-47f7-9053-d748f4337553.webp?1783904538",
+     "art": "https://cards.scryfall.io/art/front/7/0/705b4d97-2f50-47f7-9053-d748f4337553.webp?1783904538",
+     "crop": "https://cards.scryfall.io/crop/front/7/0/705b4d97-2f50-47f7-9053-d748f4337553.webp?1783904538",
+     "jpeg": "https://cards.scryfall.io/normal/front/7/0/705b4d97-2f50-47f7-9053-d748f4337553.jpg?1783904538"
+    },
+    "mana_cost": "{3}{B}{G}{U}",
+    "cmc": 6,
+    "type_line": "Legendary Creature — Elemental Avatar",
+    "oracle_text": "During each of your turns, you may play a land and cast a permanent spell of each permanent type from your graveyard. (If a card has multiple permanent types, choose one as you play it.)",
+    "power": "6",
+    "toughness": "6",
+    "colors": [
+     "B",
+     "G",
+     "U"
+    ],
+    "color_identity": [
+     "B",
+     "G",
+     "U"
+    ],
+    "keywords": [],
+    "legalities": {
+     "standard": "legal",
+     "future": "legal",
+     "historic": "legal",
+     "timeless": "legal",
+     "gladiator": "legal",
+     "pioneer": "legal",
+     "modern": "legal",
+     "legacy": "legal",
+     "pauper": "not_legal",
+     "vintage": "legal",
+     "penny": "legal",
+     "commander": "legal",
+     "oathbreaker": "legal",
+     "standardbrawl": "legal",
+     "brawl": "legal",
+     "competitivebrawl": "legal",
+     "alchemy": "legal",
+     "paupercommander": "not_legal",
+     "duel": "legal",
+     "oldschool": "not_legal",
+     "premodern": "not_legal",
+     "predh": "not_legal",
+     "tlr": "not_legal"
+    },
+    "games": [
+     "paper",
+     "mtgo"
+    ],
+    "reserved": false,
+    "game_changer": false,
+    "foil": false,
+    "nonfoil": true,
+    "finishes": [
+     "nonfoil"
+    ],
+    "oversized": false,
+    "promo": false,
+    "reprint": true,
+    "variation": false,
+    "set_id": "805b5a0c-f8bb-4555-86ea-eb9ec36a011a",
+    "set": "ecc",
+    "set_name": "Lorwyn Eclipsed Commander",
+    "set_type": "commander",
+    "set_uri": "https://api.scryfall.com/sets/805b5a0c-f8bb-4555-86ea-eb9ec36a011a",
+    "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aecc&unique=prints",
+    "scryfall_set_uri": "https://scryfall.com/sets/ecc?utm_source=api",
+    "rulings_uri": "https://api.scryfall.com/cards/705b4d97-2f50-47f7-9053-d748f4337553/rulings",
+    "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae4625704-1d52-44e4-804f-2f45644d76ac&unique=prints",
+    "collector_number": "128",
+    "digital": false,
+    "rarity": "mythic",
+    "flavor_text": "\"My child grew from rot and ruin, yet she bloomed.\"\n—Multani",
+    "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+    "artist": "Jason Rainville",
+    "artist_ids": [
+     "6ed7e669-579b-443d-b223-e5cbcb2a7483"
+    ],
+    "illustration_id": "75ae1af1-0f5c-4b11-ab0c-93ca320ac5df",
+    "border_color": "black",
+    "frame": "2015",
+    "frame_effects": [
+     "legendary"
+    ],
+    "security_stamp": "oval",
+    "full_art": false,
+    "textless": false,
+    "booster": false,
+    "story_spotlight": false,
+    "edhrec_rank": 1096,
+    "penny_rank": 8336,
+    "prices": {
+     "usd": "0.84",
+     "usd_foil": null,
+     "usd_etched": null,
+     "eur": "0.90",
+     "eur_foil": null,
+     "tix": "0.03"
+    },
+    "related_uris": {
+     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DMuldrotha%252C%2Bthe%2BGravetide",
+     "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DMuldrotha%252C%2Bthe%2BGravetide",
+     "edhrec": "https://edhrec.com/route/?cc=Muldrotha%2C+the+Gravetide"
+    },
+    "purchase_uris": {
+     "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F671275%3Fpage%3D1",
+     "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=865060&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+     "cardhoarder": "https://www.cardhoarder.com/cards/146191?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+    }
+   },
+   {
+    "object": "card",
+    "id": "fc817e07-c1f3-469f-9cf7-0945dea7400f",
+    "oracle_id": "6ad8011d-3471-4369-9d68-b264cc027487",
+    "multiverse_ids": [],
+    "resource_id": "9B5C1E54BAB8D9CA2E2DBDE6CF82C42963DFC77B6F6DE2D78A64F5A7A25E5944",
+    "mtgo_id": 157216,
+    "tcgplayer_id": 726040,
+    "cardmarket_id": 919617,
+    "name": "Sol Ring",
+    "lang": "en",
+    "released_at": "2026-11-13",
+    "uri": "https://api.scryfall.com/cards/fc817e07-c1f3-469f-9cf7-0945dea7400f",
+    "scryfall_uri": "https://scryfall.com/card/trc/499/sol-ring?utm_source=api",
+    "layout": "normal",
+    "highres_image": true,
+    "image_status": "highres_scan",
+    "image_updated_at": "2026-10-26T13:26:21Z",
+    "image_uris": {
+     "small": "https://cards.scryfall.io/small/front/f/c/fc817e07-c1f3-469f-9cf7-0945dea7400f.jpg?1793021181",
+     "normal": "https://cards.scryfall.io/normal/front/f/c/fc817e07-c1f3-469f-9cf7-0945dea7400f.jpg?1793021181",
+     "large": "https://cards.scryfall.io/large/front/f/c/fc817e07-c1f3-469f-9cf7-0945dea7400f.jpg?1793021181",
+     "png": "https://cards.scryfall.io/png/front/f/c/fc817e07-c1f3-469f-9cf7-0945dea7400f.png?1793021181",
+     "art_crop": "https://cards.scryfall.io/art_crop/front/f/c/fc817e07-c1f3-469f-9cf7-0945dea7400f.jpg?1793021181",
+     "border_crop": "https://cards.scryfall.io/border_crop/front/f/c/fc817e07-c1f3-469f-9cf7-0945dea7400f.jpg?1793021181",
+     "thumb": "https://cards.scryfall.io/thumb/front/f/c/fc817e07-c1f3-469f-9cf7-0945dea7400f.webp?1793021181",
+     "grid": "https://cards.scryfall.io/grid/front/f/c/fc817e07-c1f3-469f-9cf7-0945dea7400f.webp?1793021181",
+     "display": "https://cards.scryfall.io/display/front/f/c/fc817e07-c1f3-469f-9cf7-0945dea7400f.webp?1793021181",
+     "art": "https://cards.scryfall.io/art/front/f/c/fc817e07-c1f3-469f-9cf7-0945dea7400f.webp?1793021181",
+     "crop": "https://cards.scryfall.io/crop/front/f/c/fc817e07-c1f3-469f-9cf7-0945dea7400f.webp?1793021181",
+     "jpeg": "https://cards.scryfall.io/normal/front/f/c/fc817e07-c1f3-469f-9cf7-0945dea7400f.jpg?1793021181"
+    },
+    "mana_cost": "{1}",
+    "cmc": 1,
+    "type_line": "Artifact",
+    "oracle_text": "{T}: Add {C}{C}.",
+    "colors": [],
+    "color_identity": [],
+    "keywords": [],
+    "produced_mana": [
+     "C"
+    ],
+    "legalities": {
+     "standard": "not_legal",
+     "future": "not_legal",
+     "historic": "not_legal",
+     "timeless": "not_legal",
+     "gladiator": "not_legal",
+     "pioneer": "not_legal",
+     "modern": "not_legal",
+     "legacy": "banned",
+     "pauper": "not_legal",
+     "vintage": "restricted",
+     "penny": "not_legal",
+     "commander": "legal",
+     "oathbreaker": "banned",
+     "standardbrawl": "not_legal",
+     "brawl": "not_legal",
+     "competitivebrawl": "not_legal",
+     "alchemy": "not_legal",
+     "paupercommander": "not_legal",
+     "duel": "banned",
+     "oldschool": "not_legal",
+     "premodern": "not_legal",
+     "predh": "legal",
+     "tlr": "banned"
+    },
+    "games": [
+     "paper",
+     "mtgo"
+    ],
+    "reserved": false,
+    "game_changer": false,
+    "foil": true,
+    "nonfoil": true,
+    "finishes": [
+     "nonfoil",
+     "foil"
+    ],
+    "oversized": false,
+    "promo": false,
+    "reprint": true,
+    "variation": false,
+    "set_id": "a38c10be-90b1-4bb9-bd74-46784a751ac3",
+    "set": "trc",
+    "set_name": "Star Trek Commander",
+    "set_type": "commander",
+    "set_uri": "https://api.scryfall.com/sets/a38c10be-90b1-4bb9-bd74-46784a751ac3",
+    "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atrc&unique=prints",
+    "scryfall_set_uri": "https://scryfall.com/sets/trc?utm_source=api",
+    "rulings_uri": "https://api.scryfall.com/cards/fc817e07-c1f3-469f-9cf7-0945dea7400f/rulings",
+    "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A6ad8011d-3471-4369-9d68-b264cc027487&unique=prints",
+    "collector_number": "499",
+    "digital": false,
+    "rarity": "uncommon",
+    "flavor_text": "\"Actually, 'warp core' is a misnomer. It is technically a generator, but it's not a warp field generator. For some reason, 'deuterium/anti-deuterium intermix reactor' never caught on. Funny, right?\"\n—Lieutenant junior grade Sam Rutherford",
+    "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+    "artist": "Hector Ortiz",
+    "artist_ids": [
+     "b12df60b-57df-47d9-8f3e-cfc5fa3b8519"
+    ],
+    "illustration_id": "4b32b23d-5049-4133-bb3f-b3c868420aab",
+    "border_color": "black",
+    "frame": "2015",
+    "full_art": false,
+    "textless": false,
+    "booster": false,
+    "story_spotlight": false,
+    "promo_types": [
+     "surgefoil",
+     "universesbeyond"
+    ],
+    "edhrec_rank": 1,
+    "preview": {
+     "source": "Commander At Home",
+     "source_uri": "https://www.youtube.com/watch?v=2VJq4uR-r4s",
+     "previewed_at": "2026-10-26"
+    },
+    "prices": {
+     "usd": "1.55",
+     "usd_foil": null,
+     "usd_etched": null,
+     "eur": "0.85",
+     "eur_foil": null,
+     "tix": "0.04"
+    },
+    "related_uris": {
+     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSol%2BRing",
+     "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSol%2BRing",
+     "edhrec": "https://edhrec.com/route/?cc=Sol+Ring"
+    },
+    "purchase_uris": {
+     "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F726040%3Fpage%3D1",
+     "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=919617&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+     "cardhoarder": "https://www.cardhoarder.com/cards/157216?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+    }
+   },
+   {
+    "object": "card",
+    "id": "e41cf82d-3213-47ce-a015-6e51a8b07e4f",
+    "oracle_id": "b685757b-521e-4353-a233-97052359723d",
+    "multiverse_ids": [
+     473133
+    ],
+    "mtgo_id": 78482,
+    "arena_id": 70318,
+    "tcgplayer_id": 198763,
+    "cardmarket_id": 399999,
+    "name": "Questing Beast",
+    "lang": "en",
+    "released_at": "2019-10-04",
+    "uri": "https://api.scryfall.com/cards/e41cf82d-3213-47ce-a015-6e51a8b07e4f",
+    "scryfall_uri": "https://scryfall.com/card/eld/171/questing-beast?utm_source=api",
+    "layout": "normal",
+    "highres_image": true,
+    "image_status": "highres_scan",
+    "image_updated_at": "2026-07-13T08:50:04Z",
+    "image_uris": {
+     "small": "https://cards.scryfall.io/small/front/e/4/e41cf82d-3213-47ce-a015-6e51a8b07e4f.jpg?1783932604",
+     "normal": "https://cards.scryfall.io/normal/front/e/4/e41cf82d-3213-47ce-a015-6e51a8b07e4f.jpg?1783932604",
+     "large": "https://cards.scryfall.io/large/front/e/4/e41cf82d-3213-47ce-a015-6e51a8b07e4f.jpg?1783932604",
+     "png": "https://cards.scryfall.io/png/front/e/4/e41cf82d-3213-47ce-a015-6e51a8b07e4f.png?1783932604",
+     "art_crop": "https://cards.scryfall.io/art_crop/front/e/4/e41cf82d-3213-47ce-a015-6e51a8b07e4f.jpg?1783932604",
+     "border_crop": "https://cards.scryfall.io/border_crop/front/e/4/e41cf82d-3213-47ce-a015-6e51a8b07e4f.jpg?1783932604",
+     "thumb": "https://cards.scryfall.io/thumb/front/e/4/e41cf82d-3213-47ce-a015-6e51a8b07e4f.webp?1783932604",
+     "grid": "https://cards.scryfall.io/grid/front/e/4/e41cf82d-3213-47ce-a015-6e51a8b07e4f.webp?1783932604",
+     "display": "https://cards.scryfall.io/display/front/e/4/e41cf82d-3213-47ce-a015-6e51a8b07e4f.webp?1783932604",
+     "art": "https://cards.scryfall.io/art/front/e/4/e41cf82d-3213-47ce-a015-6e51a8b07e4f.webp?1783932604",
+     "crop": "https://cards.scryfall.io/crop/front/e/4/e41cf82d-3213-47ce-a015-6e51a8b07e4f.webp?1783932604",
+     "jpeg": "https://cards.scryfall.io/normal/front/e/4/e41cf82d-3213-47ce-a015-6e51a8b07e4f.jpg?1783932604"
+    },
+    "mana_cost": "{2}{G}{G}",
+    "cmc": 4,
+    "type_line": "Legendary Creature — Beast",
+    "oracle_text": "Vigilance, deathtouch, haste\nQuesting Beast can't be blocked by creatures with power 2 or less.\nCombat damage that would be dealt by creatures you control can't be prevented.\nWhenever Questing Beast deals combat damage to an opponent, it deals that much damage to target planeswalker that player controls.",
+    "power": "4",
+    "toughness": "4",
+    "colors": [
+     "G"
+    ],
+    "color_identity": [
+     "G"
+    ],
+    "keywords": [
+     "Vigilance",
+     "Haste",
+     "Deathtouch"
+    ],
+    "legalities": {
+     "standard": "not_legal",
+     "future": "not_legal",
+     "historic": "legal",
+     "timeless": "legal",
+     "gladiator": "legal",
+     "pioneer": "legal",
+     "modern": "legal",
+     "legacy": "legal",
+     "pauper": "not_legal",
+     "vintage": "legal",
+     "penny": "not_legal",
+     "commander": "legal",
+     "oathbreaker": "legal",
+     "standardbrawl": "not_legal",
+     "brawl": "legal",
+     "competitivebrawl": "legal",
+     "alchemy": "not_legal",
+     "paupercommander": "not_legal",
+     "duel": "legal",
+     "oldschool": "not_legal",
+     "premodern": "not_legal",
+     "predh": "not_legal",
+     "tlr": "not_legal"
+    },
+    "games": [
+     "arena",
+     "paper",
+     "mtgo"
+    ],
+    "reserved": false,
+    "game_changer": false,
+    "foil": true,
+    "nonfoil": true,
+    "finishes": [
+     "nonfoil",
+     "foil"
+    ],
+    "oversized": false,
+    "promo": false,
+    "reprint": false,
+    "variation": false,
+    "set_id": "a90a7b2f-9dd8-4fc7-9f7d-8ea2797ec782",
+    "set": "eld",
+    "set_name": "Throne of Eldraine",
+    "set_type": "expansion",
+    "set_uri": "https://api.scryfall.com/sets/a90a7b2f-9dd8-4fc7-9f7d-8ea2797ec782",
+    "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aeld&unique=prints",
+    "scryfall_set_uri": "https://scryfall.com/sets/eld?utm_source=api",
+    "rulings_uri": "https://api.scryfall.com/cards/e41cf82d-3213-47ce-a015-6e51a8b07e4f/rulings",
+    "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ab685757b-521e-4353-a233-97052359723d&unique=prints",
+    "collector_number": "171",
+    "digital": false,
+    "rarity": "mythic",
+    "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+    "artist": "Igor Kieryluk",
+    "artist_ids": [
+     "9c3e9d17-509f-485c-9360-46d897ce716b"
+    ],
+    "illustration_id": "c2a364d0-6c5b-4be6-8231-0c5f501fb917",
+    "border_color": "black",
+    "frame": "2015",
+    "frame_effects": [
+     "legendary"
+    ],
+    "security_stamp": "oval",
+    "full_art": false,
+    "textless": false,
+    "booster": true,
+    "story_spotlight": false,
+    "edhrec_rank": 2697,
+    "preview": {
+     "source": "Sean Plott (Day9TV)",
+     "source_uri": "https://twitter.com/day9tv/status/1171090892201086976?s=21",
+     "previewed_at": "2019-09-09"
+    },
+    "prices": {
+     "usd": "3.25",
+     "usd_foil": "4.95",
+     "usd_etched": null,
+     "eur": "3.21",
+     "eur_foil": "4.45",
+     "tix": "0.09"
+    },
+    "related_uris": {
+     "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=473133&printed=false",
+     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DQuesting%2BBeast",
+     "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DQuesting%2BBeast",
+     "edhrec": "https://edhrec.com/route/?cc=Questing+Beast"
+    },
+    "purchase_uris": {
+     "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F198763%3Fpage%3D1",
+     "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=399999&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+     "cardhoarder": "https://www.cardhoarder.com/cards/78482?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+    }
+   },
+   {
+    "object": "card",
+    "id": "6a0b230b-d391-4998-a3f7-7b158a0ec2cd",
+    "oracle_id": "68954295-54e3-4303-a6bc-fc4547a4e3a3",
+    "multiverse_ids": [
+     679969
+    ],
+    "resource_id": "D00B4F842FCC6E2C5B34FAF2DE521F86415C7AF9BEB889551FB9EA7DE606822F",
+    "mtgo_id": 133480,
+    "arena_id": 93940,
+    "tcgplayer_id": 557921,
+    "cardmarket_id": 795132,
+    "name": "Llanowar Elves",
+    "lang": "en",
+    "released_at": "2024-11-15",
+    "uri": "https://api.scryfall.com/cards/6a0b230b-d391-4998-a3f7-7b158a0ec2cd",
+    "scryfall_uri": "https://scryfall.com/card/fdn/227/llanowar-elves?utm_source=api",
+    "layout": "normal",
+    "highres_image": true,
+    "image_status": "highres_scan",
+    "image_updated_at": "2026-07-13T02:17:37Z",
+    "image_uris": {
+     "small": "https://cards.scryfall.io/small/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.jpg?1783909057",
+     "normal": "https://cards.scryfall.io/normal/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.jpg?1783909057",
+     "large": "https://cards.scryfall.io/large/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.jpg?1783909057",
+     "png": "https://cards.scryfall.io/png/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.png?1783909057",
+     "art_crop": "https://cards.scryfall.io/art_crop/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.jpg?1783909057",
+     "border_crop": "https://cards.scryfall.io/border_crop/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.jpg?1783909057",
+     "thumb": "https://cards.scryfall.io/thumb/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.webp?1783909057",
+     "grid": "https://cards.scryfall.io/grid/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.webp?1783909057",
+     "display": "https://cards.scryfall.io/display/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.webp?1783909057",
+     "art": "https://cards.scryfall.io/art/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.webp?1783909057",
+     "crop": "https://cards.scryfall.io/crop/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.webp?1783909057",
+     "jpeg": "https://cards.scryfall.io/normal/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.jpg?1783909057"
+    },
+    "mana_cost": "{G}",
+    "cmc": 1,
+    "type_line": "Creature — Elf Druid",
+    "oracle_text": "{T}: Add {G}.",
+    "power": "1",
+    "toughness": "1",
+    "colors": [
+     "G"
+    ],
+    "color_identity": [
+     "G"
+    ],
+    "keywords": [],
+    "produced_mana": [
+     "G"
+    ],
+    "all_parts": [
+     {
+      "object": "related_card",
+      "id": "11bd6cef-f887-4b07-a957-4c53cb3c9c87",
+      "component": "combo_piece",
+      "name": "Llanowar Elves",
+      "type_line": "Creature — Elf Druid",
+      "uri": "https://api.scryfall.com/cards/11bd6cef-f887-4b07-a957-4c53cb3c9c87"
+     },
+     {
+      "object": "related_card",
+      "id": "8ef95e7a-9f07-41f8-908b-2df93e03d391",
+      "component": "combo_piece",
+      "name": "Marwyn's Kindred",
+      "type_line": "Sorcery",
+      "uri": "https://api.scryfall.com/cards/8ef95e7a-9f07-41f8-908b-2df93e03d391"
+     }
+    ],
+    "legalities": {
+     "standard": "legal",
+     "future": "legal",
+     "historic": "legal",
+     "timeless": "legal",
+     "gladiator": "legal",
+     "pioneer": "legal",
+     "modern": "legal",
+     "legacy": "legal",
+     "pauper": "legal",
+     "vintage": "legal",
+     "penny": "not_legal",
+     "commander": "legal",
+     "oathbreaker": "legal",
+     "standardbrawl": "legal",
+     "brawl": "legal",
+     "competitivebrawl": "legal",
+     "alchemy": "legal",
+     "paupercommander": "legal",
+     "duel": "legal",
+     "oldschool": "not_legal",
+     "premodern": "legal",
+     "predh": "legal",
+     "tlr": "legal"
+    },
+    "games": [
+     "paper",
+     "arena",
+     "mtgo"
+    ],
+    "reserved": false,
+    "game_changer": false,
+    "foil": true,
+    "nonfoil": true,
+    "finishes": [
+     "nonfoil",
+     "foil"
+    ],
+    "oversized": false,
+    "promo": false,
+    "reprint": true,
+    "variation": false,
+    "set_id": "a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+    "set": "fdn",
+    "set_name": "Foundations",
+    "set_type": "core",
+    "set_uri": "https://api.scryfall.com/sets/a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+    "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afdn&unique=prints",
+    "scryfall_set_uri": "https://scryfall.com/sets/fdn?utm_source=api",
+    "rulings_uri": "https://api.scryfall.com/cards/6a0b230b-d391-4998-a3f7-7b158a0ec2cd/rulings",
+    "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A68954295-54e3-4303-a6bc-fc4547a4e3a3&unique=prints",
+    "collector_number": "227",
+    "digital": false,
+    "rarity": "common",
+    "flavor_text": "The elves of the Llanowar forest have defended it for generations. It is their sacred duty to keep outside influences from corrupting their ancestral home.",
+    "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+    "artist": "Kev Walker",
+    "artist_ids": [
+     "f366a0ee-a0cd-466d-ba6a-90058c7a31a6"
+    ],
+    "illustration_id": "96ffb0f9-113f-4fff-a45f-69cbb8d60890",
+    "border_color": "black",
+    "frame": "2015",
+    "full_art": false,
+    "textless": false,
+    "booster": true,
+    "story_spotlight": false,
+    "promo_types": [
+     "beginnerbox",
+     "startercollection"
+    ],
+    "edhrec_rank": 54,
+    "penny_rank": 290,
+    "preview": {
+     "source": "Wizards of the Coast",
+     "source_uri": "https://twitter.com/wizards_magic/status/1806644973263302981",
+     "previewed_at": "2024-06-28"
+    },
+    "prices": {
+     "usd": "0.22",
+     "usd_foil": "0.70",
+     "usd_etched": null,
+     "eur": "0.24",
+     "eur_foil": "0.70",
+     "tix": "0.03"
+    },
+    "related_uris": {
+     "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=679969&printed=false",
+     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DLlanowar%2BElves",
+     "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DLlanowar%2BElves",
+     "edhrec": "https://edhrec.com/route/?cc=Llanowar+Elves"
+    },
+    "purchase_uris": {
+     "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F557921%3Fpage%3D1",
+     "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=795132&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+     "cardhoarder": "https://www.cardhoarder.com/cards/133480?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+    }
+   },
+   {
+    "object": "card",
+    "id": "4645eebf-c9fc-4ee7-b646-61dc1205b4b0",
+    "oracle_id": "b1544f21-7e98-461b-aed5-e748b0168c52",
+    "multiverse_ids": [],
+    "resource_id": "6B93F26CBDB4063F9CCCBE370D8ED66DBB5D589FEBE800998F2293797B82BCDE",
+    "mtgo_id": 157076,
+    "tcgplayer_id": 726336,
+    "cardmarket_id": 920679,
+    "name": "Swords to Plowshares",
+    "lang": "en",
+    "released_at": "2026-11-13",
+    "uri": "https://api.scryfall.com/cards/4645eebf-c9fc-4ee7-b646-61dc1205b4b0",
+    "scryfall_uri": "https://scryfall.com/card/trc/429/swords-to-plowshares?utm_source=api",
+    "layout": "normal",
+    "highres_image": true,
+    "image_status": "highres_scan",
+    "image_updated_at": "2026-10-27T14:37:41Z",
+    "image_uris": {
+     "small": "https://cards.scryfall.io/small/front/4/6/4645eebf-c9fc-4ee7-b646-61dc1205b4b0.jpg?1793111861",
+     "normal": "https://cards.scryfall.io/normal/front/4/6/4645eebf-c9fc-4ee7-b646-61dc1205b4b0.jpg?1793111861",
+     "large": "https://cards.scryfall.io/large/front/4/6/4645eebf-c9fc-4ee7-b646-61dc1205b4b0.jpg?1793111861",
+     "png": "https://cards.scryfall.io/png/front/4/6/4645eebf-c9fc-4ee7-b646-61dc1205b4b0.png?1793111861",
+     "art_crop": "https://cards.scryfall.io/art_crop/front/4/6/4645eebf-c9fc-4ee7-b646-61dc1205b4b0.jpg?1793111861",
+     "border_crop": "https://cards.scryfall.io/border_crop/front/4/6/4645eebf-c9fc-4ee7-b646-61dc1205b4b0.jpg?1793111861",
+     "thumb": "https://cards.scryfall.io/thumb/front/4/6/4645eebf-c9fc-4ee7-b646-61dc1205b4b0.webp?1793111861",
+     "grid": "https://cards.scryfall.io/grid/front/4/6/4645eebf-c9fc-4ee7-b646-61dc1205b4b0.webp?1793111861",
+     "display": "https://cards.scryfall.io/display/front/4/6/4645eebf-c9fc-4ee7-b646-61dc1205b4b0.webp?1793111861",
+     "art": "https://cards.scryfall.io/art/front/4/6/4645eebf-c9fc-4ee7-b646-61dc1205b4b0.webp?1793111861",
+     "crop": "https://cards.scryfall.io/crop/front/4/6/4645eebf-c9fc-4ee7-b646-61dc1205b4b0.webp?1793111861",
+     "jpeg": "https://cards.scryfall.io/normal/front/4/6/4645eebf-c9fc-4ee7-b646-61dc1205b4b0.jpg?1793111861"
+    },
+    "mana_cost": "{W}",
+    "cmc": 1,
+    "type_line": "Instant",
+    "oracle_text": "Exile target creature. Its controller gains life equal to its power.",
+    "colors": [
+     "W"
+    ],
+    "color_identity": [
+     "W"
+    ],
+    "keywords": [],
+    "legalities": {
+     "standard": "not_legal",
+     "future": "not_legal",
+     "historic": "banned",
+     "timeless": "legal",
+     "gladiator": "legal",
+     "pioneer": "not_legal",
+     "modern": "not_legal",
+     "legacy": "legal",
+     "pauper": "not_legal",
+     "vintage": "legal",
+     "penny": "not_legal",
+     "commander": "legal",
+     "oathbreaker": "legal",
+     "standardbrawl": "not_legal",
+     "brawl": "legal",
+     "competitivebrawl": "legal",
+     "alchemy": "not_legal",
+     "paupercommander": "not_legal",
+     "duel": "legal",
+     "oldschool": "not_legal",
+     "premodern": "legal",
+     "predh": "legal",
+     "tlr": "legal"
+    },
+    "games": [
+     "paper",
+     "mtgo"
+    ],
+    "reserved": false,
+    "game_changer": false,
+    "foil": true,
+    "nonfoil": true,
+    "finishes": [
+     "nonfoil",
+     "foil"
+    ],
+    "oversized": false,
+    "promo": false,
+    "reprint": true,
+    "variation": false,
+    "set_id": "a38c10be-90b1-4bb9-bd74-46784a751ac3",
+    "set": "trc",
+    "set_name": "Star Trek Commander",
+    "set_type": "commander",
+    "set_uri": "https://api.scryfall.com/sets/a38c10be-90b1-4bb9-bd74-46784a751ac3",
+    "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atrc&unique=prints",
+    "scryfall_set_uri": "https://scryfall.com/sets/trc?utm_source=api",
+    "rulings_uri": "https://api.scryfall.com/cards/4645eebf-c9fc-4ee7-b646-61dc1205b4b0/rulings",
+    "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ab1544f21-7e98-461b-aed5-e748b0168c52&unique=prints",
+    "collector_number": "429",
+    "digital": false,
+    "rarity": "uncommon",
+    "flavor_text": "\"It is possible to commit no mistakes and still lose. That is not a weakness. That is life.\"",
+    "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+    "artist": "Pablo Mendoza",
+    "artist_ids": [
+     "57f8d135-42e9-46e2-bb00-eff941b3152b"
+    ],
+    "illustration_id": "4683a9c0-08b9-42c3-a282-1a7bd0a62763",
+    "border_color": "black",
+    "frame": "2015",
+    "full_art": false,
+    "textless": false,
+    "booster": false,
+    "story_spotlight": false,
+    "promo_types": [
+     "surgefoil",
+     "universesbeyond"
+    ],
+    "edhrec_rank": 11,
+    "preview": {
+     "source": "LoadingReadyRun",
+     "source_uri": "https://www.youtube.com/watch?v=lI6pzIWFViA",
+     "previewed_at": "2026-10-27"
+    },
+    "prices": {
+     "usd": "1.40",
+     "usd_foil": null,
+     "usd_etched": null,
+     "eur": "1.66",
+     "eur_foil": null,
+     "tix": "0.02"
+    },
+    "related_uris": {
+     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSwords%2Bto%2BPlowshares",
+     "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSwords%2Bto%2BPlowshares",
+     "edhrec": "https://edhrec.com/route/?cc=Swords+to+Plowshares"
+    },
+    "purchase_uris": {
+     "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F726336%3Fpage%3D1",
+     "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=920679&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+     "cardhoarder": "https://www.cardhoarder.com/cards/157076?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+    }
+   }
+  ]
+ }
+}

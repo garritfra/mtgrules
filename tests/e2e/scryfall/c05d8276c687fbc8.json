@@ -1,0 +1,38 @@
+{
+ "request": "GET https://api.scryfall.com/cards/e41cf82d-3213-47ce-a015-6e51a8b07e4f/rulings",
+ "status": 200,
+ "body": {
+  "object": "list",
+  "has_more": false,
+  "data": [
+   {
+    "object": "ruling",
+    "oracle_id": "b685757b-521e-4353-a233-97052359723d",
+    "source": "wotc",
+    "published_at": "2019-10-04",
+    "comment": "Once a creature with power 3 or greater has blocked this creature, changing the power of the blocking creature won't cause this creature to become unblocked."
+   },
+   {
+    "object": "ruling",
+    "oracle_id": "b685757b-521e-4353-a233-97052359723d",
+    "source": "wotc",
+    "published_at": "2019-10-04",
+    "comment": "Questing Beast only stops combat damage from being prevented by effects that specifically use the word “prevent.”"
+   },
+   {
+    "object": "ruling",
+    "oracle_id": "b685757b-521e-4353-a233-97052359723d",
+    "source": "wotc",
+    "published_at": "2019-10-04",
+    "comment": "The damage Questing Beast deals to the target planeswalker as its last ability resolves isn't combat damage."
+   },
+   {
+    "object": "ruling",
+    "oracle_id": "b685757b-521e-4353-a233-97052359723d",
+    "source": "wotc",
+    "published_at": "2019-10-04",
+    "comment": "If the opponent dealt damage controls no planeswalkers, Questing Beast's last ability simply does nothing."
+   }
+  ]
+ }
+}

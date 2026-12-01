@@ -1,0 +1,45 @@
+{
+ "request": "GET https://api.scryfall.com/cards/998b86f3-e53f-4ebb-b111-6f14577fded1/rulings",
+ "status": 200,
+ "body": {
+  "object": "list",
+  "has_more": false,
+  "data": [
+   {
+    "object": "ruling",
+    "oracle_id": "55123455-d435-46d4-b0cd-0c1614343be2",
+    "source": "wotc",
+    "published_at": "2011-09-22",
+    "comment": "You can't choose to exile just one creature card."
+   },
+   {
+    "object": "ruling",
+    "oracle_id": "55123455-d435-46d4-b0cd-0c1614343be2",
+    "source": "wotc",
+    "published_at": "2011-09-22",
+    "comment": "The two creature cards may come from the same graveyard or different graveyards."
+   },
+   {
+    "object": "ruling",
+    "oracle_id": "55123455-d435-46d4-b0cd-0c1614343be2",
+    "source": "wotc",
+    "published_at": "2011-09-22",
+    "comment": "You choose which one The Mimeoplasm is copying and which one determines how many +1/+1 counters are placed on The Mimeoplasm as The Mimeoplasm enters."
+   },
+   {
+    "object": "ruling",
+    "oracle_id": "55123455-d435-46d4-b0cd-0c1614343be2",
+    "source": "wotc",
+    "published_at": "2011-09-22",
+    "comment": "Treat The Mimeoplasm as though it were the creature card it's copying entering the battlefield. Any \"As [this card] enters,\" \"[This card] enters with,\" and \"When [this card] enters\" abilities of that creature card will work."
+   },
+   {
+    "object": "ruling",
+    "oracle_id": "55123455-d435-46d4-b0cd-0c1614343be2",
+    "source": "wotc",
+    "published_at": "2011-09-22",
+    "comment": "Specifically, if The Mimeoplasm as a copy of a creature card that enters the battlefield with a number of +1/+1 counters, The Mimeoplasm will enter with those +1/+1 counters and +1/+1 counters equal to the power of the other exiled card."
+   }
+  ]
+ }
+}

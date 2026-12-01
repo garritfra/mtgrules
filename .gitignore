@@ -10,3 +10,9 @@ __pycache__/
 .wrangler/
 .dev.vars
 docs/screenshots/.*.ttf
+test-results/
+playwright-report/
+app/app.js
+app/app.js.map
+app/cards-worker.js
+app/cards-worker.js.map

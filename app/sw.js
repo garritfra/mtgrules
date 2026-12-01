@@ -1,8 +1,30 @@
 /* Rulebook service worker: shell + core data offline, extra languages and card images cached on first use */
-const V = 'rb-9d9a0b34cb';
-const SHELL = ['./', 'index.html', 'app.js', 'logic.js', 'concepts.js', 'cards-worker.js', 'data/concepts.json', 'style.css', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png',
-  'data/rules.json', 'data/reminders.json', 'data/cards.json', 'data/names-de.json', 'data/symbols.css', 'data/symbols.json', 'data/popular.json',
-  'locales/en.json', 'locales/de.json', 'fonts/serif.woff2', 'fonts/serif-italic.woff2', 'fonts/sans.woff2'];
+const V = 'rb-016993a3df';
+const SHELL = [
+  './',
+  'index.html',
+  'app.js',
+  'cards-worker.js',
+  'plausible-init.js',
+  'style.css',
+  'manifest.json',
+  'icon.svg',
+  'icon-192.png',
+  'icon-512.png',
+  'data/rules.json',
+  'data/reminders.json',
+  'data/cards.json',
+  'data/names-de.json',
+  'data/concepts.json',
+  'data/symbols.css',
+  'data/symbols.json',
+  'data/popular.json',
+  'locales/en.json',
+  'locales/de.json',
+  'fonts/serif.woff2',
+  'fonts/serif-italic.woff2',
+  'fonts/sans.woff2',
+];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== 'rb-img').map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -18,7 +40,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   // page loads (/kw/ward, /card/sol-ring …) all get the app shell, so every page works offline
-  if (e.request.mode === 'navigate' && u.origin === location.origin && !/\.[a-z0-9]+$/i.test(u.pathname)) {
+  if (e.request.mode === 'navigate' && u.origin === location.origin) {   // (not by file extension: /rule/702.19b is a page)
     e.respondWith(caches.open(V).then(async c => {
       try { const r = await fetch(e.request); if (r.ok || r.status === 404) return r; } catch (err) { }
       return (await c.match('index.html')) || (await c.match('./')) || fetch(e.request);

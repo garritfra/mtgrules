@@ -35,6 +35,7 @@
 <link rel="preconnect" href="https://cards.scryfall.io" crossorigin>
 <link rel="preconnect" href="https://api.scryfall.com" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="/app.js">
 </head>
 <body>
 <header id="bar">
@@ -51,8 +52,6 @@
 <div id="toast" hidden></div>
 <script async src="https://analytics.slashdev.space/js/pa-lCY650Kv1IO4AKwLVmkJv.js"></script>
 <script defer src="plausible-init.js"></script>
-<script defer src="logic.js"></script>
-<script defer src="concepts.js"></script>
-<script defer src="app.js"></script>
+<script type="module" src="/app.js"></script>
 </body>
 </html>

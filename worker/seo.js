@@ -1,4 +1,4 @@
-/* Page descriptions for the Worker (index.js). Pure functions over app/data/seo/*.json, tested by build/check_worker.mjs.
+/* Page descriptions for the Worker (index.js). Pure functions over app/data/seo/*.json, tested by tests/unit/worker.test.js.
    Rulebook – Cloudflare Worker in front of the static app (app/ is served as static assets).
    Only HTML page routes run through here (see run_worker_first in wrangler.jsonc). For those it serves the
    normal app shell (index.html) but fills in what search engines and link previews need:
@@ -6,6 +6,8 @@
    static summary inside <main> that the app replaces once it has loaded.
    It also serves /sitemap.xml and 301-redirects old "#/…"-style names to their canonical slug.
    Data: app/data/seo/*.json (build/build_seo.py), official text only. No other logic, no storage. */
+
+import { slug } from '../app/src/lib/search.js';   // the same slugs as the app
 
 const SITE = 'Rulebook';
 export const ORIGIN = 'https://mtg.slashdev.space';   // canonical host, also on *.workers.dev and previews
@@ -15,7 +17,6 @@ async function data(env, origin, path) {
   const v = await cache[path]; if (v == null) delete cache[path]; return v;
 }
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const slug = s => String(s || '').toLowerCase().replace(/æ/g, 'ae').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/['’`´]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const dec = s => { try { return decodeURIComponent(s); } catch (e) { return s; } };
 const plain = s => String(s || '').replace(/\{([^}]+)\}/g, '{$1}');
 const shard = sl => { const c = sl[0] || '0'; return c >= 'a' && c <= 'z' ? c : '0'; };
