@@ -1,16 +1,16 @@
 /* Regelbuch v2 – Regeldatenbank mit Karten. Statische PWA, keine Backend-Logik.
-   Pages: #/  #/search/<q>  #/card/<name>[/<lang>]  #/kw/<name>  #/rule/<n>  #/gl/<term>
-           #/x/<a>/<b> (Interaktion)  #/rules[/<chapter>[/<rule>]]  #/topics  #/topic/<id>  #/keywords  #/decks  #/deck/<id>  #/import  #/settings
+   Pages: /  /search/<q>  /card/<name>[/<lang>]  /kw/<name>  /rule/<n>  /gl/<term>
+           /x/<a>/<b> (Interaktion)  /rules[/<chapter>[/<rule>]]  /topics  /topic/<id>  /keywords  /decks  /deck/<id>  /import  /settings
    Interface text lives in locales/<code>.json (see docs/I18N.md). Rules text is always English (CR). */
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.13.0';
+const VERSION = '2.14.0';
 const REPO = 'https://github.com/garritfra/mtgrules';
 const COFFEE = 'https://buymeacoffee.com/garrit';
 const AUTHOR = '<a href="https://garrit.xyz" target="_blank" rel="noopener">Garrit Franke</a>';
 const coffeeBtn = () => `<a class="coffee" href="${COFFEE}" target="_blank" rel="noopener"><span aria-hidden="true">☕</span> ${t('coffee.btn')}</a>`;
-/* Link scheme for generated links. 'slug' = #/card/lava-axe, 'name' = #/card/Lava%20Axe (v0.3 and older).
+/* Link scheme for generated links. 'slug' = /card/lava-axe, 'name' = /card/Lava%20Axe (v0.3 and older).
    Both forms are always understood, so switching never breaks shared links. */
 const LINKS = 'slug';
 /* interface languages: add locales/<code>.json and one entry here */
@@ -40,7 +40,7 @@ const settings = {
 let decks = LS.get('decks', []);
 let cache = LS.get('cards', {});          // lower(EN name) -> card details
 Object.values(cache).forEach(c => { if (c) delete c._rl; });   // in-flight marker persisted by v2.6 (caused a freeze)
-let recent = LS.get('recent', []).filter(r => typeof r === 'string' || (r && r.id)).map(r => typeof r === 'string' ? r : r.id);
+let recent = LS.get('recent', []).filter(r => typeof r === 'string' || (r && r.id)).map(r => typeof r === 'string' ? r : r.id).map(r => r.replace(/^#\//, '/'));
 const saveCache = () => {
   const keys = Object.keys(cache);
   if (keys.length > 600) {                // keep deck cards, drop oldest others
@@ -94,7 +94,7 @@ let ABILITY_WORDS = [];
 /* rules concepts (concepts.js + data/concepts.json) */
 const CG = ['type', 'mana', 'cost', 'ability', 'action', 'variant'];
 const cName = id => { const c = RBC.get(id); return c ? (c.name[settings.ui] || c.name.en) : id; };
-const topicHref = id => '#/topic/' + id;
+const topicHref = id => '/topic/' + id;
 function cardConcepts(i, c) {
   if (i != null && IDX.cx && IDX.cx[i]) return IDX.cx[i].map(k => RBC.list[k] && RBC.list[k].id).filter(Boolean);
   if (c) return RBC.detect(c.faces.map(f => f.oracle).join('\n'), c.faces.map(f => f.type).join(' // '), c.faces.map(f => f.mana).join(' // '));
@@ -126,7 +126,7 @@ function L(text, opts) {
 function ruleHTML(n, o = {}) {
   const parts = R.rules[n].split('\n');
   const head = (/^\d{3}(\.\d+)?$/.test(n)) && parts[0].length < 60 && !/\.$/.test(parts[0]);
-  return `<div class="rule${head ? ' h' : ''}${o.focus ? ' focus' : ''}" id="r-${n}" lang="en"><a class="num" href="#/rule/${n}">${n}</a>${L(parts[0], { self: o.self, rules: true })}${parts.slice(1).map(p => `<span class="ex">${L(p, { self: o.self, rules: true })}</span>`).join('')}</div>`;
+  return `<div class="rule${head ? ' h' : ''}${o.focus ? ' focus' : ''}" id="r-${n}" lang="en"><a class="num" href="/rule/${n}">${n}</a>${L(parts[0], { self: o.self, rules: true })}${parts.slice(1).map(p => `<span class="ex">${L(p, { self: o.self, rules: true })}</span>`).join('')}</div>`;
 }
 const kindLabel = kw => kw ? t(kw.kind === 'action' ? 'kind.action' : 'kind.ability') : t('kind.aw');
 let lastReq = 0;
@@ -233,15 +233,15 @@ function cardParam(en) {        // EN name or index row
 }
 function kwParam(k) { return slugMode() && KWSLUG.get(RB.slug(k)) === k ? RB.slug(k) : enc(k); }
 function glParam(g) { return slugMode() && GLSLUG.get(RB.slug(g)) === g ? RB.slug(g) : enc(g); }
-const cardHref = (en, lang) => '#/card/' + cardParam(en) + (lang ? '/' + lang : '');
-const kwHref = k => '#/kw/' + kwParam(k);
-const glHref = g => '#/gl/' + glParam(g);
+const cardHref = (en, lang) => '/card/' + cardParam(en) + (lang ? '/' + lang : '');
+const kwHref = k => '/kw/' + kwParam(k);
+const glHref = g => '/gl/' + glParam(g);
 function idParam(id) {          // thing id ('card:Lava Axe') -> URL segment
   if (!slugMode()) return enc(id);
   const [ty, ...r] = id.split(':'), v = r.join(':');
   return ty + ':' + (ty === 'card' ? cardParam(v) : ty === 'kw' ? kwParam(v) : enc(v));
 }
-const xHref = (a, b) => '#/x/' + [a, b].filter(Boolean).map(idParam).join('/');
+const xHref = (a, b) => '/x/' + [a, b].filter(Boolean).map(idParam).join('/');
 function resolveCard(p) { if (SLUG2I && SLUG2I.has(p)) return IDX.cards[SLUG2I.get(p)][0]; return p; }
 function resolveKw(p) { return (KWSLUG && (KWSLUG.get(p) || KWSLUG.get(RB.slug(p)))) || p; }
 function resolveGl(p) { return (GLSLUG && (GLSLUG.get(p) || GLSLUG.get(RB.slug(p)))) || p; }
@@ -263,11 +263,11 @@ let route = { p: 'home' };
 /* route names are English; the German ones from v2.x still work and get rewritten */
 const ALIAS = { suche: 'search', regeln: 'rules', themen: 'topics', einstellungen: 'settings' };
 function aliasFix(h) {
-  const m = /^#\/([^/]+)(.*)$/.exec(h || ''); if (!m || !ALIAS[m[1]]) return null;
-  return '#/' + ALIAS[m[1]] + m[2].replace(/^\/glossar(?=$|\/)/, '/glossary').replace(/^(\/[^/]+)\/(regeln|karten)$/, (x, id, tb) => id + '/' + (tb === 'regeln' ? 'rules' : 'cards'));
+  const m = /^#?\/([^/]+)(.*)$/.exec(h || ''); if (!m || !ALIAS[m[1]]) return null;
+  return '/' + ALIAS[m[1]] + m[2].replace(/^\/glossar(?=$|\/)/, '/glossary').replace(/^(\/[^/]+)\/(regeln|karten)$/, (x, id, tb) => id + '/' + (tb === 'regeln' ? 'rules' : 'cards'));
 }
 function parse(h) {
-  const s = h.replace(/^#\/?/, '').split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
+  const s = h.replace(/^#?\/?/, '').split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
   const p = ALIAS[s[0]] || s[0] || 'home';
   switch (p) {
     case 'search': return { p: 'search', q: s.slice(1).join('/') };
@@ -285,13 +285,18 @@ function parse(h) {
     default: return { p: 'home' };
   }
 }
-function go(hash, replace) {
+/* Real paths (/kw/ward), History API. The Cloudflare Worker answers every such path with the app shell
+   (plus title/description for search engines); old #/ links are rewritten on load. */
+const here = () => location.pathname;
+function go(path, replace) {
   loopStopped = false; renderTimes = [];
-  if (!hash.startsWith('#')) hash = '#' + hash;
-  if (location.hash === hash) return render();
-  history[replace ? 'replaceState' : 'pushState'](null, '', hash);
+  if (path.startsWith('#')) path = path.slice(1);
+  if (!path.startsWith('/')) path = '/' + path;
+  if (here() === path) return render();
+  history[replace ? 'replaceState' : 'pushState'](null, '', path);
   closePop(); render(); window.scrollTo(0, 0);
 }
+if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1));
 window.addEventListener('popstate', () => { closePop(); render(); });
 
 /* ---------- popover (5etools-style quick look) ---------- */
@@ -311,7 +316,7 @@ function openPop(id) {
   } else if (ty === 'rule') {
     if (!R.rules[v]) return;
     h = `<div class="kicker">${t('rule')}</div>` + ruleHTML(v);
-    open = '#/rule/' + v;
+    open = '/rule/' + v;
   } else if (ty === 'card') { return go(cardHref(v)); }
   const pc = $('.pop-card');
   pc.innerHTML = h + `<div class="actions"><a class="btn primary" href="${open}">${t('open')}</a><a class="btn" href="${xHref(id)}">⇄ ${t('compare')}</a></div>`;
@@ -363,8 +368,8 @@ async function fetchCotd(o) {
 }
 function pHome() {
   const cd = cardOfDay(), ci = cd.i != null && IDX.cards[cd.i] && IDX.cards[cd.i][0] === cd.name ? cd.i : cardIdx(cd.name);
-  const tries = [[settings.ui === 'de' ? 'sonnenring' : 'sol ring', '#/search/' + enc(settings.ui === 'de' ? 'sonnenring' : 'sol ring')],
-    ['deathtouch + trample', xHref('kw:Deathtouch', 'kw:Trample')], ['702.19b', '#/rule/702.19b'], ['kw:ward', '#/search/' + enc('kw:ward')], ['command zone', '#/search/' + enc('command zone')]];
+  const tries = [[settings.ui === 'de' ? 'sonnenring' : 'sol ring', '/search/' + enc(settings.ui === 'de' ? 'sonnenring' : 'sol ring')],
+    ['deathtouch + trample', xHref('kw:Deathtouch', 'kw:Trample')], ['702.19b', '/rule/702.19b'], ['kw:ward', '/search/' + enc('kw:ward')], ['command zone', '/search/' + enc('command zone')]];
   const chapters = Object.entries(R.sections);
   const groups = CG.filter(g => g !== 'type');
   const kws = popularKeywords(14);
@@ -384,22 +389,22 @@ function pHome() {
   </section>
   <section class="browse">
     <div class="bcol">
-      <a class="bh" href="#/rules"><b>${t('home.book')}</b><span>${t('home.rulesSub', { n: num(nRules), date: esc(R.effective) })}</span></a>
-      <ol class="chap" lang="en">${chapters.map(([sn, name]) => `<li><a href="#/rules/${sn}00"><span class="no">${sn}</span>${esc(name)}</a></li>`).join('')}
-        <li><a href="#/rules/glossary"><span class="no">A–Z</span>${t('glossary')} <span class="dim">${t('b.terms', { n: num(Object.keys(R.glossary).length) })}</span></a></li></ol>
+      <a class="bh" href="/rules"><b>${t('home.book')}</b><span>${t('home.rulesSub', { n: num(nRules), date: esc(R.effective) })}</span></a>
+      <ol class="chap" lang="en">${chapters.map(([sn, name]) => `<li><a href="/rules/${sn}00"><span class="no">${sn}</span>${esc(name)}</a></li>`).join('')}
+        <li><a href="/rules/glossary"><span class="no">A–Z</span>${t('glossary')} <span class="dim">${t('b.terms', { n: num(Object.keys(R.glossary).length) })}</span></a></li></ol>
     </div>
     <div class="bstack">
       <div class="bcol">
-        <a class="bh" href="#/keywords"><b>${t('home.kw')}</b><span>${t('home.kwSub', { n: Object.keys(R.keywords).length, aw: ABILITY_WORDS.length })}</span></a>
-        <div class="bchips">${kws.map(k => `<a class="chip sm" href="${kwHref(k)}">${esc(kwLabel(k))}</a>`).join('')}<a class="chip sm more2" href="#/keywords">${t('home.all')} →</a></div>
+        <a class="bh" href="/keywords"><b>${t('home.kw')}</b><span>${t('home.kwSub', { n: Object.keys(R.keywords).length, aw: ABILITY_WORDS.length })}</span></a>
+        <div class="bchips">${kws.map(k => `<a class="chip sm" href="${kwHref(k)}">${esc(kwLabel(k))}</a>`).join('')}<a class="chip sm more2" href="/keywords">${t('home.all')} →</a></div>
       </div>
       <div class="bcol">
-        <a class="bh" href="#/topics"><b>${t('home.topics')}</b><span>${t('home.topicsSub')}</span></a>
-        <div class="bchips">${groups.map(g => RBC.list.filter(c => c.g === g).slice(0, 2).map(c => `<a class="chip sm" href="${topicHref(c.id)}">${esc(cName(c.id))}</a>`).join('')).join('')}<a class="chip sm more2" href="#/topics">${t('home.all')} →</a></div>
+        <a class="bh" href="/topics"><b>${t('home.topics')}</b><span>${t('home.topicsSub')}</span></a>
+        <div class="bchips">${groups.map(g => RBC.list.filter(c => c.g === g).slice(0, 2).map(c => `<a class="chip sm" href="${topicHref(c.id)}">${esc(cName(c.id))}</a>`).join('')).join('')}<a class="chip sm more2" href="/topics">${t('home.all')} →</a></div>
       </div>
       <div class="bcol bduo">
-        <a class="bh" href="#/x"><b>${t('home.x')}</b><span>${t('home.xSub')}</span></a>
-        <a class="bh" href="${decks.length ? '#/decks' : '#/import'}"><b>${t('home.decks')}</b><span>${decks.length ? t('home.decksSaved', { n: decks.length }) : t('home.decksNone')}</span></a>
+        <a class="bh" href="/x"><b>${t('home.x')}</b><span>${t('home.xSub')}</span></a>
+        <a class="bh" href="${decks.length ? '/decks' : '/import'}"><b>${t('home.decks')}</b><span>${decks.length ? t('home.decksSaved', { n: decks.length }) : t('home.decksNone')}</span></a>
       </div>
     </div>
   </section>` +
@@ -408,7 +413,7 @@ function pHome() {
       <span class="chips">${cKw.own.concat(cKw.ment).slice(0, 6).map(k => `<span class="chip sm">${esc(kwLabel(k))}</span>`).join('')}${cCx.slice(0, 5).map(id => `<span class="chip sm m">${esc(cName(id))}</span>`).join('')}</span>
       <span class="go">${t('home.cotdGo')} →</span></div></a></section>` : '') +
     `<div class="support"><p>${t('coffee.home')}</p>${coffeeBtn()}</div>` +
-    `<p class="foot">${t('home.foot', { date: esc(R.effective) })} ${t('version', { v: VERSION })} · <a href="#/settings">${t('settings')}</a> · <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p>`;
+    `<p class="foot">${t('home.foot', { date: esc(R.effective) })} ${t('version', { v: VERSION })} · <a href="/settings">${t('settings')}</a> · <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p>`;
 }
 
 /* --- search --- */
@@ -480,7 +485,7 @@ function pSearch() {
   }
   if (q.length < 1) return `<p class="hint">${t('s.type')}</p>`;
   const lc = q.toLowerCase(), f = pq.f;
-  if (!f && /^\d{3}(\.\d+[a-z]?)?$/.test(lc) && R.rules[lc]) h += `<h2>${t('rule')}</h2><div class="list"><a class="item" href="#/rule/${lc}"><span class="main"><span class="t">${lc} ${esc(heading(lc))}</span><span class="s">${esc(R.rules[lc].slice(0, 120))}</span></span></a></div>`;
+  if (!f && /^\d{3}(\.\d+[a-z]?)?$/.test(lc) && R.rules[lc]) h += `<h2>${t('rule')}</h2><div class="list"><a class="item" href="/rule/${lc}"><span class="main"><span class="t">${lc} ${esc(heading(lc))}</span><span class="s">${esc(R.rules[lc].slice(0, 120))}</span></span></a></div>`;
   if (!f || f === 'kw') { const ks = kwSearch(q, f ? 40 : 6); if (ks.length) h += `<h2>${t('keywords')}</h2><div class="list">${ks.map(x => kwRow(x.k, x.via)).join('')}</div>`; }
   if (!f) { const ts = topicSearch(q, 5); if (ts.length) h += `<h2>${t('s.topics')}</h2><div class="list">${ts.map(c => topicRow(c.id)).join('')}</div>`; }
   if (!f || f === 't') {
@@ -492,7 +497,7 @@ function pSearch() {
   }
   if ((!f || f === 'r') && q.length >= 3) {
     const rs = ruleSearch(lc);
-    if (rs.length) h += `<h2>${t('s.inRules')} <span class="n">${rs.length}</span></h2><div class="list" lang="en">${rs.slice(0, f ? 30 : 6).map(n => `<a class="item" href="#/rule/${n}"><span class="main"><span class="t">${n} ${esc(heading(n))}</span><span class="s">${esc(snippet(R.rules[n], lc))}</span></span></a>`).join('')}</div>`;
+    if (rs.length) h += `<h2>${t('s.inRules')} <span class="n">${rs.length}</span></h2><div class="list" lang="en">${rs.slice(0, f ? 30 : 6).map(n => `<a class="item" href="/rule/${n}"><span class="main"><span class="t">${n} ${esc(heading(n))}</span><span class="s">${esc(snippet(R.rules[n], lc))}</span></span></a>`).join('')}</div>`;
   }
   if ((!f || f === 'g') && q.length >= 3) {
     const gs = Object.keys(R.glossary).filter(g => g.toLowerCase().includes(lc) || lc.split(' ').includes(g.toLowerCase())).slice(0, f ? 40 : 5);
@@ -581,7 +586,7 @@ function kwLine(k, m) {
 }
 function decksWith(en) {
   const ds = decks.filter(d => d.entries.some(e => e.name === en));
-  return ds.length ? `<h2>${t('c.inDecks')}</h2><div class="chips">${ds.map(d => `<a class="chip" href="#/deck/${d.id}">${esc(d.name)}</a>`).join('')}</div>` : '';
+  return ds.length ? `<h2>${t('c.inDecks')}</h2><div class="chips">${ds.map(d => `<a class="chip" href="/deck/${d.id}">${esc(d.name)}</a>`).join('')}</div>` : '';
 }
 const loading = new Set();
 async function loadCardThenRender(name, key, path) {
@@ -648,12 +653,12 @@ function pRule() {
   const n = route.n;
   if (!R.rules[n]) return `<p class="empty">${t('r.notFound')}</p>`;
   const par = /^\d{3}\.\d+[a-z]$/.test(n) ? RB.parentOf(n) : n, nums = RB.subtree(par);
-  pushRecent('#/rule/' + n);
+  pushRecent('/rule/' + n);
   const big = /^\d{3}$/.test(par) && nums.length > 40;
   const kws = Object.keys(R.keywords).filter(k => !R.keywords[k].sec.startsWith(n.slice(0, 3) + '.') && new RegExp('\\b' + k.toLowerCase() + '\\b').test(nums.map(x => R.rules[x]).join(' ').toLowerCase())).slice(0, 16);
   return `<div class="kicker">${t('rule')} · ${esc(R.titles[n.slice(0, 3)] || '')}</div><h1>${n}</h1>
-    <div class="actions"><a class="btn" href="#/rules/${n.slice(0, 3)}/${n}">${t('r.inBook')}</a><button class="btn" data-act="share">${t('share')}</button></div>` +
-    (big ? `<div class="list" lang="en">${nums.filter(x => /^\d{3}(\.\d+)?$/.test(x)).map(x => `<a class="item" href="#/rule/${x}"><span class="main"><span class="t">${x} ${esc(R.rules[x].split('\n')[0].slice(0, 80))}</span></span></a>`).join('')}</div>`
+    <div class="actions"><a class="btn" href="/rules/${n.slice(0, 3)}/${n}">${t('r.inBook')}</a><button class="btn" data-act="share">${t('share')}</button></div>` +
+    (big ? `<div class="list" lang="en">${nums.filter(x => /^\d{3}(\.\d+)?$/.test(x)).map(x => `<a class="item" href="/rule/${x}"><span class="main"><span class="t">${x} ${esc(R.rules[x].split('\n')[0].slice(0, 80))}</span></span></a>`).join('')}</div>`
       : nums.map(x => ruleHTML(x, { focus: x === n && n !== par })).join('')) +
     (kws.length ? `<h2>${t('r.mentionedKw')}</h2><div class="chips">${kws.map(k => `<a class="chip" href="${kwHref(k)}">${esc(kwLabel(k))}</a>`).join('')}</div>` : '');
 }
@@ -661,7 +666,7 @@ function pGl() {
   const g = route.g; if (!R.glossary[g]) return `<p class="empty">${t('g.notFound')}</p>`;
   pushRecent(glHref(g));
   return `<div class="kicker">${t('glossary')}</div><h1>${esc(g)}</h1><div class="rule" lang="en">${L(R.glossary[g], { self: 'gl:' + g }).replace(/\n/g, '<br>')}</div>
-    <div class="actions"><a class="btn" href="#/rules/glossary">${t('g.all')}</a><button class="btn" data-act="share">${t('share')}</button></div>`;
+    <div class="actions"><a class="btn" href="/rules/glossary">${t('g.all')}</a><button class="btn" data-act="share">${t('share')}</button></div>`;
 }
 
 /* --- interaction --- */
@@ -781,7 +786,7 @@ function pickResults(q) {
 }
 function pickResults0(q) {
   if (!q || q.trim().length < 1) {
-    const sug = recent.filter(r => /^#\/(card|kw|rule|topic)\//.test(r)).slice(0, 8);
+    const sug = recent.filter(r => /^\/(card|kw|rule|topic)\//.test(r)).slice(0, 8);
     return sug.length ? `<h2>${t('home.recent')}</h2><div class="list">${sug.map(r => { const pr = parse(r), id = pr.p === 'card' ? 'card:' + pr.name : pr.p === 'kw' ? 'kw:' + pr.k : pr.p === 'topic' ? 'topic:' + pr.id : 'rule:' + pr.n, lb = recentLabel(r); return `<button class="item" data-pickid="${esc(id)}"><span class="main"><span class="t">${esc(lb.label)}</span><span class="s">${esc(lb.sub || '')}</span></span></button>`; }).join('')}</div>` : `<p class="hint">${t('x.pickHint')}</p>`;
   }
   let h = '';
@@ -801,8 +806,8 @@ function pBook() {
   if (!route.ch) {
     const chapters = R.order.filter(n => /^\d{3}$/.test(n));
     return `<div class="kicker">Comprehensive Rules · ${esc(R.effective)}</div><h1>${t('b.title')}</h1><p class="sub">${t('b.sub')}</p>` +
-      Object.entries(R.sections).map(([s, name]) => `<details class="box" lang="en"><summary>${s}. ${esc(name)}</summary><div class="list">${chapters.filter(c => c[0] === s).map(c => `<a class="item" href="#/rules/${c}"><span class="main"><span class="t">${c}. ${esc(R.rules[c])}</span></span><span class="r">›</span></a>`).join('')}</div></details>`).join('') +
-      `<div class="list gap-top"><a class="item" href="#/rules/glossary"><span class="main"><span class="t">${t('glossary')}</span><span class="s">${t('b.terms', { n: num(Object.keys(R.glossary).length) })}</span></span><span class="r">›</span></a></div>`;
+      Object.entries(R.sections).map(([s, name]) => `<details class="box" lang="en"><summary>${s}. ${esc(name)}</summary><div class="list">${chapters.filter(c => c[0] === s).map(c => `<a class="item" href="/rules/${c}"><span class="main"><span class="t">${c}. ${esc(R.rules[c])}</span></span><span class="r">›</span></a>`).join('')}</div></details>`).join('') +
+      `<div class="list gap-top"><a class="item" href="/rules/glossary"><span class="main"><span class="t">${t('glossary')}</span><span class="s">${t('b.terms', { n: num(Object.keys(R.glossary).length) })}</span></span><span class="r">›</span></a></div>`;
   }
   if (route.ch === 'glossary') {
     const terms = Object.keys(R.glossary), letters = [...new Set(terms.map(x => x[0].toUpperCase()))].sort();
@@ -815,7 +820,7 @@ function pBook() {
     (subs.length > 12 ? `<details class="box toc-box" id="toc"><summary>${t('b.toc', { n: subs.length })}</summary><div class="list" lang="en">${subs.map(n => { const tx = R.rules[n].split('\n')[0]; return `<button class="item" data-jump="r-${n}"><span class="main"><span class="t">${n} ${esc(tx.length < 64 ? tx : tx.slice(0, 64) + '…')}</span></span></button>`; }).join('')}</div></details>` : '') +
     nums.filter(n => n !== ch).map(n => ruleHTML(n, { focus: n === route.focus })).join('') +
     (subs.length > 12 ? `<button class="fab" data-act="toc" aria-label="${esc(t('b.tocBtn'))}">☰ ${t('b.tocBtn')}</button>` : '') +
-    `<div class="pager">${i > 0 ? `<a class="chip" href="#/rules/${all[i - 1]}">‹ ${all[i - 1]}</a>` : '<span></span>'}${i < all.length - 1 ? `<a class="chip" href="#/rules/${all[i + 1]}">${all[i + 1]} ›</a>` : ''}</div>`;
+    `<div class="pager">${i > 0 ? `<a class="chip" href="/rules/${all[i - 1]}">‹ ${all[i - 1]}</a>` : '<span></span>'}${i < all.length - 1 ? `<a class="chip" href="/rules/${all[i + 1]}">${all[i + 1]} ›</a>` : ''}</div>`;
 }
 function jumpTo(id) { const el = document.getElementById(id); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - $('#bar').offsetHeight - 8); }
 
@@ -830,8 +835,8 @@ function pKeywords() {
 /* --- decks --- */
 const deckCount = d => d.entries.reduce((a, e) => a + e.count, 0);
 function pDecks() {
-  return `<h1>${t('d.title')}</h1>` + (decks.length ? `<div class="list">${decks.map(d => `<a class="item" href="#/deck/${d.id}"><span class="main"><span class="t">${esc(d.name)}</span><span class="s">${t('d.cards', { n: deckCount(d) })}${d.cmd ? ' · ' + esc(d.cmd) : ''}</span></span><span class="r">›</span></a>`).join('')}</div>` : `<p class="hint">${t('d.none')}</p><p class="sub">${t('d.why')}</p>`) +
-    `<a class="btn primary block" href="#/import">${t('d.import')}</a>`;
+  return `<h1>${t('d.title')}</h1>` + (decks.length ? `<div class="list">${decks.map(d => `<a class="item" href="/deck/${d.id}"><span class="main"><span class="t">${esc(d.name)}</span><span class="s">${t('d.cards', { n: deckCount(d) })}${d.cmd ? ' · ' + esc(d.cmd) : ''}</span></span><span class="r">›</span></a>`).join('')}</div>` : `<p class="hint">${t('d.none')}</p><p class="sub">${t('d.why')}</p>`) +
+    `<a class="btn primary block" href="/import">${t('d.import')}</a>`;
 }
 function pImport() {
   return `<h1>${t('i.title')}</h1><p class="hint">${t('i.hint', { ex: '<span class="kbd">[Commander]</span>' })}</p>
@@ -846,7 +851,7 @@ function pDeck() {
   const ents = d.entries.map(e => Object.assign({ i: cardIdx(e.name) }, e)).filter(e => e.i != null);
   const cmd = d.cmd && cardIdx(d.cmd) != null ? locName(cardIdx(d.cmd), settings.lang) : d.cmd;
   let h = `<div class="kicker">${t('d.kicker')}</div><h1>${esc(d.name)}</h1><p class="sub">${t('d.cards', { n: ents.reduce((a, e) => a + e.count, 0) })}${cmd ? ' · ' + t('d.commander', { name: esc(cmd) }) : ''}${d.sync ? ' · <span class="spin"></span>' + esc(syncText(d.sync)) : ''}</p>
-    <div class="seg"><a href="#/deck/${d.id}/rules" data-replace="1" class="${tab === 'rules' ? 'on' : ''}">${t('d.tabRules')}</a><a href="#/deck/${d.id}/cards" data-replace="1" class="${tab === 'cards' ? 'on' : ''}">${t('d.tabCards')}</a></div>`;
+    <div class="seg"><a href="/deck/${d.id}/rules" data-replace="1" class="${tab === 'rules' ? 'on' : ''}">${t('d.tabRules')}</a><a href="/deck/${d.id}/cards" data-replace="1" class="${tab === 'cards' ? 'on' : ''}">${t('d.tabCards')}</a></div>`;
   if (tab === 'rules') {
     const own = {}, ment = {};
     ents.filter(e => e.section !== 'Sideboard').forEach(e => { const k = rowKws(e.i); k.own.forEach(x => own[x] = (own[x] || 0) + e.count); k.ment.forEach(x => ment[x] = (ment[x] || 0) + e.count); });
@@ -983,8 +988,8 @@ function scheduleRender() {
     const now = Date.now(); renderTimes = renderTimes.filter(x => now - x < 2000); renderTimes.push(now);
     if (renderTimes.length > 30) {
       loopStopped = true;
-      try { localStorage.setItem('rb2_loop', JSON.stringify({ at: new Date().toISOString(), hash: location.hash, v: VERSION })); } catch (e) { }
-      console.error('Regelbuch: render loop stopped on', location.hash);
+      try { localStorage.setItem('rb2_loop', JSON.stringify({ at: new Date().toISOString(), hash: here(), v: VERSION })); } catch (e) { }
+      console.error('Regelbuch: render loop stopped on', here());
       return;
     }
     render();
@@ -1024,27 +1029,27 @@ function chrome() {           // static shell strings
   $('#back').setAttribute('aria-label', t('back'));
   $('#langBtn').setAttribute('aria-label', t('cardLangBtn'));
   $('#langBtn').textContent = t('cardsShort') + ' ' + SHORT[settings.lang];
-  const nav = { search: ['#/', 'nav.search', 'home|search'], rules: ['#/rules', 'nav.rules', 'book|rule|gl'], kws: ['#/keywords', 'nav.kws', 'keywords|kw'], topics: ['#/topics', 'nav.topics', 'topics|topic'], decks: ['#/decks', 'nav.decks', 'decks|deck|import'] };
+  const nav = { search: ['/', 'nav.search', 'home|search'], rules: ['/rules', 'nav.rules', 'book|rule|gl'], kws: ['/keywords', 'nav.kws', 'keywords|kw'], topics: ['/topics', 'nav.topics', 'topics|topic'], decks: ['/decks', 'nav.decks', 'decks|deck|import'] };
   placeNav();
   $('#nav').innerHTML = Object.values(nav).map(([h, k, ps]) => `<a href="${h}"${ps.split('|').includes(route.p) ? ' class="on" aria-current="page"' : ''}>${t(k)}</a>`).join('');
 }
 function render() {
-  const prev = route; route = parse(location.hash);
+  const prev = route; route = parse(here());
   const KEEP = ['more', 'oracle', 'pick', 'pq', 'kf'];
   const strip = r => { const o = Object.assign({}, r); KEEP.forEach(k => delete o[k]); return JSON.stringify(o); };
   if (prev && strip(prev) === strip(route)) KEEP.forEach(k => { if (prev[k]) route[k] = prev[k]; });
   $('#back').hidden = route.p === 'home';
   document.body.classList.toggle('home', route.p === 'home');
   $('#bar').classList.toggle('theme-dark', route.p === 'home');      // the header floats over the (always dark) hero
-  if (!STR.en) { $('#view').innerHTML = '<p class="empty"><span class="spin"></span></p>'; return; }
+  if (!STR.en) { if (!$('#view .ssr')) $('#view').innerHTML = '<p class="empty"><span class="spin"></span></p>'; return; }
   chrome();
   $('#crumb').textContent = CRUMB[route.p] ? t(CRUMB[route.p]) : '';
   if (!typing) $('#q').value = route.p === 'search' ? route.q : '';
-  if (!R || !IDX) { $('#view').innerHTML = `<p class="empty"><span class="spin"></span>${t('loadingData')}</p>`; return; }
-  const fixed = aliasFix(location.hash) || (/^#\/deck\/[^/]+\/(regeln|karten)$/.test(location.hash) ? location.hash.replace(/regeln$/, 'rules').replace(/karten$/, 'cards') : null);
+  if (!R || !IDX) { if (!$('#view .ssr')) $('#view').innerHTML = `<p class="empty"><span class="spin"></span>${t('loadingData')}</p>`; return; }
+  const fixed = aliasFix(here()) || (/^\/deck\/[^/]+\/(regeln|karten)$/.test(here()) ? here().replace(/regeln$/, 'rules').replace(/karten$/, 'cards') : null);
   if (fixed) history.replaceState(null, '', fixed);
   const can = canonical(route);
-  if (can && can !== location.hash) history.replaceState(null, '', can);
+  if (can && can !== here()) history.replaceState(null, '', can);
   const fn = { home: pHome, search: pSearch, card: pCard, kw: pKw, rule: pRule, gl: pGl, x: pX, book: pBook, keywords: pKeywords, decks: pDecks, deck: pDeck, import: pImport, settings: pSettings, topic: pTopic, topics: pTopics }[route.p] || pHome;
   $('#view').innerHTML = fn() + pageFoot();
   document.documentElement.style.setProperty('--bar-h', $('#bar').offsetHeight + 'px');
@@ -1070,15 +1075,16 @@ document.addEventListener('click', async e => {
   if (d.act === 'theme') { if (d.v) prefs.theme = d.v; else delete prefs.theme; savePrefs(); applyTheme(); return render(); }
   if (d.act === 'zoom') { e.preventDefault(); return a.classList.toggle('big'); }
   if (d.act === 'toc') { const tb = $('#toc'); if (tb) { tb.open = true; jumpTo('toc'); } return; }
-  if (a.tagName === 'A' && a.getAttribute('href') && a.getAttribute('href').startsWith('#')) {
-    e.preventDefault(); return go(a.getAttribute('href'), !!d.replace);
+  const href = a.tagName === 'A' ? a.getAttribute('href') : null;
+  if (href && href.startsWith('/') && !href.startsWith('//') && !a.target && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !/\.[a-z0-9]+$/i.test(href)) {
+    e.preventDefault(); return go(href, !!d.replace);
   }
-  if (a.id === 'back') return history.length > 1 ? history.back() : go('#/');
+  if (a.id === 'back') return history.length > 1 ? history.back() : go('/');
   if (a.id === 'langBtn') {
     const pc = $('.pop-card');
     pc.innerHTML = `<h3>${t('set.cardLang')}</h3><div class="chips gap-top">${Object.keys(LANGS).map(l => `<button class="chip${l === settings.lang ? ' on' : ''}" data-setlang="${l}">${LANGS[l]}</button>`).join('')}</div>
       <h3 class="gap-top">${t('set.ui')}</h3><div class="chips gap-top">${Object.keys(LOCALES).map(l => `<button class="chip${l === settings.ui ? ' on' : ''}" data-setui="${l}">${LOCALES[l]}</button>`).join('')}</div>
-      <p class="hint">${t('pop.langHint')} <a href="#/settings">${t('pop.more')}</a></p>`;
+      <p class="hint">${t('pop.langHint')} <a href="/settings">${t('pop.more')}</a></p>`;
     $('#pop').hidden = false; return;
   }
   if (d.setlang) { closePop(); return setCardLang(d.setlang); }
@@ -1100,14 +1106,14 @@ document.addEventListener('click', async e => {
     case 'clearcache': { const keep = new Set(decks.flatMap(x => x.entries.map(en => en.name.toLowerCase()))); Object.keys(cache).forEach(k => { if (!keep.has(k)) delete cache[k]; }); saveCache(); toast(t('set.cleared')); return render(); }
     case 'deldeck': {
       if (a.dataset.sure !== '1') { a.dataset.sure = '1'; a.textContent = t('d.deleteSure'); return; }
-      decks = decks.filter(x => x.id !== route.id); LS.set('decks', decks); return go('#/decks', true);
+      decks = decks.filter(x => x.id !== route.id); LS.set('decks', decks); return go('/decks', true);
     }
     case 'doimport': {
       const st = $('#istat'); a.disabled = true;
       try {
         const r = await importDeck($('#dname').value.trim(), $('#dtext').value, m => st.innerHTML = '<span class="spin"></span>' + esc(m));
         if (r.lost.length) toast(t('i.notFound', { list: r.lost.slice(0, 3).join(', ') + (r.lost.length > 3 ? ' …' : '') }), 5000);
-        go('#/deck/' + r.deck.id, true);
+        go('/deck/' + r.deck.id, true);
       } catch (err) { st.textContent = t('i.error', { msg: err.message }); a.disabled = false; }
       return;
     }
@@ -1131,7 +1137,7 @@ $('#q').addEventListener('input', () => {
     const q = $('#q').value;
     typing = true;
     if (!q.trim()) { if (route.p === 'search') history.back(); typing = false; return; }
-    const h = '#/search/' + enc(q);
+    const h = '/search/' + enc(q);
     if (route.p !== 'search') history.pushState(null, '', h); else history.replaceState(null, '', h);
     render(); typing = false;
   }), 60);

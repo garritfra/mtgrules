@@ -12,7 +12,10 @@ fi
 [ -f cr.txt ] && python3 parse_cr.py cr.txt ../app/data/rules.json
 python3 build_data.py all-cards.jsonl.gz
 python3 symbols.py
+python3 build_seo.py
 python3 sw_version.py
 node test.js
 node test_concepts.js
 node check_locales.js
+node check_css.js
+node check_worker.mjs

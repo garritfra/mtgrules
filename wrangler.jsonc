@@ -1,17 +1,24 @@
 {
-  // Cloudflare Workers (static assets): serves app/ as is, no build step.
-  // "single-page-application": unknown paths get index.html with status 200 (needed once we move from #/kw/ward to /kw/ward).
+  // Cloudflare Worker + static assets. app/ is served as is; worker/index.js only runs for the page routes
+  // listed in run_worker_first (it adds title, description, canonical, 404 status and a static summary for
+  // search engines and link previews, and serves /sitemap.xml). Everything else (JS, CSS, data, images) is
+  // served straight from the asset store without invoking the Worker.
+  // "single-page-application": any other unknown path gets index.html with status 200.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mtgrules",
+  "main": "worker/index.js",
   "compatibility_date": "2026-11-30",
   // Runs before every `wrangler deploy` (also in Cloudflare's Git builds): a failing check aborts the deploy.
   "build": {
-    "command": "node build/test.js && node build/test_concepts.js && node build/check_locales.js && node build/check_css.js && node build/sw_version.js"
+    "command": "node build/test.js && node build/test_concepts.js && node build/check_locales.js && node build/check_css.js && node build/check_worker.mjs && node build/sw_version.js"
   },
   // Branch/PR builds run `npx wrangler preview`, which needs this block (can stay empty; assets etc. are inherited).
   "previews": {},
   "assets": {
     "directory": "./app",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/kw/*", "/gl/*", "/rule/*", "/rules", "/rules/*", "/topic/*", "/topics", "/keywords", "/card/*", "/x", "/x/*",
+      "/search/*", "/decks", "/deck/*", "/import", "/settings", "/sitemap.xml"]
   }
 }

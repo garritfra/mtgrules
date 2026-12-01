@@ -36,6 +36,8 @@ jobs:
           node build/test_concepts.js
           node build/check_locales.js
           python build/sw_version.py --check
+      - name: Fallback for path URLs (GitHub Pages has no rewrites; Cloudflare is the primary host)
+        run: cp app/index.html app/404.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: app }
