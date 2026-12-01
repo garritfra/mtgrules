@@ -1152,6 +1152,10 @@ function render() {
     if (hits.length === 1 && !$('#view').querySelector('button.more, .empty')) return go(hits[0].getAttribute('href'), true);
     const pq = RB.parseQuery(route.q || '');      // kw:<exact keyword name, any language> -> keyword page
     if (pq.f === 'kw') { const k = kwSearch(pq.q, 1)[0]; if (k && k.s === 0) return go(kwHref(k.k), true); }
+    if (!pq.f && !pq.pair && IDX) {   // exact card name (any language) -> that card
+      const nq = RB.norm(pq.q), c = RB.searchCards(IDX, pq.q, 2)[0], k = kwSearch(pq.q, 1)[0];
+      if (c && !(k && k.s === 0) && (IDX.n[c.i] === nq || RB.norm(c.name || '') === nq)) return go(cardHref(c.i), true);
+    }
   }
   if (route.p === 'book' && route.focus) requestAnimationFrame(() => jumpTo('r-' + route.focus));
   const need = !IDX && $('#view [data-need-cards]');      // card list further down: load the index when it comes into view
