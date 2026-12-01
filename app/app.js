@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.16.1';
+const VERSION = '2.16.2';
 const REPO = 'https://github.com/garritfra/mtgrules';
 const COFFEE = 'https://buymeacoffee.com/garrit';
 const AUTHOR = '<a href="https://garrit.xyz" target="_blank" rel="noopener">Garrit Franke</a>';
@@ -423,7 +423,8 @@ function pHome() {
   const cd = IDX ? cardOfDay() : (st ? cotdView(st) : {});
   const ci = !IDX ? null : cd.i != null && IDX.cards[cd.i] && IDX.cards[cd.i][0] === cd.name ? cd.i : cardIdx(cd.name);
   const cardLink = ci != null ? cardHref(ci) : cd.slug ? '/card/' + cd.slug : null, cardName = ci != null ? locName(ci, settings.lang) : (cd.pname || cd.name);
-  const tries = [[settings.ui === 'de' ? 'sonnenring' : 'sol ring', '/search/' + enc(settings.ui === 'de' ? 'sonnenring' : 'sol ring')],
+  const ex = settings.ui === 'de' ? 'questentier' : 'questing beast';   // a card with unexplained keywords, rulings and many rules
+  const tries = [[ex, '/search/' + enc(ex)],
     ['deathtouch + trample', xHref('kw:Deathtouch', 'kw:Trample')], ['702.19b', '/rule/702.19b'], ['kw:ward', '/search/' + enc('kw:ward')], ['command zone', '/search/' + enc('command zone')]];
   const hero = `<section class="hero theme-dark"${cd.art ? ` style="--art:url('${esc(cd.art)}')"` : ''}>
     <div class="hero-in${cd.img && cardLink ? ' withcard' : ''}"><div class="hero-main">
