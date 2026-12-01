@@ -1148,7 +1148,7 @@ function render() {
   document.documentElement.style.setProperty('--bar-h', $('#bar').offsetHeight + 'px');
   // a search opened from a link (not while typing) with exactly one result jumps straight to it
   if (route.p === 'search' && !typing) {
-    const hits = [...$('#view').querySelectorAll('a.item, a.btn.primary.block')].filter(a => !a.closest('.pagefoot') && a.getAttribute('href').startsWith('#'));
+    const hits = [...$('#view').querySelectorAll('a.item, a.btn.primary.block')].filter(a => !a.closest('.pagefoot') && /^\/[^/]/.test(a.getAttribute('href')));   // internal links (paths since v2.14)
     if (hits.length === 1 && !$('#view').querySelector('button.more, .empty')) return go(hits[0].getAttribute('href'), true);
     const pq = RB.parseQuery(route.q || '');      // kw:<exact keyword name, any language> -> keyword page
     if (pq.f === 'kw') { const k = kwSearch(pq.q, 1)[0]; if (k && k.s === 0) return go(kwHref(k.k), true); }
