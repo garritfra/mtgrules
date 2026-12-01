@@ -17,7 +17,7 @@ DATA = os.path.join(ROOT, 'data')
 OUT = os.path.join(DATA, 'seo')
 
 
-def slug(n):      # same as build_data.py / logic.js RB.slug
+def slug(n):      # same as build_data.py / app/src/lib/search.js slug()
     n = unicodedata.normalize('NFKD', n.lower().replace('æ', 'ae'))
     n = ''.join(ch for ch in n if not unicodedata.combining(ch))
     n = re.sub(r"['’`´]", '', n)
@@ -42,7 +42,7 @@ CARDS = json.load(open(os.path.join(DATA, 'cards.json')))
 CONC = json.load(open(os.path.join(DATA, 'concepts.json')))
 os.makedirs(OUT, exist_ok=True)
 
-# ability words, exactly as app.js derives them
+# ability words, exactly as app/src/data.js awFromRules() derives them
 m = re.search(r'The ability words are (.+?)\.', R['rules'].get('207.2c', ''))
 aw = set(w.strip().lower().replace('’', "'") for w in re.split(r', and |, | and ', m.group(1))) if m else set()
 ability_words = [k for k in CARDS['kw'] if k not in R['keywords'] and k.lower().replace('’', "'") in aw]
@@ -74,7 +74,7 @@ pages = {
     'chapters': {n: R['rules'][n] for n in R['order'] if re.fullmatch(r'\d{3}', n)},
     'topics': {c['id']: [c['name']['en'], c['name'].get('de'), c['rules'][:4]] for c in CONC['concepts']},
 }
-# card-of-the-day pool, exactly as app.js cardOfDay() builds it, so the Worker can put today's card into the home page
+# card-of-the-day pool, exactly as app/src/lib/cotd.js inCotdPool() builds it, so the Worker can put today's card into the home page
 suffixed_ = {int(i): s for i, s in CARDS['slugs'].items()}
 COTD = [suffixed_.get(i) or slug(c[0]) for i, c in enumerate(CARDS['cards'])
                  if not (len(c) > 5 and c[5]) and not re.search(r'\bLand\b|Token|Basic', c[1]) and len(c[3]) >= 1 and len((CARDS['cx'][i] if i < len(CARDS['cx']) else None) or []) >= 4]
@@ -84,7 +84,7 @@ json.dump(COTD, open(os.path.join(OUT, 'cotd.json'), 'w'), separators=(',', ':')
 def section(sec):
     return [[n, R['rules'][n]] for n in R['order'] if n == sec or re.fullmatch(re.escape(sec) + r'[a-z]', n)]
 json.dump({slug(k): section(v['sec']) for k, v in R['keywords'].items()}, open(os.path.join(OUT, 'kwrules.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
-# most common keyword abilities (home page chips) – same as app.js popularKeywords(), so home needs no card index
+# most common keyword abilities (home page chips) – same as the app's home page, so home needs no card index
 cnt = collections.Counter(CARDS['kw'][x] for c in CARDS['cards'] for x in c[3])
 json.dump([k for k, _ in cnt.most_common() if k in R['keywords'] and R['keywords'][k]['kind'] == 'ability'][:24],
           open(os.path.join(DATA, 'popular.json'), 'w'), separators=(',', ':'))

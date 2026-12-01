@@ -23,7 +23,7 @@ Live style guide: [`/design.html`](https://mtg.slashdev.space/design.html) – r
 | 4 · components | button, chip, list/item, field, segmented control, disclosure box, rule, reminder, kbd, sheet, toast | no |
 | 5 · patterns | header, tab bar, card page, interaction, home | no |
 
-`build/check_css.js` (runs in CI and in the Cloudflare build) fails on any hex/rgb colour, px font size or px radius below layer 2, on unknown tokens, and on inline `style=""` in `app.js`.
+`tests/unit/design.test.js` (runs in CI and in the Cloudflare build) fails on any hex/rgb colour, px font size or px radius below layer 2, on unknown tokens, and on inline `style=""` in `app.js`.
 
 ## Tokens
 
@@ -86,5 +86,5 @@ pyftsubset <font>.ttf --flavor=woff2 --layout-features='kern,liga,calt,tnum,lnum
 ## Adding something new
 
 1. Can an existing component do it? Use it, maybe with a variant class.
-2. If not, build it from tokens only. `node build/check_css.js` tells you if you slipped.
+2. If not, build it from tokens only. `npm test` tells you if you slipped.
 3. Add it to `app/design.html` so it is visible next to the others in both themes.
