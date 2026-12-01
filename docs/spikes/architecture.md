@@ -1,4 +1,4 @@
-# Spike: architecture and tests (v3.0.0-spike)
+# Spike: architecture and tests (v3.0.0)
 
 **Goal:** turn the one-file app into a maintainable codebase with tests that prove every feature still works –
 without changing what users see, and without a framework.

@@ -1,5 +1,5 @@
 /* Constants: version, links, languages. */
-export const VERSION = '3.0.0-spike';
+export const VERSION = '3.0.0';
 export const API = 'https://api.scryfall.com';
 export const REPO = 'https://github.com/garritfra/mtgrules';
 export const COFFEE = 'https://buymeacoffee.com/garrit';
