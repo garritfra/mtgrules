@@ -79,6 +79,11 @@ suffixed_ = {int(i): s for i, s in CARDS['slugs'].items()}
 COTD = [suffixed_.get(i) or slug(c[0]) for i, c in enumerate(CARDS['cards'])
                  if not (len(c) > 5 and c[5]) and not re.search(r'\bLand\b|Token|Basic', c[1]) and len(c[3]) >= 1 and len((CARDS['cx'][i] if i < len(CARDS['cx']) else None) or []) >= 4]
 json.dump(COTD, open(os.path.join(OUT, 'cotd.json'), 'w'), separators=(',', ':'))
+# full rule text of every keyword section: the Worker puts it into /kw/<slug> pages (search engines, and the page
+# shows its main content before the app has loaded the rulebook)
+def section(sec):
+    return [[n, R['rules'][n]] for n in R['order'] if n == sec or re.fullmatch(re.escape(sec) + r'[a-z]', n)]
+json.dump({slug(k): section(v['sec']) for k, v in R['keywords'].items()}, open(os.path.join(OUT, 'kwrules.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 # most common keyword abilities (home page chips) – same as app.js popularKeywords(), so home needs no card index
 cnt = collections.Counter(CARDS['kw'][x] for c in CARDS['cards'] for x in c[3])
 json.dump([k for k, _ in cnt.most_common() if k in R['keywords'] and R['keywords'][k]['kind'] == 'ability'][:24],

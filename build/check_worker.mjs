@@ -10,6 +10,7 @@ const ok = (cond, msg, got) => { if (!cond) { fail++; console.log('FAIL', msg, g
 let m = await d('/kw/ward');
 ok(m.title.startsWith('Ward – MTG keyword ability, rule 702.21'), 'kw title', m.title);
 ok(m.description.includes('Abwehr') && m.description.length <= 160, 'kw description', m.description);
+ok(m.rules && m.rules.some(r => r[0] === '702.21a' && r[1].startsWith('Ward is a triggered ability')), 'kw page carries its rule section', m.rules);
 ok((await d('/kw/Ward')).redirect === '/kw/ward', 'kw redirect to slug');
 ok((await d('/kw/not-a-keyword')).status === 404, 'kw 404');
 ok((await d('/kw/landfall')).title.includes('ability word'), 'ability word');

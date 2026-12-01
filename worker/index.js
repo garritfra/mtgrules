@@ -109,7 +109,8 @@ export default {
       (m.crumbs && m.crumbs.length > 1 ? `<nav class="crumbs" aria-label="Breadcrumb">${m.crumbs.slice(0, -1).map(([n, p]) => `<a href="${esc(p)}">${esc(n)}</a>`).join(' › ')}</nav>` : '') +
       (m.kicker ? `<div class="kicker">${esc(m.kicker)}</div>` : '') + `<h1>${esc(m.h1)}</h1>` +
       (img ? `<img class="ssr-card" src="${esc(img.img)}" alt="${esc(img.name)}" width="${img.w}" height="${img.h}">` : '') +
-      (m.lead ? `<p class="lead">${esc(m.lead)}</p>` : '') + (m.description && !m.home ? `<p class="sub">${esc(m.description)}</p>` : '') +
+      (m.lead ? `<p class="lead">${esc(m.lead)}</p>` : '') + (m.description && !m.home && !m.rules ? `<p class="sub">${esc(m.description)}</p>` : '') +
+      (m.rules && m.rules.length ? `<h2>Comprehensive Rules</h2>${m.rules.map(([n, tx]) => `<div class="rule" lang="en"><a class="num" href="/rule/${esc(n)}">${esc(n)}</a>${esc(tx).replace(/\n/g, '<br>')}</div>`).join('')}` : '') +
       (m.links && m.links.length ? `<ul class="ssr-links">${m.links.map(([n, p]) => `<li><a href="${esc(p)}">${esc(n)}</a></li>`).join('')}</ul>` : '') +
       `</article>`, { html: true })));
     const out = rw.transform(shell);
