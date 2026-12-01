@@ -27,7 +27,16 @@ ok((await d('/topic/artifact')).title.startsWith('Artifacts'), 'topic', await d(
 m = await d('/x/kw:deathtouch/kw:trample'); ok(m.title.startsWith('Deathtouch × Trample'), 'interaction', m);
 ok((await d('/x/card:sol-ring/card:arcane-signet')).title.startsWith('Sol Ring × Arcane Signet'), 'card interaction');
 ok((await d('/search/ward')).noindex, 'search noindex');
-ok((await d('/')) === null, 'home untouched');
+m = await d('/'); ok(m.home && !m.title && m.links.some(l => l[1] === '/rules/702'), 'home: links, keeps its own title', m);
+m = await d('/card/sol-ring'); ok(m.card && m.card.name === 'Sol Ring' && m.card.lang === null, 'card image request', m.card);
+ok((await d('/card/sol-ring/de')).card.lang === 'de', 'card image in the page language');
+m = await d('/card/questing-beast'); ok(m.links.some(l => l[1] === '/kw/vigilance') && m.description.includes('Deathtouch'), 'card keyword links', m);
+ok((await d('/kw/landfall')).description.includes('no rules meaning'), 'ability word description');
+ok((await d('/rule/702.21a')).links.some(l => l[1] === '/kw/ward'), 'rule -> keyword link', (await d('/rule/702.21a')).links);
+ok((await d('/gl/commander-tax')).links.some(l => l[1] === '/rule/903.8'), 'glossary -> rule link');
+for (const p of ['/kw/ward', '/card/sol-ring', '/rule/702.21a', '/rules/702', '/gl/commander-tax', '/topic/artifact', '/keywords', '/topics', '/rules', '/rules/glossary', '/x/kw:deathtouch/kw:trample']) {
+  const x = await d(p); ok(x.title.length <= 70, 'title length ' + p, x.title.length); ok(x.description.length <= 160 && x.description.length >= 70, 'description length ' + p, x.description.length);
+}
 const sm = await (await sitemap(env, new URL('https://mtg.slashdev.space/sitemap.xml'))).text();
 const n = (sm.match(/<loc>/g) || []).length;
 ok(n > 1000 && sm.includes('/kw/ward</loc>') && sm.includes('/gl/commander-tax</loc>'), 'sitemap', n);

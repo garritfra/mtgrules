@@ -5,14 +5,25 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 D = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(D, '..', '..', 'app', 'og.jpg')
 W, H = 1200, 630
-SERIF = next((p for p in ['/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'] if os.path.exists(p)), None)
-SANS = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
-SANSB = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+# the app's own fonts (app/fonts/*.woff2, converted once to TTF for PIL; needs fontTools + brotli)
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+def ttf(name, wght):
+    out = os.path.join(D, f'.{name}-{wght}.ttf')
+    if not os.path.exists(out):
+        f = TTFont(os.path.join(D, '..', '..', 'app', 'fonts', name + '.woff2'))
+        if 'fvar' in f: f = instantiateVariableFont(f, {a.axisTag: (wght if a.axisTag == 'wght' else a.defaultValue) for a in f['fvar'].axes})
+        f.flavor = None; f.save(out)
+    return out
+SERIF = ttf('serif', 600)
+SANS = ttf('sans', 400)
+SANSB = ttf('sans', 700)
 
-img = Image.new('RGB', (W, H), '#0d0f12')
+img = Image.new('RGB', (W, H), '#12100e')
 glow = Image.new('L', (W, H), 0)
 ImageDraw.Draw(glow).ellipse((-300, -350, 700, 450), fill=70)
 img.paste(Image.new('RGB', (W, H), '#5a3e10'), mask=glow.filter(ImageFilter.GaussianBlur(120)))
+d0 = ImageDraw.Draw(img)
 d = ImageDraw.Draw(img)
 
 # phones on the right, slightly fanned
@@ -34,16 +45,17 @@ for k, f in enumerate(shots):
     img.paste(layer, (x, y), layer)
 
 # brand + tagline on the left
+d.text((66, 112), 'MAGIC: THE GATHERING', font=ImageFont.truetype(SANSB, 22), fill='#e8af4f', spacing=4)
 mark = 74
-d.rounded_rectangle((64, 150, 64 + mark, 150 + mark), 14, fill='#e7b04b')
+d.rounded_rectangle((64, 150, 64 + mark, 150 + mark), 14, fill='#e8af4f')
 f_mark = ImageFont.truetype(SERIF or SANSB, 54)
 tw = d.textlength('§', font=f_mark); d.text((64 + (mark - tw) / 2, 154), '§', font=f_mark, fill='#1d1406')
-d.text((64 + mark + 22, 146), 'Regelbuch', font=ImageFont.truetype(SERIF or SANSB, 70), fill='#ecebe6')
-f_tag = ImageFont.truetype(SANS, 31)
-for i, line in enumerate(['The rules for every', 'Magic: The Gathering card.']):
-    d.text((66, 268 + i * 44), line, font=f_tag, fill='#e4e1d8')
+d.text((64 + mark + 22, 146), 'Regelbuch', font=ImageFont.truetype(SERIF, 72), fill='#efebe2')
+f_tag = ImageFont.truetype(SERIF, 32)
+for i, line in enumerate(['The official rules for', 'every card, keyword', 'and interaction.']):
+    d.text((66, 262 + i * 42), line, font=f_tag, fill='#efebe2')
 f_small = ImageFont.truetype(SANS, 22)
-for i, line in enumerate(['Linked · offline · in 11 languages', 'mtg.slashdev.space']):
-    d.text((66, 400 + i * 36), line, font=f_small if i == 0 else ImageFont.truetype(SANSB, 22), fill='#9aa1ab' if i == 0 else '#e7b04b')
+for i, line in enumerate(['Free · offline · 11 languages', 'mtg.slashdev.space']):
+    d.text((66, 410 + i * 36), line, font=f_small if i == 0 else ImageFont.truetype(SANSB, 22), fill='#bbb7af' if i == 0 else '#e8af4f')
 img.save(OUT, quality=86, optimize=True, progressive=True)
 print(OUT, img.size, os.path.getsize(OUT) // 1024, 'KB')

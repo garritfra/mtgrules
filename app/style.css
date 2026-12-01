@@ -464,3 +464,8 @@ body.home .hero{margin-top:calc(-1 * (var(--bar-h) + var(--s-3)));padding-top:ca
 
 /* static page summary from the Worker – visible until the app has loaded its data */
 .ssr .lead{font:400 var(--fs-5)/var(--lh-read) var(--font-read);margin:var(--s-3) 0}
+/* static summary: breadcrumbs, card image, link list (search engines follow these; the app replaces it) */
+.ssr .crumbs{font-size:var(--fs-2);color:var(--text-3);margin-bottom:var(--s-3)}
+.ssr .crumbs a{color:var(--text-2)}
+.ssr-card{display:block;width:200px;height:auto;margin:var(--s-3) 0;border-radius:var(--r-card);box-shadow:var(--shadow-1)}
+.ssr-links{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-3);list-style:none;margin:var(--s-4) 0 0;padding:0;font-size:var(--fs-3)}

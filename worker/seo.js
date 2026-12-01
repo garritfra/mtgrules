@@ -34,7 +34,7 @@ async function thing(env, origin, seg, P) {
 
 /* path -> page meta. null = not a page we describe (served unchanged). {redirect} = 301. {status:404} = unknown. */
 export async function describe(env, url) {
-  const origin = url.origin, parts = url.pathname.replace(/\/+$/, '').split('/').slice(1), [p, a, b] = parts;
+  const origin = url.origin, parts = url.pathname.replace(/\/+$/, '').split('/').slice(1).filter(Boolean), [p, a, b] = parts;
   const P = await data(env, origin, '/data/seo/pages.json'); if (!P) return null;
   const crumbs = [['Regelbuch', '/']];
   switch (p) {
@@ -44,10 +44,14 @@ export async function describe(env, url) {
       if (parts.slice(1).join('/') !== key) return { redirect: '/kw/' + key };
       const [name, sec, kind, rem, de] = k, what = kind === 'aw' ? 'ability word' : kind === 'action' ? 'keyword action' : 'keyword ability';
       crumbs.push(['Keywords', '/keywords'], [name, url.pathname]);
+      const ch = sec.slice(0, 3);
       return {
         title: `${name} – MTG ${what}${kind === 'aw' ? '' : ', rule ' + sec} | ${SITE}`,
-        description: cut(`${name}${de ? ' (' + de + ')' : ''}: ${plain(rem) || 'official rule text'} Official Comprehensive Rules ${sec}, reminder text in every language and all cards with ${name}.`),
-        kicker: `${what} · rule ${sec}`, h1: name, lead: rem, crumbs
+        description: cut(kind === 'aw'
+          ? `${name}${de ? ' (' + de + ')' : ''} is an ability word in Magic: The Gathering: it has no rules meaning of its own (rule 207.2c). See every card with ${name} and the rules its abilities use.`
+          : `${name}${de ? ' (' + de + ')' : ''}: ${plain(rem) || ''} Official Comprehensive Rules ${sec}, reminder text in every language and all cards with ${name}.`),
+        kicker: `${what} · rule ${sec}`, h1: name, lead: rem, crumbs, term: name,
+        links: [[`Rule ${sec}`, '/rule/' + sec], [`${ch}. ${P.chapters[ch] || ''}`, '/rules/' + ch], ['All keywords', '/keywords']]
       };
     }
     case 'gl': {
@@ -55,27 +59,35 @@ export async function describe(env, url) {
       if (!g) return { status: 404 };
       if (parts.slice(1).join('/') !== key) return { redirect: '/gl/' + key };
       crumbs.push(['Glossary', '/rules/glossary'], [g[0], url.pathname]);
-      return { title: `${g[0]} – MTG rules glossary | ${SITE}`, description: cut(`${g[0]}: ${g[1]}`), kicker: 'Glossary · Comprehensive Rules', h1: g[0], lead: g[1], crumbs };
+      const refs = [...new Set((g[1].match(/\b\d{3}(?:\.\d+[a-z]?)?\b/g) || []))].slice(0, 6).map(n => ['Rule ' + n, '/rule/' + n]);
+      return { title: `${g[0]} – MTG rules glossary | ${SITE}`, description: cut(`${g[0]}: ${g[1]}`), kicker: 'Glossary · Comprehensive Rules', h1: g[0], lead: g[1], crumbs, term: g[0], links: refs.concat([['Glossary A–Z', '/rules/glossary']]) };
     }
     case 'rule': {
       const R = await data(env, origin, '/data/seo/rules.json'), tx = R && R[a];
       if (!tx || parts.length > 2) return { status: 404 };
       const head = P.titles[(a.match(/^\d{3}\.\d+/) || [])[0]] || P.titles[a.slice(0, 3)] || '';
       crumbs.push(['Comprehensive Rules', '/rules'], [`${a.slice(0, 3)}. ${P.titles[a.slice(0, 3)] || ''}`, '/rules/' + a.slice(0, 3)], ['Rule ' + a, url.pathname]);
-      return { title: `Rule ${a}${head ? ' – ' + head : ''} | MTG Comprehensive Rules | ${SITE}`, description: cut(`${a} ${tx}`), kicker: `Rule · ${P.titles[a.slice(0, 3)] || ''}`, h1: a, lead: tx, crumbs };
+      const kwOf = Object.entries(P.kw).find(([, k]) => k[2] !== 'aw' && (a === k[1] || a.startsWith(k[1]) && /^[a-z]$/.test(a.slice(k[1].length))));
+      const up = /^\d{3}\.\d+[a-z]$/.test(a) ? a.replace(/[a-z]$/, '') : null;
+      return { title: `Rule ${a}${head ? ' – ' + head : ''} | MTG Comprehensive Rules | ${SITE}`, description: cut(`${a} ${tx}`), kicker: `Rule · ${P.titles[a.slice(0, 3)] || ''}`, h1: a, lead: tx, crumbs,
+        links: [up && ['Rule ' + up, '/rule/' + up], kwOf && [kwOf[1][0] + ' (keyword)', '/kw/' + kwOf[0]], [`${a.slice(0, 3)}. ${P.titles[a.slice(0, 3)] || ''}`, '/rules/' + a.slice(0, 3)]].filter(Boolean) };
     }
     case 'rules': {
-      if (!a) return { title: `MTG Comprehensive Rules (${P.effective}) – full rulebook | ${SITE}`, description: cut(`The complete Magic: The Gathering Comprehensive Rules, effective ${P.effective}: every chapter and rule, linked to keywords, cards and the glossary. Free, works offline.`), h1: 'Comprehensive Rules', lead: Object.entries(P.sections).map(([s, n]) => `${s}. ${n}`).join(' · '), crumbs: crumbs.concat([['Comprehensive Rules', '/rules']]) };
+      if (!a) return { title: `MTG Comprehensive Rules (${P.effective}) – full rulebook | ${SITE}`, description: cut(`The complete Magic: The Gathering Comprehensive Rules, effective ${P.effective}: every chapter and rule, linked to keywords, cards and the glossary. Free, works offline.`), h1: 'Comprehensive Rules', lead: Object.entries(P.sections).map(([s, n]) => `${s}. ${n}`).join(' · '), crumbs: crumbs.concat([['Comprehensive Rules', '/rules']]),
+        links: Object.entries(P.chapters).map(([n, t]) => [`${n}. ${t}`, '/rules/' + n]).concat([['Glossary', '/rules/glossary']]) };
       if (a === 'glossary' && !b) return { title: `MTG rules glossary – ${Object.keys(P.gl).length} terms | ${SITE}`, description: cut('Every term from the glossary of the Magic: The Gathering Comprehensive Rules, A–Z, linked to the rules.'), h1: 'Glossary', crumbs: crumbs.concat([['Comprehensive Rules', '/rules'], ['Glossary', url.pathname]]) };
       const ch = P.chapters[a]; if (!ch || parts.length > 3) return { status: 404 };
       if (b) return { canonical: '/rules/' + a, noindex: true };
       crumbs.push(['Comprehensive Rules', '/rules'], [`${a}. ${ch}`, url.pathname]);
-      return { title: `${a}. ${ch} – MTG Comprehensive Rules | ${SITE}`, description: cut(`Chapter ${a} “${ch}” of the Magic: The Gathering Comprehensive Rules (${P.effective}), every rule linked to keywords and cards.`), kicker: `${a[0]}. ${P.sections[a[0]] || ''}`, h1: `${a}. ${ch}`, crumbs };
+      const all = Object.keys(P.chapters), i = all.indexOf(a), kws = Object.entries(P.kw).filter(([, k]) => k[1].startsWith(a + '.')).map(([sl, k]) => [k[0], '/kw/' + sl]);
+      return { title: `${a}. ${ch} – MTG Comprehensive Rules | ${SITE}`, description: cut(`Chapter ${a} “${ch}” of the Magic: The Gathering Comprehensive Rules (${P.effective}), every rule linked to keywords and cards.`), kicker: `${a[0]}. ${P.sections[a[0]] || ''}`, h1: `${a}. ${ch}`, crumbs,
+        links: kws.concat([i > 0 && [`‹ ${all[i - 1]}. ${P.chapters[all[i - 1]]}`, '/rules/' + all[i - 1]], i < all.length - 1 && [`${all[i + 1]}. ${P.chapters[all[i + 1]]} ›`, '/rules/' + all[i + 1]]].filter(Boolean)) };
     }
     case 'topic': {
       const c = P.topics[a]; if (!c) return { status: 404 };
       crumbs.push(['Topics', '/topics'], [c[0], url.pathname]);
-      return { title: `${c[0]} – MTG rules topic | ${SITE}`, description: cut(`The Comprehensive Rules about ${c[0].toLowerCase()} in Magic: The Gathering (${c[2].join(', ')}), grouped in one place, with related topics.`), kicker: 'Topic', h1: c[0], crumbs };
+      return { title: `${c[0]} – MTG rules topic | ${SITE}`, description: cut(`The Comprehensive Rules about ${c[0].toLowerCase()} in Magic: The Gathering (${c[2].join(', ')}), grouped in one place, with related topics.`), kicker: 'Topic', h1: c[0], crumbs,
+        links: c[2].map(n => ['Rule ' + n, /^\d{3}$/.test(n) ? '/rules/' + n : '/rule/' + n]).concat([['All topics', '/topics']]) };
     }
     case 'card': {
       const raw = dec(a || ''), sl = slug(raw); if (!sl) return { status: 404 };
@@ -84,7 +96,9 @@ export async function describe(env, url) {
       const key = C[raw] ? raw : sl;
       if (a !== key || parts.length > 3) return { redirect: '/card/' + key + (b ? '/' + b : '') };
       crumbs.push([c[0], '/card/' + key]);
-      return { title: `${c[0]} – rules, keywords & rulings | MTG | ${SITE}`, description: cut(`${c[0]}${c[2] ? ' ' + c[2] : ''} · ${c[1]}. The Magic: The Gathering rules this card touches: keywords with reminder text, Comprehensive Rules and official rulings.`), kicker: c[1], h1: c[0], canonical: '/card/' + key, crumbs };
+      const kws = (c[3] || []).map(k => [k, P.kw[slug(k)] ? '/kw/' + slug(k) : null]).filter(x => x[1]);
+      return { title: `${c[0]} – rules, keywords & rulings | MTG | ${SITE}`, description: cut(`${c[0]}${c[2] ? ' ' + c[2] : ''} · ${c[1]}. The Magic: The Gathering rules this card touches: ${kws.length ? kws.map(x => x[0]).join(', ') + ', ' : 'keywords, '}Comprehensive Rules and official rulings.`), kicker: c[1], h1: c[0], canonical: '/card/' + key, crumbs,
+        card: { name: c[0], lang: b && /^[a-z]{2,3}$/.test(b) && b !== 'en' ? b : null }, links: kws };
     }
     case 'x': {
       const A = a && await thing(env, origin, dec(a), P), B = b && await thing(env, origin, dec(b), P);
@@ -92,8 +106,12 @@ export async function describe(env, url) {
       const label = B ? `${A.label} × ${B.label}` : A.label;
       return { title: `${label} – MTG rules interaction | ${SITE}`, description: cut(`How ${A.label}${B ? ' and ' + B.label : ''} interact in Magic: The Gathering: the possibly relevant Comprehensive Rules, ranked, with rulings. Official rule text only.`), kicker: 'Rules interaction', h1: label, canonical: '/x/' + [A.path, B && B.path].filter(Boolean).join('/'), crumbs };
     }
-    case 'keywords': return { title: `All MTG keywords and ability words A–Z | ${SITE}`, description: cut(`Every keyword ability, keyword action and ability word of Magic: The Gathering with its Comprehensive Rules section and reminder text in every language.`), h1: 'Keywords', crumbs: crumbs.concat([['Keywords', '/keywords']]) };
-    case 'topics': return { title: `MTG rules by topic – mana, costs, card types, combat | ${SITE}`, description: cut('The Comprehensive Rules grouped by what cards do: card types, mana, costs, abilities, actions and multiplayer variants.'), h1: 'Topics', crumbs: crumbs.concat([['Topics', '/topics']]) };
+    case 'keywords': return { title: `All MTG keywords and ability words A–Z | ${SITE}`, description: cut(`Every keyword ability, keyword action and ability word of Magic: The Gathering with its Comprehensive Rules section and reminder text in every language.`), h1: 'Keywords', crumbs: crumbs.concat([['Keywords', '/keywords']]),
+      links: Object.entries(P.kw).sort((x, y) => x[1][0].localeCompare(y[1][0])).map(([sl, k]) => [k[0], '/kw/' + sl]) };
+    case 'topics': return { title: `MTG rules by topic – mana, costs, card types, combat | ${SITE}`, description: cut('The Comprehensive Rules grouped by what cards do: card types, mana, costs, abilities, actions and multiplayer variants.'), h1: 'Topics', crumbs: crumbs.concat([['Topics', '/topics']]),
+      links: Object.entries(P.topics).map(([id, c]) => [c[0], '/topic/' + id]) };
+    case undefined: return { home: true, h1: 'Regelbuch – the rules for every Magic: The Gathering card', lead: 'The official Comprehensive Rules for every card, keyword and interaction. Reminder text in 11 languages, the full rulebook and glossary. Free, works offline.',
+      links: [['Comprehensive Rules', '/rules'], ['Keywords A–Z', '/keywords'], ['Rules by topic', '/topics'], ['Glossary', '/rules/glossary']].concat(Object.entries(P.chapters).map(([n, t]) => [`${n}. ${t}`, '/rules/' + n])) };
     case 'search': case 'decks': case 'deck': case 'import': case 'settings': return { noindex: true };
   }
   return null;

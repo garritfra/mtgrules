@@ -7,7 +7,7 @@ to search-snippet length. Derived entirely from app/data/*.json, so it is rebuil
 
 Output:  app/data/seo/pages.json   keywords, ability words, glossary, chapters, topics, rule headings
          app/data/seo/rules.json   first ~200 characters of every rule (for /rule/<n>)
-         app/data/seo/cards-<x>.json  slug -> [name, type line, mana cost], sharded by first character
+         app/data/seo/cards-<x>.json  slug -> [name, type line, mana cost, own keywords], sharded by first character
 Usage:   python3 build/build_seo.py
 """
 import json, os, re, unicodedata, collections
@@ -82,10 +82,10 @@ shards = collections.defaultdict(dict)
 suffixed = {int(i): s for i, s in CARDS['slugs'].items()}
 for i, c in enumerate(CARDS['cards']):
     sl = suffixed.get(i) or slug(c[0])
-    shards[shard(sl)].setdefault(sl, [c[0], c[1], c[2]])
+    shards[shard(sl)].setdefault(sl, [c[0], c[1], c[2], [CARDS['kw'][x] for x in c[3]]])
 for i, c in enumerate(CARDS['cards']):
     b = slug(c[0])
-    shards[shard(b)].setdefault(b, [c[0], c[1], c[2]])
+    shards[shard(b)].setdefault(b, [c[0], c[1], c[2], [CARDS['kw'][x] for x in c[3]]])
 for old in os.listdir(OUT):
     if old.startswith('cards-'): os.remove(os.path.join(OUT, old))
 for k, v in shards.items():
