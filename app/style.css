@@ -420,7 +420,7 @@ body.home main{max-width:var(--measure-wide)}
   .hero-in.withcard{max-width:var(--measure-wide);display:grid;grid-template-columns:1fr 240px;gap:var(--s-7);align-items:center}
   .hcard{display:block;position:relative;color:var(--text);transform:rotate(3deg);transition:transform var(--t-base) var(--ease)}
   .hcard:hover{transform:rotate(0) translateY(-4px)}
-  .hcard img{display:block;width:100%;border-radius:var(--r-card);box-shadow:var(--shadow-3)}
+  .hcard img{display:block;width:100%;height:auto;border-radius:var(--r-card);box-shadow:var(--shadow-3)}
   .hcard span{position:absolute;left:50%;bottom:calc(-1 * var(--s-6));transform:translateX(-50%) rotate(-3deg);white-space:nowrap;font:600 var(--fs-1) var(--font-ui);text-transform:uppercase;letter-spacing:var(--tracking-caps);color:var(--text-3)}
 }
 
@@ -448,7 +448,7 @@ body.home main{max-width:var(--measure-wide)}
 .cotd-card{display:grid;grid-template-columns:120px 1fr;gap:var(--s-4);align-items:center;padding:var(--s-3);background:var(--surface);border:var(--hairline) solid var(--border);border-radius:var(--r-md);color:var(--text);
   transition:border-color var(--t-fast) var(--ease)}
 .cotd-card:hover{border-color:var(--border-strong)}
-.cotd-card img,.cotd-ph{display:block;width:120px;aspect-ratio:488/680;border-radius:var(--r-card);background:var(--surface-3);box-shadow:var(--shadow-1)}
+.cotd-card img,.cotd-ph{display:block;width:120px;height:auto;aspect-ratio:488/680;border-radius:var(--r-card);background:var(--surface-3);box-shadow:var(--shadow-1)}
 .cotd-ph{display:grid;place-items:center;font:600 var(--fs-8) var(--font-read);color:var(--text-3)}
 .cotd-txt b{font:600 var(--fs-6)/var(--lh-tight) var(--font-read)}
 .cotd-txt .sub{display:block;margin:var(--s-1) 0 var(--s-2)}
@@ -472,3 +472,5 @@ body.home .hero{margin-top:calc(-1 * (var(--bar-h) + var(--s-3)));padding-top:ca
 /* the § glyph's ink sits ~0.06em below the centre of its line box (Source Serif 4 metrics); lift it inside its square */
 #logo::before,.brand .mark{box-sizing:border-box;padding-bottom:.062em}
 .brand .mark{line-height:.8;padding-bottom:.124em;padding-right:.06em}   /* line box smaller than the square, so the padding can move the glyph */
+/* links inside running text are underlined, not only coloured (WCAG 1.4.1) */
+.foot a,.hint a,.note a,.sub a,.support p a{text-decoration:underline;text-decoration-color:var(--link-line);text-underline-offset:3px}

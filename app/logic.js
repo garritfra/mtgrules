@@ -238,7 +238,18 @@
     var keys = Object.keys(terms).sort(function (a, b) { return b.length - a.length; });
     var latin = keys.filter(function (k) { return !/[\u3040-\u9fff\uac00-\ud7af]/.test(k); });
     var cjk = keys.filter(function (k) { return /[\u3040-\u9fff\uac00-\ud7af]/.test(k); });
+    LINKMEMO = new Map();
+    // index for the fast scanner: first word of each (non-CJK) term -> its terms; terms not starting with a letter get a small regex
+    var first = new Map(), odd = [];
+    latin.forEach(function (k) {
+      var m = /^[\p{L}\p{N}]+/u.exec(k);
+      if (!m) { odd.push(k); return; }
+      if (!first.has(m[0])) first.set(m[0], []);
+      first.get(m[0]).push(k);
+    });
     LINK = {
+      first: first,
+      odd: odd.length ? new RegExp('(^|[^\\p{L}\\p{N}])(' + odd.map(esc).join('|') + ')(?:s|es|ed|d)?(?![\\p{L}\\p{N}])', 'giu') : null,
       terms: terms,
       rx: new RegExp('(^|[^\\p{L}\\p{N}])(' + latin.map(esc).join('|') + ')(?:s|es|ed|d)?(?![\\p{L}\\p{N}])', 'giu'),
       cjk: cjk.length ? new RegExp('(' + cjk.map(esc).join('|') + ')', 'g') : null
@@ -246,16 +257,56 @@
     return LINK;
   }
   /* -> array of strings and {id, text}. opts: {self: id, rules: bool (skip very common actions), once: bool} */
+  /* the big term regex costs ~1 ms per rule on a phone; pages re-render (data arriving, language switch), so cache */
+  var LINKMEMO = new Map();
+  function linkifyRx(text, opts) { opts = opts || {}; return !LINK || !text ? [text || ''] : linkify0(text, opts, true); }
   function linkify(text, opts) {
     opts = opts || {};
     if (!LINK || !text) return [text || ''];
-    var out = [], seen = {}, last = 0, m, hits = [];
-    LINK.rx.lastIndex = 0;
-    while ((m = LINK.rx.exec(text))) {
-      var start = m.index + m[1].length, word = m[0].slice(m[1].length);
-      hits.push([start, word, LINK.terms[m[2].toLowerCase()]]);
-      if (LINK.rx.lastIndex === m.index) LINK.rx.lastIndex++;
+    var key = (opts.self || '') + '\u0001' + (opts.rules ? 1 : 0) + (opts.once === false ? 0 : 1) + '\u0001' + text, hit = LINKMEMO.get(key);
+    if (hit) return hit;
+    if (LINKMEMO.size > 4000) LINKMEMO.clear();
+    var res = linkify0(text, opts); LINKMEMO.set(key, res); return res;
+  }
+  /* Finds the same matches as LINK.rx (one alternation of ~3,000 terms – slow to run on a phone) by looking up each
+     word start in LINK.first: longest term first, optional plural/past suffix, no letter or digit right after.
+     linkifyRx is the reference; test.js checks that both agree on the whole rulebook and all reminder texts. */
+  var WORD = /[\p{L}\p{N}]+/gu, LETTER = /[\p{L}\p{N}]/u, SUFFIX = ['s', 'es', 'ed', 'd', ''];
+  function scanRx(rx, text, hits) {
+    var m; rx.lastIndex = 0;
+    while ((m = rx.exec(text))) {
+      hits.push([m.index + m[1].length, m[0].slice(m[1].length), LINK.terms[m[2].toLowerCase()]]);
+      if (rx.lastIndex === m.index) rx.lastIndex++;
     }
+  }
+  function scan(text, hits) {
+    var lower = text.toLowerCase(), m, end = 0;
+    WORD.lastIndex = 0;
+    while ((m = WORD.exec(text))) {
+      var pos = m.index; if (pos < end) continue;
+      var w = m[0].toLowerCase(), cands = [];
+      [w, /(s|d)$/.test(w) ? w.slice(0, -1) : null, /(es|ed)$/.test(w) ? w.slice(0, -2) : null].forEach(function (key) {
+        var c = key && LINK.first.get(key); if (c) cands = cands.concat(c);
+      });
+      if (!cands.length) continue;
+      cands.sort(function (a, b) { return b.length - a.length; });
+      for (var i = 0; i < cands.length; i++) {
+        var k = cands[i]; if (lower.substr(pos, k.length) !== k) continue;
+        var hit = null;
+        for (var j = 0; j < SUFFIX.length && !hit; j++) {
+          var sfx = SUFFIX[j], e = pos + k.length + sfx.length;
+          if (sfx && lower.substr(pos + k.length, sfx.length) !== sfx) continue;
+          if (e < text.length && LETTER.test(text[e])) continue;
+          hit = [pos, text.slice(pos, e), LINK.terms[k]];
+        }
+        if (hit) { hits.push(hit); end = pos + hit[1].length; break; }
+      }
+    }
+    if (LINK.odd) scanRx(LINK.odd, text, hits);
+  }
+  function linkify0(text, opts, useRx) {
+    var out = [], seen = {}, last = 0, m, hits = [];
+    if (useRx) scanRx(LINK.rx, text, hits); else scan(text, hits);
     if (LINK.cjk) { LINK.cjk.lastIndex = 0; while ((m = LINK.cjk.exec(text))) hits.push([m.index, m[0], LINK.terms[m[0].toLowerCase()]]); }
     hits.sort(function (a, b) { return a[0] - b[0]; });
     hits.forEach(function (h) {
@@ -273,8 +324,21 @@
 
   /* ---------- search ---------- */
   /* link slug, must match build_data.py slug(): 'Akroma's Memorial' -> akromas-memorial */
-  function slug(s) { return String(s || '').toLowerCase().replace(/æ/g, 'ae').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/['’`´]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
-  function norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’'`´]/g, '').replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim(); }
+  /* Both run over 35k names at start-up: plain-ASCII names (most English ones) skip Unicode normalisation and
+     the \p{L} regex, which made start-up ~3x slower on phones. Same results – checked against all names in test.js. */
+  var ASCII = /^[\x20-\x7e]*$/;
+  function slug(s) {
+    s = String(s || '');
+    if (ASCII.test(s)) return s.toLowerCase().replace(/['`]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return s.toLowerCase().replace(/æ/g, 'ae').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/['’`´]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+  function norm(s) {
+    s = String(s || '');
+    if (ASCII.test(s)) return s.toLowerCase().replace(/['`]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/ +/g, ' ').trim();
+    return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’'`´]/g, '').replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function slugSlow(s) { return String(s || '').toLowerCase().replace(/æ/g, 'ae').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/['’`´]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+  function normSlow(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’'`´]/g, '').replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim(); }
   function scoreName(nm, q) {   // 0 best; -1 no match
     if (!nm) return -1;
     if (nm === q) return 0;
@@ -326,7 +390,7 @@
 
   var api = { init: init, section: section, subtree: subtree, parentOf: parentOf, crName: crName, isAbilityWord: isAbilityWord,
     mentions: mentions, connect: connect, overlap: overlap, parseDeck: parseDeck,
-    interact: interact, buildLinker: buildLinker, linkify: linkify, norm: norm, searchCards: searchCards,
+    interact: interact, buildLinker: buildLinker, linkify: linkify, linkifyRx: linkifyRx, norm: norm, normSlow: normSlow, slugSlow: slugSlow, searchCards: searchCards,
     makeCardIndex: makeCardIndex, slug: slug, addLang: addLang, parseQuery: parseQuery };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RB = api;
 })(this);

@@ -81,5 +81,23 @@ ok(ids('Put a +1/+1 counter on it. That spell is countered.').join() === 'rule:1
 console.log(JSON.stringify(RB.parseQuery('deathtouch + indestructible')), JSON.stringify(RB.parseQuery('kw:ward')));
 const p = RB.parseDeck(fs.readFileSync(__dirname + '/garrit_muldrotha.txt', 'utf8'));
 ok(p.entries.length === 82 && p.entries.find(e => e.section === 'Commander').name.startsWith('Muldrotha'), 'archidekt import');
+// fast ASCII paths of norm()/slug() must give exactly the same result as the full Unicode versions, for every name
+{
+  const CJ = require('../app/data/cards.json'); let bad = 0, n = 0;
+  const names = CJ.cards.map(c => c[0]).concat(...fs.readdirSync(__dirname + '/../app/data').filter(f => /^names-/.test(f)).map(f => { const j = require('../app/data/' + f); return (j.names || j).filter(Boolean); }));
+  names.push("Lim-Dûl's Vault", 'Æther Vial', "Akroma's Memorial", 'Who // What // When // Where // Why', '"Ach! Hans, Run!"', 'B.F.M. (Big Furry Monster)', 'Kongming, "Sleeping Dragon"', 'Sol`Ring', ' a  b ');
+  for (const x of names) { n++; if (RB.norm(x) !== RB.normSlow(x) || RB.slug(x) !== RB.slugSlow(x)) { if (bad++ < 5) console.log('norm/slug mismatch:', x); } }
+  ok(!bad, `fast norm/slug equal to the full versions (${n} names)`);
+  let bad2 = 0; for (const x of CJ.cards.map(c => c[0])) if (/^[\x20-\x7e]*$/.test(x) && RB.norm(x).replace(/ /g, '-') !== RB.slug(x)) { if (bad2++ < 5) console.log('ascii slug shortcut mismatch:', x); }
+  ok(!bad2, 'app.js buildSlugs shortcut: ASCII slug == norm with dashes');
+}
+// fast linker (word index) must find exactly what the reference regex finds – whole rulebook, glossary, reminder texts
+{
+  const extra = {}; Object.keys(REM).forEach(k => Object.keys(REM[k]).forEach(l => { if (REM[k][l].name) extra[REM[k][l].name.toLowerCase()] = k; }));
+  RB.buildLinker(extra);
+  const texts = Object.values(R.rules).concat(Object.values(R.glossary)).concat(...Object.values(REM).map(x => Object.values(x).map(y => y.text || '')));
+  let bad = 0, n = 0; const t0 = Date.now(); texts.forEach(x => { if (!x) return; n++; if (JSON.stringify(RB.linkify(x, { once: false })) !== JSON.stringify(RB.linkifyRx(x, { once: false }))) { if (bad++ < 3) console.log('linker mismatch:', x.slice(0, 100), JSON.stringify(RB.linkify(x, { once: false }).filter(y => typeof y !== 'string')), JSON.stringify(RB.linkifyRx(x, { once: false }).filter(y => typeof y !== 'string'))); } });
+  ok(!bad, `fast linker == reference regex on ${n} texts (${bad} differ)`);
+}
 console.log(fail ? `${fail} FAILED` : 'all checks passed');
 process.exit(fail ? 1 : 0);

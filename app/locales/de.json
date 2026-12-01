@@ -224,5 +224,8 @@
  "set.theme": "Darstellung",
  "set.theme.auto": "Automatisch",
  "set.theme.dark": "Dunkel",
- "set.theme.light": "Hell"
+ "set.theme.light": "Hell",
+ "feedback": "Feedback geben",
+ "feedback.title": "Feedback",
+ "feedback.text": "Ideen, Wünsche, etwas, das dir gefallen oder gefehlt hat? Schreib es mir – es landet direkt im Projekt auf GitHub."
 }

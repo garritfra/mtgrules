@@ -51,6 +51,7 @@ export async function describe(env, url) {
           ? `${name}${de ? ' (' + de + ')' : ''} is an ability word in Magic: The Gathering: it has no rules meaning of its own (rule 207.2c). See every card with ${name} and the rules its abilities use.`
           : `${name}${de ? ' (' + de + ')' : ''}: ${plain(rem) || ''} Official Comprehensive Rules ${sec}, reminder text in every language and all cards with ${name}.`),
         kicker: `${what} · rule ${sec}`, h1: name, lead: rem, crumbs, term: name,
+        rules: kind === 'aw' ? null : ((await data(env, origin, '/data/seo/kwrules.json')) || {})[key],
         links: [[`Rule ${sec}`, '/rule/' + sec], [`${ch}. ${P.chapters[ch] || ''}`, '/rules/' + ch], ['All keywords', '/keywords']]
       };
     }
