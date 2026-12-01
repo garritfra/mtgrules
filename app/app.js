@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.14.0';
+const VERSION = '2.15.0';
 const REPO = 'https://github.com/garritfra/mtgrules';
 const COFFEE = 'https://buymeacoffee.com/garrit';
 const AUTHOR = '<a href="https://garrit.xyz" target="_blank" rel="noopener">Garrit Franke</a>';
@@ -289,7 +289,7 @@ function parse(h) {
    (plus title/description for search engines); old #/ links are rewritten on load. */
 const here = () => location.pathname;
 function go(path, replace) {
-  loopStopped = false; renderTimes = [];
+  loopStopped = false; renderTimes = []; delete document.documentElement.dataset.ssr;
   if (path.startsWith('#')) path = path.slice(1);
   if (!path.startsWith('/')) path = '/' + path;
   if (here() === path) return render();
@@ -297,7 +297,7 @@ function go(path, replace) {
   closePop(); render(); window.scrollTo(0, 0);
 }
 if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1));
-window.addEventListener('popstate', () => { closePop(); render(); });
+window.addEventListener('popstate', () => { delete document.documentElement.dataset.ssr; closePop(); render(); });
 
 /* ---------- popover (5etools-style quick look) ---------- */
 function openPop(id) {
@@ -1020,7 +1020,7 @@ function placeNav() {         // phone: fixed bottom bar; desktop: inside the he
 DESK.addEventListener('change', placeNav);
 function chrome() {           // static shell strings
   document.documentElement.lang = settings.ui;
-  document.title = pageTitle();
+  if (document.documentElement.dataset.ssr !== here()) document.title = pageTitle();   // the first page keeps the Worker's SEO title
   $('#logo').textContent = t('app');
   $('#q').placeholder = t('searchPh');
   $('#qkey').title = t('kbd.focus');
