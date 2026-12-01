@@ -19,6 +19,18 @@ test.describe('search', () => {
     await expect(page).toHaveURL('/search/questing%20beast');
   });
 
+  test('no typed character is lost while the card data loads in the background', async ({ page }) => {
+    // the card index arrives while typing; its re-render used to reset the field to the last results (phones: "skipped" letters)
+    await page.goto('/');
+    await expect(page.locator('.chap a').first()).toBeVisible();
+    await page.locator('#hq').click();
+    for (const text of ['sakura-tribe elder']) {
+      await page.keyboard.type(text, { delay: 70 });
+      await expect(page.locator('#q')).toHaveValue(text);
+      await expect(page).toHaveURL('/search/' + encodeURIComponent(text));
+    }
+  });
+
   test('arrow keys and Enter open a result', async ({ page }) => {
     await typeSearch(page, 'lifelink');
     await expect(view(page).locator('a.item').first()).toBeVisible();

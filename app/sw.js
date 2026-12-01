@@ -1,5 +1,5 @@
 /* Rulebook service worker: shell + core data offline, extra languages and card images cached on first use */
-const V = 'rb-e70515a662';
+const V = 'rb-2bcbcd2d2c';
 const SHELL = [
   './',
   'index.html',
@@ -76,7 +76,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   // page loads (/kw/ward, /card/sol-ring …) all get the app shell, so every page works offline
-  if (e.request.mode === 'navigate' && u.origin === location.origin && !/\.[a-z0-9]+$/i.test(u.pathname)) {
+  if (e.request.mode === 'navigate' && u.origin === location.origin) {   // (not by file extension: /rule/702.19b is a page)
     e.respondWith(caches.open(V).then(async c => {
       try { const r = await fetch(e.request); if (r.ok || r.status === 404) return r; } catch (err) { }
       return (await c.match('index.html')) || (await c.match('./')) || fetch(e.request);

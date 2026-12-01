@@ -53,7 +53,9 @@ export function render() {
   if (!localeLoaded()) { if (!$('#view .ssr')) $('#view').innerHTML = '<p class="empty"><span class="spin"></span></p>'; return; }
   chrome();
   $('#crumb').textContent = CRUMB[route.p] ? t(CRUMB[route.p]) : '';
-  if (!ui.typing) $('#q').value = route.p === 'search' ? route.q : '';
+  // never write into the search field while it has focus: a background render (data arriving) would reset what
+  // was typed since the last results update – on phones that looked like skipped characters
+  if (!ui.typing && document.activeElement !== $('#q')) $('#q').value = route.p === 'search' ? route.q : '';
   if (R && !IDX && needsCards(route)) ensureCards();
   if (!R || (!IDX && needsCards(route))) {
     if (route.p === 'home') { if (!$('#view .hero')) $('#view').innerHTML = PAGES.home.render(route); }
