@@ -38,6 +38,15 @@ RB.buildLinker(extra);
 const show = t => RB.linkify(t).map(x => typeof x === 'string' ? x : `[${x.text}→${x.id}]`).join('');
 console.log(show('Flying, first strike. Creatures you control have trample and lifelink as long as you are the monarch.'));
 console.log(show('Fliegend, Erstschlag, Wachsamkeit'));
+{ // issue #8: printed text in another language only links that language's keyword names (German "dies" ≠ English "die")
+  const el = {}; for (const k in REM) for (const l in REM[k]) { const n = (REM[k][l].name || '').toLowerCase(); if (n) (el[n] = el[n] || {})[l] = 1; }
+  RB.buildLinker(extra, el);
+  const ids = (s, lang) => RB.linkify(s, { once: false, lang }).filter(x => typeof x !== 'string').map(x => x.id);
+  ok(!ids('Falls du dies tust, kommt es ins Spiel.', 'de').length, 'German "dies" is not linked to the glossary');
+  ok(ids('Fliegend, Wachsamkeit', 'de').join() === 'kw:Flying,kw:Vigilance', 'German keyword names still link');
+  ok(ids('If you do, it dies.', 'en').join() === 'gl:Dies', 'English "dies" still links');
+  RB.buildLinker(extra);
+}
 console.log(show('飛行、先制攻撃'));
 console.log(show(R.rules['702.12b'], { self: 'kw:Indestructible' }));
 ok(RB.linkify('Creatures have flying.').some(x => x.id === 'kw:Flying'), 'link flying');

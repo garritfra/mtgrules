@@ -228,13 +228,19 @@
   var LINK = null;
   var NO_INLINE = { Activate: 1, Cast: 1, Play: 1, Counter: 1, Create: 1, Reveal: 1, Attach: 1, 'Tap and Untap': 1, Double: 1, Triple: 1,
     Exchange: 1, Search: 1, Shuffle: 1, Discard: 1, Destroy: 1, Exile: 1, Sacrifice: 1, Transform: 1, Vote: 1, Heal: 1, Support: 1, Learn: 1 };
-  /* extra: {lowercased localized keyword name: CR keyword} */
+  /* extra: {lowercased localized keyword name: CR keyword}; extraLangs: {same name: {de: 1, fr: 1, …}} –
+     printed text in another language only links the names of that language (German "dies" is not English "die") */
   var COUNTER_VERB = /^\s+(target|that|it|them|up to|all|each|the next|this|another|any|a spell|an? activated|a triggered)\b/i;
-  function buildLinker(extra) {
+  function buildLinker(extra, extraLangs) {
     var terms = {};   // lower -> id
     Object.keys(R.keywords).forEach(function (k) { terms[k.toLowerCase()] = { id: 'kw:' + k, common: !!NO_INLINE[k] }; });
     (R.linkterms || []).forEach(function (g) { if (!terms[g.toLowerCase()]) terms[g.toLowerCase()] = { id: 'gl:' + g }; });
-    Object.keys(extra || {}).forEach(function (n) { if (n.length >= 3 && !terms[n]) terms[n] = { id: 'kw:' + extra[n] }; });
+    Object.keys(extra || {}).forEach(function (n) {
+      if (n.length < 3) return;
+      if (!terms[n]) terms[n] = { id: 'kw:' + extra[n] };
+      var t = terms[n]; t.langs = t.langs || {};
+      Object.keys((extraLangs || {})[n] || {}).forEach(function (l) { t.langs[l] = 1; });
+    });
     var keys = Object.keys(terms).sort(function (a, b) { return b.length - a.length; });
     var latin = keys.filter(function (k) { return !/[\u3040-\u9fff\uac00-\ud7af]/.test(k); });
     var cjk = keys.filter(function (k) { return /[\u3040-\u9fff\uac00-\ud7af]/.test(k); });
@@ -263,7 +269,7 @@
   function linkify(text, opts) {
     opts = opts || {};
     if (!LINK || !text) return [text || ''];
-    var key = (opts.self || '') + '\u0001' + (opts.rules ? 1 : 0) + (opts.once === false ? 0 : 1) + '\u0001' + text, hit = LINKMEMO.get(key);
+    var key = (opts.self || '') + '\u0001' + (opts.rules ? 1 : 0) + (opts.once === false ? 0 : 1) + (opts.lang || '') + '\u0001' + text, hit = LINKMEMO.get(key);
     if (hit) return hit;
     if (LINKMEMO.size > 4000) LINKMEMO.clear();
     var res = linkify0(text, opts); LINKMEMO.set(key, res); return res;
@@ -311,6 +317,7 @@
     hits.sort(function (a, b) { return a[0] - b[0]; });
     hits.forEach(function (h) {
       var t = h[2]; if (!t || h[0] < last) return;
+      if (opts.lang && opts.lang !== 'en' && !(t.langs && t.langs[opts.lang])) return;   // non-English text: only that language's keyword names
       // "counter" is a verb (701.6, counter a spell) or a noun (122, +1/+1 counters): only the verb links to the keyword
       if (t.id === 'kw:Counter' && !/^counter(ed|ing)$/i.test(h[1]) && !COUNTER_VERB.test(text.slice(h[0] + h[1].length, h[0] + h[1].length + 24))) t = { id: 'rule:122.1' };
       if (t.id === opts.self || (opts.rules && t.common) || (opts.once !== false && seen[t.id])) return;

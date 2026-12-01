@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.16.4';
+const VERSION = '2.16.5';
 const REPO = 'https://github.com/garritfra/mtgrules';
 const COFFEE = 'https://buymeacoffee.com/garrit';
 const AUTHOR = '<a href="https://garrit.xyz" target="_blank" rel="noopener">Garrit Franke</a>';
@@ -363,7 +363,7 @@ function openPop(id) {
 function closePop() { $('#pop').hidden = true; }
 function remHTML(x, l, self) {
   if (!x || !x.text) return '';
-  return `<div class="rem" lang="${l}"><span class="lang">${SHORT[l]}</span>${L(x.text, { self })}<small>${t('reminder')} · ${esc(x.card)} (${esc((x.set || '').toUpperCase())}, ${esc((x.date || '').slice(0, 4))})</small></div>`;
+  return `<div class="rem" lang="${l}"><span class="lang">${SHORT[l]}</span>${L(x.text, { self, lang: l })}<small>${t('reminder')} · ${esc(x.card)} (${esc((x.set || '').toUpperCase())}, ${esc((x.date || '').slice(0, 4))})</small></div>`;
 }
 
 /* ---------- pages ---------- */
@@ -603,7 +603,7 @@ function pCard() {
     <p class="sub">${locN !== en ? esc(en) + ' · ' : ''}${esc(tline)}</p></div><div class="cbody">
     <div class="langs">${langs.map(x => `<a class="chip${x === l ? ' on' : ''}" href="${cardHref(en, x)}" data-replace="1">${SHORT[x]}</a>`).join('')}</div>
     ${c ? (l !== 'en' && p ? `<div class="seg"><button data-act="txt" data-v="0" class="${!showOracle ? 'on' : ''}">${t('c.printed', { lang: esc(LANGS[l]) })}</button><button data-act="txt" data-v="1" class="${showOracle ? 'on' : ''}">${t('c.oracle')}</button></div>` : (l !== 'en' && p === 0 ? `<p class="hint">${t('c.noPrint', { lang: esc(LANGS[l]) })}</p>` : ''))
-      + faces.map((f, j) => `<div class="ctext" lang="${showOracle ? 'en' : l}"><span class="tl">${faces.length > 1 ? esc(f.name) + ' · ' : ''}${esc(f.type || '')}</span>${L(f.text, { once: false }) || `<i>${t('c.noText')}</i>`}${c.faces[j] && c.faces[j].pt ? `<span class="pt">${esc(c.faces[j].pt)}</span>` : ''}</div>`).join('')
+      + faces.map((f, j) => `<div class="ctext" lang="${showOracle ? 'en' : l}"><span class="tl">${faces.length > 1 ? esc(f.name) + ' · ' : ''}${esc(f.type || '')}</span>${L(f.text, { once: false, lang: showOracle ? 'en' : l }) || `<i>${t('c.noText')}</i>`}${c.faces[j] && c.faces[j].pt ? `<span class="pt">${esc(c.faces[j].pt)}</span>` : ''}</div>`).join('')
       : `<p class="hint">${navigator.onLine ? `<span class="spin"></span>${t('c.textLoading')}` : t('c.textOffline')}</p>`}
   </div></div>` +
     (kws.own.length || kws.ment.length ? `<h2>${t('keywords')}</h2><div class="list">${kws.own.map(k => kwLine(k, false)).join('')}${kws.ment.map(k => kwLine(k, true)).join('')}</div>` : '') +
@@ -1352,8 +1352,9 @@ const safeRender = () => { try { render(); } catch (e) { console.error('Rulebook
   const [rules, rem, syms, conc, pop] = await Promise.all([loadJSON('data/rules.json'), loadJSON('data/reminders.json').catch(() => ({})), loadJSON('data/symbols.json').catch(() => ({})), loadJSON('data/concepts.json'), loadJSON('data/popular.json').catch(() => [])]);
   SYM = syms; POPULAR = pop;
   R = rules; REM = rem; RB.init(R); RBC.init(conc);
-  const extra = {}; Object.keys(REM).forEach(k => Object.keys(REM[k]).forEach(l => { if (REM[k][l].name) extra[REM[k][l].name.toLowerCase()] = k; }));
-  RB.buildLinker(extra);
+  const extra = {}, extraLangs = {};
+  Object.keys(REM).forEach(k => Object.keys(REM[k]).forEach(l => { const n = (REM[k][l].name || '').toLowerCase(); if (n) { extra[n] = k; (extraLangs[n] = extraLangs[n] || {})[l] = 1; } }));
+  RB.buildLinker(extra, extraLangs);
   buildRuleSlugs();
   safeRender();                                          // everything that doesn't list cards is usable from here
   if (decks.length) (window.requestIdleCallback || setTimeout)(() => ensureCards(), { timeout: 10000 });   // keep saved decks in sync
