@@ -32,6 +32,15 @@ const SITES = [
     api: id => `https://www.mtggoldfish.com/deck/download/${id}`, text: true,
     parse: (t, id) => { let sb = false; return { name: 'MTGGoldfish ' + id, lines: t.split(/\r?\n/).map(l => { if (!l.trim()) { sb = true; return null; } return sb ? l.trim() + ' [Sideboard]' : l.trim(); }) }; }
   },
+  { // https://edhrec.com/average-decks/<commander-slug>  or  https://edhrec.com/commanders/<commander-slug>
+    name: 'EDHREC', host: /(^|\.)edhrec\.com$/, id: p => (p.match(/\/(?:average-decks|commanders)\/([\w-]+)/) || [])[1],
+    api: id => `https://json.edhrec.com/pages/average-decks/${id}.json`,
+    parse: j => {
+      const d = j.deck || {}, lines = (d.commander || []).map(n => `1 ${n} [Commander]`);
+      Object.values(d.cards || {}).forEach(group => group.forEach(([n, q]) => lines.push(`${q || 1} ${n}`)));
+      return { name: (j.header || 'EDHREC average deck').replace(/^Average Deck for /, '') + ' (EDHREC average)', lines };
+    }
+  },
   { // https://tappedout.net/mtg-decks/<slug>/
     name: 'TappedOut', host: /(^|\.)tappedout\.net$/, id: p => (p.match(/\/mtg-decks\/([\w-]+)/) || [])[1],
     api: id => `https://tappedout.net/mtg-decks/${id}/?fmt=txt`, text: true,

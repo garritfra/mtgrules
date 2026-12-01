@@ -474,3 +474,10 @@ body.home .hero{margin-top:calc(-1 * (var(--bar-h) + var(--s-3)));padding-top:ca
 .brand .mark{line-height:.8;padding-bottom:.124em;padding-right:.06em}   /* line box smaller than the square, so the padding can move the glyph */
 /* links inside running text are underlined, not only coloured (WCAG 1.4.1) */
 .foot a,.hint a,.note a,.sub a,.support p a{text-decoration:underline;text-decoration-color:var(--link-line);text-underline-offset:3px}
+/* deck editing (spike) */
+.drow{gap:var(--s-2)}
+.dctl{display:flex;align-items:center;gap:var(--s-1);flex:0 0 auto}
+.dctl .dn{min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
+.btn.sm{min-height:36px;min-width:36px;padding:0;font-size:var(--fs-5)}
+.dsec{margin-left:var(--s-1);min-height:36px;max-width:118px;border:var(--hairline) solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text);font-size:var(--fs-2);padding:0 var(--s-1)}
+#daddres .list{margin-bottom:var(--s-3)}

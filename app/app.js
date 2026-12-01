@@ -5,7 +5,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const API = 'https://api.scryfall.com';
-const VERSION = '2.16.3';
+const VERSION = '2.17.0-spike';
 const REPO = 'https://github.com/garritfra/mtgrules';
 const COFFEE = 'https://buymeacoffee.com/garrit';
 const AUTHOR = '<a href="https://garrit.xyz" target="_blank" rel="noopener">Garrit Franke</a>';
@@ -608,7 +608,7 @@ function pCard() {
   </div></div>` +
     (kws.own.length || kws.ment.length ? `<h2>${t('keywords')}</h2><div class="list">${kws.own.map(k => kwLine(k, false)).join('')}${kws.ment.map(k => kwLine(k, true)).join('')}</div>` : '') +
     conceptList(cardConcepts(i, c), t('c.rules')) +
-    `<div class="actions"><a class="btn" href="${xHref('card:' + en)}">⇄ ${t('compare')}</a><button class="btn" data-act="share">${t('share')}</button></div>
+    `<div class="actions"><a class="btn" href="${xHref('card:' + en)}">⇄ ${t('compare')}</a><button class="btn" data-act="addtomenu" data-en="${esc(en)}" data-label="${esc(locN)}">＋ ${t('d.addBtn')}</button><button class="btn" data-act="share">${t('share')}</button></div>
     <a class="item ext" href="${esc(scry)}" target="_blank" rel="noopener"><span class="main"><span class="t">${t('c.scryfall')} ↗</span><span class="s">${t('c.scryfallHint')}</span></span></a>` +
     `<h2>${t('rulings')}</h2>` + (c && c.rulings ? (c.rulings.length ? `<div class="list rulings">${c.rulings.map(r => rulingHTML(r)).join('')}</div>${rulingsFoot()}` : `<p class="hint">${t('c.noRulings')}</p>`) : `<p class="hint">${navigator.onLine ? `<span class="spin"></span>${t('loading')}` : t('offlineNA')}</p>`) +
     decksWith(en);
@@ -897,14 +897,39 @@ function pKeywords() {
 
 /* --- decks --- */
 const deckCount = d => d.entries.reduce((a, e) => a + e.count, 0);
+/* deck editing: every change goes through here, so the list, the commander and the offline copy stay in sync */
+const SECTIONS = ['Commander', 'Deck', 'Sideboard'];
+function saveDeck(d, sync) {
+  d.entries = d.entries.filter(e => e.count > 0);
+  d.cmd = (d.entries.find(e => e.section === 'Commander') || {}).name || '';
+  d.updated = Date.now(); LS.set('decks', decks);
+  if (sync) syncDeck(d);
+}
+function addToDeck(d, en, n = 1, section) {
+  const e = d.entries.find(x => x.name === en && (!section || x.section === section));
+  if (e) e.count += n; else d.entries.push({ name: en, count: n, section: section || 'Deck' });
+  saveDeck(d, !cache[en.toLowerCase()]);
+}
+function deckText(d) {          // plain decklist (Moxfield/Archidekt/Arena-style), sections as [tags]
+  return SECTIONS.flatMap(sec => d.entries.filter(e => e.section === sec).map(e => `${e.count} ${e.name}${sec !== 'Deck' ? ` [${sec}]` : ''}`)).join('\n');
+}
 function pDecks() {
   return `<h1>${t('d.title')}</h1>` + (decks.length ? `<div class="list">${decks.map(d => `<a class="item" href="/deck/${d.id}"><span class="main"><span class="t">${esc(d.name)}</span><span class="s">${t('d.cards', { n: deckCount(d) })}${d.cmd ? ' · ' + esc(d.cmd) : ''}</span></span><span class="r">›</span></a>`).join('')}</div>` : `<p class="hint">${t('d.none')}</p><p class="sub">${t('d.why')}</p>`) +
-    `<a class="btn primary block" href="/import">${t('d.import')}</a>`;
+    `<a class="btn primary block" href="/import">${t('d.import')}</a><button class="btn block" data-act="newdeck">${t('d.new')}</button>`;
 }
+/* Import: a deck link (Archidekt, EDHREC average decks – fetched by the Worker, see worker/decks.js) or a pasted list */
+const DECK_SITES = ['Archidekt', 'EDHREC'];
 function pImport() {
-  return `<h1>${t('i.title')}</h1><p class="hint">${t('i.hint', { ex: '<span class="kbd">[Commander]</span>' })}</p>
-    <input id="dname" class="field" placeholder="${esc(t('i.name'))}"><textarea id="dtext" placeholder="1x Muldrotha, the Gravetide (ecc) 128 [Commander]&#10;1x Sol Ring (c19) 221 [Ramp]&#10;…"></textarea>
-    <button class="btn primary block" data-act="doimport">${t('i.btn')}</button><p id="istat" class="hint"></p>`;
+  return `<h1>${t('i.title')}</h1><p class="hint">${t('i.hint2', { sites: DECK_SITES.join(', '), ex: '<span class="kbd">[Commander]</span>' })}</p>
+    <input id="dname" class="field" placeholder="${esc(t('i.name'))}"><textarea id="dtext" placeholder="https://archidekt.com/decks/…&#10;&#10;${esc(t('i.or'))}&#10;&#10;1x Muldrotha, the Gravetide (ecc) 128 [Commander]&#10;1x Sol Ring (c19) 221 [Ramp]&#10;…"></textarea>
+    <button class="btn primary block" data-act="doimport">${t('i.btn')}</button><p id="istat" class="hint"></p>
+    <details class="box"><summary>${t('i.otherSites')}</summary><div class="in"><p class="hint">${t('i.otherHow')}</p></div></details>`;
+}
+async function fetchDeckURL(u) {      // -> { name, text, url } or throws with a readable message
+  let r; try { r = await fetch('/api/deck?url=' + encodeURIComponent(u)); } catch (e) { throw new Error(t('i.offline')); }
+  const j = await r.json().catch(() => ({}));
+  if (j.text) return j;
+  throw new Error(t('i.urlErr.' + (['unsupported', 'blocked', 'not-found'].includes(j.error) ? j.error : 'other'), { site: j.site || '' }));
 }
 const TYPES = ['Creature', 'Planeswalker', 'Battle', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Land'];
 function syncText(s) { return Array.isArray(s) ? t(s[0], s[1]) : ''; }
@@ -914,7 +939,8 @@ function pDeck() {
   const ents = d.entries.map(e => Object.assign({ i: cardIdx(e.name) }, e)).filter(e => e.i != null);
   const cmd = d.cmd && cardIdx(d.cmd) != null ? locName(cardIdx(d.cmd), settings.lang) : d.cmd;
   let h = `<div class="kicker">${t('d.kicker')}</div><h1>${esc(d.name)}</h1><p class="sub">${t('d.cards', { n: ents.reduce((a, e) => a + e.count, 0) })}${cmd ? ' · ' + t('d.commander', { name: esc(cmd) }) : ''}${d.sync ? ' · <span class="spin"></span>' + esc(syncText(d.sync)) : ''}</p>
-    <div class="seg"><a href="/deck/${d.id}/rules" data-replace="1" class="${tab === 'rules' ? 'on' : ''}">${t('d.tabRules')}</a><a href="/deck/${d.id}/cards" data-replace="1" class="${tab === 'cards' ? 'on' : ''}">${t('d.tabCards')}</a></div>`;
+    <div class="seg"><a href="/deck/${d.id}/rules" data-replace="1" class="${tab === 'rules' ? 'on' : ''}">${t('d.tabRules')}</a><a href="/deck/${d.id}/cards" data-replace="1" class="${tab === 'cards' ? 'on' : ''}">${t('d.tabCards')}</a></div>
+    <div class="actions"><button class="btn${route.edit ? ' primary' : ''}" data-act="editdeck">${route.edit ? '✓ ' + t('d.done') : '✎ ' + t('d.edit')}</button><button class="btn" data-act="exportdeck">⧉ ${t('d.export')}</button>${d.src ? `<button class="btn" data-act="refreshdeck" title="${esc(d.src)}">↻ ${t('d.refresh')}</button>` : ''}</div>`;
   if (tab === 'rules') {
     const own = {}, ment = {};
     ents.filter(e => e.section !== 'Sideboard').forEach(e => { const k = rowKws(e.i); k.own.forEach(x => own[x] = (own[x] || 0) + e.count); k.ment.forEach(x => ment[x] = (ment[x] || 0) + e.count); });
@@ -927,16 +953,29 @@ function pDeck() {
       (topicChips ? `<h2>${t('d.topics')}</h2><div class="chips">${topicChips}</div>` : '') +
       (Object.keys(ment).length ? `<h2>${t('d.kwMent')}</h2><div class="chips">${chips(ment, 1)}</div>` : '');
   } else {
+    if (route.edit) h += `<input class="field" id="dren" value="${esc(d.name)}" aria-label="${esc(t('i.name'))}">
+      <input class="field" id="dadd" placeholder="${esc(t('d.addPh'))}" autocomplete="off" value="${esc(route.dq || '')}"><div id="daddres">${deckAddResults(route.dq || '')}</div>`;
     const g = {};
     ents.forEach(e => { const ty = IDX.cards[e.i][1]; const grp = e.section === 'Commander' ? 'Commander' : e.section === 'Sideboard' ? 'Sideboard' : (TYPES.find(x => ty.includes(x)) || 'Other'); (g[grp] = g[grp] || []).push(e); });
     const coll = new Intl.Collator(settings.ui);
     ['Commander'].concat(TYPES, ['Other', 'Sideboard']).filter(x => g[x]).forEach(x => {
-      h += `<h2>${t('grp.' + x)} <span class="n">${g[x].reduce((a, e) => a + e.count, 0)}</span></h2><div class="list">${g[x].sort((a, b) => coll.compare(locName(a.i, settings.lang), locName(b.i, settings.lang))).map(e => { const c = IDX.cards[e.i], ln = locName(e.i, settings.lang); return `<a class="item" href="${cardHref(e.i)}"><span class="main"><span class="t">${e.count > 1 ? e.count + '× ' : ''}${esc(ln)}</span>${ln !== c[0] ? `<span class="s">${esc(c[0])}</span>` : ''}</span><span class="r">${mana(c[2])}</span></a>`; }).join('')}</div>`;
+      h += `<h2>${t('grp.' + x)} <span class="n">${g[x].reduce((a, e) => a + e.count, 0)}</span></h2><div class="list">${g[x].sort((a, b) => coll.compare(locName(a.i, settings.lang), locName(b.i, settings.lang))).map(e => { const c = IDX.cards[e.i], ln = locName(e.i, settings.lang); if (route.edit) return deckEditRow(e, c, ln); return `<a class="item" href="${cardHref(e.i)}"><span class="main"><span class="t">${e.count > 1 ? e.count + '× ' : ''}${esc(ln)}</span>${ln !== c[0] ? `<span class="s">${esc(c[0])}</span>` : ''}</span><span class="r">${mana(c[2])}</span></a>`; }).join('')}</div>`;
     });
   }
   return h + `<button class="btn danger block" data-act="deldeck">${t('d.delete')}</button>`;
 }
-async function importDeck(name, text, status) {
+function deckEditRow(e, c, ln) {
+  const key = esc(e.name) + '\u0001' + esc(e.section);
+  return `<div class="item drow" data-key="${key}"><span class="main"><span class="t">${esc(ln)}</span><span class="s">${esc(c[1])}</span></span>
+    <span class="dctl"><button class="btn sm" data-act="dcount" data-d="-1" aria-label="−1">−</button><b class="dn">${e.count}</b><button class="btn sm" data-act="dcount" data-d="1" aria-label="+1">+</button>
+    <select class="dsec" aria-label="${esc(t('d.section'))}">${SECTIONS.map(x => `<option value="${x}"${x === e.section ? ' selected' : ''}>${t('d.sec.' + x)}</option>`).join('')}</select></span></div>`;
+}
+function deckAddResults(q) {
+  if (!q || q.trim().length < 2) return '';
+  const cs = RB.searchCards(IDX, q, 8);
+  return cs.length ? `<div class="list">${cs.map(x => `<button class="item" data-act="dadd" data-en="${esc(IDX.cards[x.i][0])}"><span class="main"><span class="t">${esc(x.lang !== 'en' ? x.name : locName(x.i, settings.lang))}</span><span class="s">${esc(IDX.cards[x.i][1])}</span></span><span class="r">＋</span></button>`).join('')}</div>` : `<p class="hint">${t('s.noneShort')}</p>`;
+}
+async function importDeck(name, text, status, src) {
   const { entries, bad } = RB.parseDeck(text);
   if (!entries.length) throw new Error(t('i.noCards'));
   const missing = [];
@@ -956,7 +995,7 @@ async function importDeck(name, text, status) {
     }
   }
   const ok = entries.filter(e => e.en), lost = entries.filter(e => !e.en).map(e => e.name).concat(bad);
-  const deck = { id: Date.now().toString(36), name: name || t('d.default'), created: Date.now(), entries: [] };
+  const deck = { id: Date.now().toString(36), name: name || t('d.default'), created: Date.now(), entries: [], src: src || null };
   ok.forEach(e => { const x = deck.entries.find(y => y.name === e.en && y.section === e.section); if (x) x.count += e.count; else deck.entries.push({ name: e.en, count: e.count, section: e.section, set: e.set, cn: e.cn }); });
   deck.cmd = (deck.entries.find(e => e.section === 'Commander') || {}).name || '';
   decks.push(deck); LS.set('decks', decks);
@@ -1123,7 +1162,7 @@ function chrome() {           // static shell strings
 }
 function render() {
   const prev = route; route = parse(here());
-  const KEEP = ['more', 'oracle', 'pick', 'pq', 'kf'];
+  const KEEP = ['more', 'oracle', 'pick', 'pq', 'kf', 'edit', 'dq'];
   const strip = r => { const o = Object.assign({}, r); KEEP.forEach(k => delete o[k]); return JSON.stringify(o); };
   if (prev && strip(prev) === strip(route)) KEEP.forEach(k => { if (prev[k]) route[k] = prev[k]; });
   $('#back').hidden = route.p === 'home';
@@ -1203,6 +1242,33 @@ document.addEventListener('click', async e => {
     case 'swap': return go(xHref(route.b, route.a), true);
     case 'share': return share();
     case 'clearcache': { const keep = new Set(decks.flatMap(x => x.entries.map(en => en.name.toLowerCase()))); Object.keys(cache).forEach(k => { if (!keep.has(k)) delete cache[k]; }); saveCache(); toast(t('set.cleared')); return render(); }
+    case 'editdeck': { const on = !route.edit; if (route.tab !== 'cards') go('/deck/' + route.id + '/cards', true); route.edit = on ? 1 : 0; route.dq = ''; return render(); }
+    case 'newdeck': { const d = { id: Date.now().toString(36), name: t('d.newName'), created: Date.now(), entries: [] }; decks.push(d); saveDeck(d); go('/deck/' + d.id + '/cards'); route.edit = 1; return render(); }
+    case 'dcount': case 'dsec': {
+      const d = decks.find(x => x.id === route.id), [n, sec] = a.closest('.drow').dataset.key.split('\u0001');
+      const en = d && d.entries.find(x => x.name === n && x.section === sec); if (!en) return;
+      en.count += parseInt(a.dataset.d, 10); saveDeck(d); return renderKeep();
+    }
+    case 'dadd': { const d = decks.find(x => x.id === route.id); if (!d) return; addToDeck(d, a.dataset.en); toast(t('d.added', { card: a.querySelector('.t').textContent, deck: d.name })); return renderKeep(); }
+    case 'exportdeck': { const d = decks.find(x => x.id === route.id); try { await navigator.clipboard.writeText(deckText(d)); toast(t('d.copied')); } catch (err) { toast(t('d.copyFail')); } return; }
+    case 'refreshdeck': {
+      const d = decks.find(x => x.id === route.id); if (!d || !d.src) return; a.disabled = true;
+      try { const j = await fetchDeckURL(d.src), r = await importDeck(d.name, j.text, () => { }, d.src); decks = decks.filter(x => x !== r.deck); d.entries = r.deck.entries; saveDeck(d, true); toast(t('d.refreshed')); }
+      catch (err) { toast(err.message, 5000); }
+      a.disabled = false; return render();
+    }
+    case 'addto': {        // card page: add this card to a deck (or a new one)
+      const en = a.dataset.en; let d = decks.find(x => x.id === a.dataset.deck);
+      if (!d) { d = { id: Date.now().toString(36), name: t('d.newName'), created: Date.now(), entries: [] }; decks.push(d); }
+      addToDeck(d, en); closePop(); toast(t('d.added', { card: a.dataset.label || en, deck: d.name })); return;
+    }
+    case 'addtomenu': {
+      const en = a.dataset.en, label = a.dataset.label;
+      $('.pop-card').innerHTML = `<h3>${t('d.addTo')}</h3><div class="list">${decks.slice().sort((x, y) => (y.updated || y.created) - (x.updated || x.created)).map(d => { const has = d.entries.filter(x => x.name === en).reduce((s2, x) => s2 + x.count, 0);
+        return `<button class="item" data-act="addto" data-deck="${d.id}" data-en="${esc(en)}" data-label="${esc(label)}"><span class="main"><span class="t">${esc(d.name)}</span><span class="s">${t('d.cards', { n: deckCount(d) })}${has ? ' · ' + t('d.has', { n: has }) : ''}</span></span><span class="r">＋</span></button>`; }).join('')}
+        <button class="item" data-act="addto" data-deck="" data-en="${esc(en)}" data-label="${esc(label)}"><span class="main"><span class="t">${t('d.newWith')}</span></span><span class="r">＋</span></button></div>`;
+      $('#pop').hidden = false; return;
+    }
     case 'deldeck': {
       if (a.dataset.sure !== '1') { a.dataset.sure = '1'; a.textContent = t('d.deleteSure'); return; }
       decks = decks.filter(x => x.id !== route.id); LS.set('decks', decks); return go('/decks', true);
@@ -1210,7 +1276,10 @@ document.addEventListener('click', async e => {
     case 'doimport': {
       const st = $('#istat'); a.disabled = true;
       try {
-        const r = await importDeck($('#dname').value.trim(), $('#dtext').value, m => st.innerHTML = '<span class="spin"></span>' + esc(m));
+        const raw = $('#dtext').value.trim(), stat = m => st.innerHTML = '<span class="spin"></span>' + esc(m);
+        let name = $('#dname').value.trim(), text = raw, src = null;
+        if (/^https?:\/\/\S+$/.test(raw)) { stat(t('i.fetching')); const j = await fetchDeckURL(raw); text = j.text; name = name || j.name; src = j.url; }
+        const r = await importDeck(name, text, stat, src);
         if (r.lost.length) toast(t('i.notFound', { list: r.lost.slice(0, 3).join(', ') + (r.lost.length > 3 ? ' …' : '') }), 5000);
         go('/deck/' + r.deck.id, true);
       } catch (err) { st.textContent = t('i.error', { msg: err.message }); a.disabled = false; }
@@ -1218,11 +1287,19 @@ document.addEventListener('click', async e => {
     }
   }
 });
-function renderKeep() { const y = window.scrollY; $('#view').innerHTML = ({ search: pSearch, card: pCard, kw: pKw, x: pX, keywords: pKeywords })[route.p]() + pageFoot(); window.scrollTo(0, y); }
+function renderKeep() { const y = window.scrollY; $('#view').innerHTML = ({ search: pSearch, card: pCard, kw: pKw, x: pX, keywords: pKeywords, deck: pDeck })[route.p]() + pageFoot(); window.scrollTo(0, y); }
 document.addEventListener('change', e => {
   if (e.target.name === 'ui') setUI(e.target.value);
   if (e.target.name === 'stats') { if (e.target.checked) localStorage.removeItem('plausible_ignore'); else localStorage.setItem('plausible_ignore', 'true'); }
   if (e.target.name === 'lang') setCardLang(e.target.value);
+  if (e.target.classList.contains('dsec')) {          // move a card between commander / deck / sideboard
+    const d = decks.find(x => x.id === route.id), [n, sec] = e.target.closest('.drow').dataset.key.split('\u0001');
+    const en = d && d.entries.find(x => x.name === n && x.section === sec); if (!en) return;
+    const to = e.target.value, other = d.entries.find(x => x !== en && x.name === n && x.section === to);
+    if (other) { other.count += en.count; en.count = 0; } else en.section = to;
+    saveDeck(d); return renderKeep();
+  }
+  if (e.target.id === 'dren') { const d = decks.find(x => x.id === route.id); if (d && e.target.value.trim()) { d.name = e.target.value.trim(); saveDeck(d); render(); } }
   if (e.target.name === 'sl') { prefs.search = [...document.querySelectorAll('input[name=sl]:checked')].map(x => x.value); savePrefs(); settings.search.forEach(loadLang); }
 });
 /* Search while typing: the field itself is never touched by a render (typing = true), and results are
@@ -1284,6 +1361,7 @@ document.addEventListener('input', e => {
     q.value = v; q.focus(); q.setSelectionRange(v.length, v.length); q.dispatchEvent(new Event('input')); return;
   }
   if (e.target.id === 'xq') return applyXFilter();
+  if (e.target.id === 'dadd') { route.dq = e.target.value; $('#daddres').innerHTML = deckAddResults(e.target.value); return; }
   if (e.target.id === 'pickq') { sel = -1; route.pq = e.target.value; $('#pickres').innerHTML = pickResults(e.target.value); }
 });
 async function share() {
