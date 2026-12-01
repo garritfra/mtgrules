@@ -12,6 +12,14 @@
   "build": {
     "command": "node build/test.js && node build/test_concepts.js && node build/check_locales.js && node build/check_css.js && node build/check_worker.mjs && node build/sw_version.js"
   },
+  // Workers Logs + traces in the dashboard (Worker → Observability). Every invocation is kept (sampling 1 = 100 %);
+  // the Worker only runs for page routes, so this stays far below the free plan's daily log allowance.
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": { "enabled": true, "invocation_logs": true },
+    "traces": { "enabled": true }
+  },
   // Branch/PR builds run `npx wrangler preview`, which needs this block (can stay empty; assets etc. are inherited).
   "previews": {},
   "assets": {
