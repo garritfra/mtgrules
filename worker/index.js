@@ -9,18 +9,21 @@ class Set_ { constructor(fn) { this.fn = fn; } element(e) { this.fn(e); } }
 
 /* Card image for link previews: newest print in the page's card language (else English), via the Scryfall API.
    Cached at the edge for a week (an hour when Scryfall had nothing), so Scryfall sees ~1 request per card. */
-async function cardImage(name, lang, ctx) {
+async function cardImage(name, lang, ctx, timeout = 2500) {
   const key = new Request(`https://og-cache.invalid/card/${encodeURIComponent(name)}/${lang || 'en'}`), cache = caches.default;
   try { const hit = await cache.match(key); if (hit) { const v = await hit.json(); if (!v || v.art) return v; } } catch (e) { }   // entries cached before art_crop was kept are refreshed
   let out = null;
   try {
     const q = lang ? `/cards/search?unique=prints&order=released&dir=desc&q=${encodeURIComponent(`!"${name}" lang:${lang}`)}` : `/cards/named?exact=${encodeURIComponent(name)}`;
-    const r = await fetch('https://api.scryfall.com' + q, { headers: { 'User-Agent': 'Rulebook/1.0 (+https://mtg.slashdev.space)', Accept: 'application/json' }, signal: AbortSignal.timeout(2500) });
+    const get = () => fetch('https://api.scryfall.com' + q, { headers: { 'User-Agent': 'Rulebook/1.0 (+https://mtg.slashdev.space)', Accept: 'application/json' }, signal: AbortSignal.timeout(timeout) });
+    let r = await get();
+    if (r.status === 429 || r.status >= 500) { await new Promise(ok => setTimeout(ok, 300)); r = await get(); }
     if (r.ok) {
       let d = await r.json(); if (d.data) d = d.data[0];
       const f = (d.card_faces || [])[0] || {}, iu = d.image_uris || f.image_uris;
       if (iu) out = { img: iu.large || iu.normal, normal: iu.normal, png: iu.png, art: iu.art_crop, oid: d.oracle_id, w: iu.large ? 672 : 488, h: iu.large ? 936 : 680, artist: d.artist || f.artist || '', name: d.printed_name || f.printed_name || d.name };
-    } else if (lang && r.status === 404) return cardImage(name, null, ctx);
+    } else if (lang && r.status === 404) return cardImage(name, null, ctx, timeout);
+    else if (r.status !== 404) return null;          // rate limit / outage: don't remember "no image"
   } catch (e) { return null; }
   ctx.waitUntil(cache.put(key, new Response(JSON.stringify(out), { headers: { 'cache-control': `public, max-age=${out ? 604800 : 3600}` } })).catch(() => { }));
   return out;
@@ -35,8 +38,8 @@ async function cardShareImage(url, env, ctx) {
   try { const hit = await cache.match(key); if (hit) return hit; } catch (e) { }
   const d = await describe(env, new URL(url.origin + '/card/' + m[1]));
   if (!d || !d.card) return new Response('not found', { status: 404 });
-  const img = await cardImage(d.card.name, m[2] && m[2] !== 'en' ? m[2] : null, ctx);
-  if (!img) return Response.redirect(ORIGIN + '/og.jpg', 302);
+  const img = await cardImage(d.card.name, m[2] && m[2] !== 'en' ? m[2] : null, ctx, 6000);
+  if (!img) return new Response(null, { status: 302, headers: { location: ORIGIN + '/og.jpg', 'cache-control': 'no-store' } });
   try {      // card as PNG: transparent rounded corners
     const r = await fetch(img.art || img.img, { cf: { image: { width: 1200, height: 630, fit: 'cover', blur: 45, brightness: 0.45, format: 'jpeg', quality: 84,
       draw: [{ url: ORIGIN + '/og-badge.png', left: 64, top: 165 }, { url: img.png || img.img, height: 574, right: 80, top: 28 }] } } });
@@ -46,7 +49,7 @@ async function cardShareImage(url, env, ctx) {
       return out;
     }
   } catch (e) { }
-  return Response.redirect(img.img, 302);
+  return new Response(null, { status: 302, headers: { location: img.img, 'cache-control': 'no-store' } });
 }
 
 /* Card of the day for the home page: same pool (data/seo/cotd.json) and date hash as app.js cardOfDay(). The Worker
@@ -91,10 +94,12 @@ export default {
       .on('html', new Set_(e => { e.setAttribute('lang', 'en'); e.setAttribute('data-ssr', url.pathname); }));
     if (m.title) rw = rw.on('title', new Set_(e => e.setInnerContent(m.title))).on('meta[property="og:title"]', new Set_(e => e.setAttribute('content', img && img.name !== m.card.name ? `${img.name} (${m.card.name}) – MTG rules` : ogTitle)));
     if (m.description) rw = rw.on('meta[name="description"]', new Set_(e => e.setAttribute('content', m.description))).on('meta[property="og:description"]', new Set_(e => e.setAttribute('content', m.description)));
-    if (img) {      // 1200×630 composition (see cardShareImage), so Facebook, X and LinkedIn show the whole card
+    if (m.card) {   // 1200×630 composition (see cardShareImage), so Facebook, X and LinkedIn show the whole card.
+                    // Always set, even when Scryfall was slow just now: the image URL only needs the slug, and the
+                    // image route retries. (Mastodon: every instance fetches at once; one miss = generic preview, cached for weeks.)
       const share = `${ORIGIN}/og/card/${path.split('/')[2]}${m.card.lang ? '/' + m.card.lang : ''}.jpg?v=3`;
       rw = rw.on('meta[property="og:image"]', new Set_(e => e.setAttribute('content', share)))
-        .on('meta[property="og:image:alt"]', new Set_(e => e.setAttribute('content', `${img.name} – Magic: The Gathering card${img.artist ? ', art by ' + img.artist : ''}`)));
+        .on('meta[property="og:image:alt"]', new Set_(e => e.setAttribute('content', `${(img && img.name) || m.card.name} – Magic: The Gathering card${img && img.artist ? ', art by ' + img.artist : ''}`)));
     }
     rw = rw.on('link[rel="canonical"]', new Set_(e => e.setAttribute('href', canon)))
       .on('meta[property="og:url"]', new Set_(e => e.setAttribute('content', canon)))
