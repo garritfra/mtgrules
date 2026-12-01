@@ -8,7 +8,7 @@ Prints what it fetched; exits non-zero if a requested source can't be fetched.
 import json, os, re, sys, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-UA = {'User-Agent': 'Regelbuch-build/1.0 (+https://mtg.slashdev.space)', 'Accept': '*/*'}
+UA = {'User-Agent': 'Rulebook-build/1.0 (+https://mtg.slashdev.space)', 'Accept': '*/*'}
 
 
 def get(url, binary=False):

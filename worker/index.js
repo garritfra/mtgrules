@@ -1,4 +1,4 @@
-/* Regelbuch – Cloudflare Worker: page meta for search engines and link previews. See worker/seo.js.
+/* Rulebook – Cloudflare Worker: page meta for search engines and link previews. See worker/seo.js.
    Runs only for page routes (run_worker_first in wrangler.jsonc). Serves the normal app shell with
    title, description, canonical, robots, Open Graph image (card pages: the card from Scryfall), JSON-LD
    and a small static summary with links inside <main> that the app replaces once its data has loaded. */
@@ -15,7 +15,7 @@ async function cardImage(name, lang, ctx) {
   let out = null;
   try {
     const q = lang ? `/cards/search?unique=prints&order=released&dir=desc&q=${encodeURIComponent(`!"${name}" lang:${lang}`)}` : `/cards/named?exact=${encodeURIComponent(name)}`;
-    const r = await fetch('https://api.scryfall.com' + q, { headers: { 'User-Agent': 'Regelbuch/1.0 (+https://mtg.slashdev.space)', Accept: 'application/json' }, signal: AbortSignal.timeout(2500) });
+    const r = await fetch('https://api.scryfall.com' + q, { headers: { 'User-Agent': 'Rulebook/1.0 (+https://mtg.slashdev.space)', Accept: 'application/json' }, signal: AbortSignal.timeout(2500) });
     if (r.ok) {
       let d = await r.json(); if (d.data) d = d.data[0];
       const f = (d.card_faces || [])[0] || {}, iu = d.image_uris || f.image_uris;
@@ -26,7 +26,7 @@ async function cardImage(name, lang, ctx) {
   return out;
 }
 
-/* 1200×630 share image for a card: its art blurred and darkened as background, the Regelbuch badge on the left,
+/* 1200×630 share image for a card: its art blurred and darkened as background, the Rulebook badge on the left,
    the card on the right. Composed by Cloudflare Image Transformations (must be enabled for the zone, sources
    cards.scryfall.io + this site). Without it, or over the free quota, it redirects to the plain card image. */
 async function cardShareImage(url, env, ctx) {
@@ -64,13 +64,13 @@ export default {
     if (!m) return env.ASSETS.fetch(req);
     const status = m.status || 200, path = m.canonical || url.pathname.replace(/\/+$/, '') || '/', canon = ORIGIN + path;
     const img = m.card ? await cardImage(m.card.name, m.card.lang, ctx) : null;
-    const ogTitle = m.title ? m.title.replace(/ \| Regelbuch$/, '').replace(/ \| MTG$/, '') : null;
+    const ogTitle = m.title ? m.title.replace(/ \| Rulebook$/, '').replace(/ \| MTG$/, '') : null;
     let rw = new HTMLRewriter()
       .on('html', new Set_(e => { e.setAttribute('lang', 'en'); e.setAttribute('data-ssr', url.pathname); }));
     if (m.title) rw = rw.on('title', new Set_(e => e.setInnerContent(m.title))).on('meta[property="og:title"]', new Set_(e => e.setAttribute('content', img && img.name !== m.card.name ? `${img.name} (${m.card.name}) – MTG rules` : ogTitle)));
     if (m.description) rw = rw.on('meta[name="description"]', new Set_(e => e.setAttribute('content', m.description))).on('meta[property="og:description"]', new Set_(e => e.setAttribute('content', m.description)));
     if (img) {      // 1200×630 composition (see cardShareImage), so Facebook, X and LinkedIn show the whole card
-      const share = `${ORIGIN}/og/card/${path.split('/')[2]}${m.card.lang ? '/' + m.card.lang : ''}.jpg?v=1`;
+      const share = `${ORIGIN}/og/card/${path.split('/')[2]}${m.card.lang ? '/' + m.card.lang : ''}.jpg?v=2`;
       rw = rw.on('meta[property="og:image"]', new Set_(e => e.setAttribute('content', share)))
         .on('meta[property="og:image:alt"]', new Set_(e => e.setAttribute('content', `${img.name} – Magic: The Gathering card${img.artist ? ', art by ' + img.artist : ''}`)));
     }

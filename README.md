@@ -1,6 +1,6 @@
 <div align="center">
 
-# § Regelbuch
+# § Rulebook
 
 **The rules database for Magic: The Gathering – every card linked to the rules it touches.**
 
@@ -15,15 +15,15 @@ Made by [Garrit Franke](https://garrit.xyz)
 ![No account, no cookies](https://img.shields.io/badge/no%20account-no%20cookies-6cc08b)
 [![Buy me a coffee](https://img.shields.io/badge/buy%20me%20a%20coffee-ffdd00?logo=buymeacoffee&logoColor=000)](https://buymeacoffee.com/garrit)
 
-<img src="docs/screenshots/hero.png" alt="Regelbuch on a phone: a card with its rules, a Japanese card, a card × card interaction, and the Ward keyword in ten languages" width="100%">
+<img src="docs/screenshots/hero.png" alt="Rulebook on a phone: a card with its rules, a Japanese card, a card × card interaction, and the Ward keyword in ten languages" width="100%">
 
 </div>
 
 > *"My creature with deathtouch and double strike attacks an indestructible blocker – what happens?"*
 > Today that means: Scryfall for the card, then digging through 300 pages of Comprehensive Rules.
-> Regelbuch puts the official rules for your cards one tap away – at the table, offline, in your language.
+> Rulebook puts the official rules for your cards one tap away – at the table, offline, in your language.
 
-Scryfall is a database of cards. Regelbuch is a database of *rules*, correlated with cards: open a card and see the
+Scryfall is a database of cards. Rulebook is a database of *rules*, correlated with cards: open a card and see the
 Comprehensive Rules for its keywords, card types, mana abilities and costs; put two cards side by side and get the rules
 that are possibly relevant to their interaction. Every keyword, glossary term and rule number in any text is a link.
 
@@ -45,7 +45,7 @@ that are possibly relevant to their interaction. Every keyword, glossary term an
 [the full rulebook](https://mtg.slashdev.space/rules) ·
 [topics like mana and costs](https://mtg.slashdev.space/topics)
 
-Regelbuch never explains anything in its own words. It shows only official text – the Comprehensive Rules,
+Rulebook never explains anything in its own words. It shows only official text – the Comprehensive Rules,
 Oracle text, printed reminder text and rulings – and never claims an outcome. Rankings are pointers, not rulings.
 
 ## Project layout
@@ -103,7 +103,7 @@ You can also [open an issue](../../issues/new) directly. German or English is fi
 
 ## Support
 
-Regelbuch is free, ad-free and open source. If it saves your game night, you can [buy me a coffee ☕](https://buymeacoffee.com/garrit).
+Rulebook is free, ad-free and open source. If it saves your game night, you can [buy me a coffee ☕](https://buymeacoffee.com/garrit).
 
 ## License
 
@@ -115,5 +115,5 @@ Regelbuch is free, ad-free and open source. If it saves your game night, you can
   Card images are loaded from Scryfall at runtime and are not part of this repository.
 - The Comprehensive Rules, Oracle text, reminder text and rulings are © Wizards of the Coast LLC.
 
-Regelbuch is unofficial Fan Content permitted under the [Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy).
+Rulebook is unofficial Fan Content permitted under the [Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy).
 Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. © Wizards of the Coast LLC.

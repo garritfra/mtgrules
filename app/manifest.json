@@ -1,6 +1,6 @@
 {
-  "name": "Regelbuch – MTG-Regeln zum Deck",
-  "short_name": "Regelbuch",
+  "name": "Rulebook – Magic: The Gathering rules",
+  "short_name": "Rulebook",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

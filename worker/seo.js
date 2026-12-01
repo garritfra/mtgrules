@@ -1,5 +1,5 @@
 /* Page descriptions for the Worker (index.js). Pure functions over app/data/seo/*.json, tested by build/check_worker.mjs.
-   Regelbuch – Cloudflare Worker in front of the static app (app/ is served as static assets).
+   Rulebook – Cloudflare Worker in front of the static app (app/ is served as static assets).
    Only HTML page routes run through here (see run_worker_first in wrangler.jsonc). For those it serves the
    normal app shell (index.html) but fills in what search engines and link previews need:
    <title>, description, canonical URL, Open Graph tags, robots, a 404 status for unknown pages and a short
@@ -7,7 +7,7 @@
    It also serves /sitemap.xml and 301-redirects old "#/…"-style names to their canonical slug.
    Data: app/data/seo/*.json (build/build_seo.py), official text only. No other logic, no storage. */
 
-const SITE = 'Regelbuch';
+const SITE = 'Rulebook';
 export const ORIGIN = 'https://mtg.slashdev.space';   // canonical host, also on *.workers.dev and previews
 const cache = {};
 async function data(env, origin, path) {
@@ -36,7 +36,7 @@ async function thing(env, origin, seg, P) {
 export async function describe(env, url) {
   const origin = url.origin, parts = url.pathname.replace(/\/+$/, '').split('/').slice(1).filter(Boolean), [p, a, b] = parts;
   const P = await data(env, origin, '/data/seo/pages.json'); if (!P) return null;
-  const crumbs = [['Regelbuch', '/']];
+  const crumbs = [['Rulebook', '/']];
   switch (p) {
     case 'kw': {
       const key = slug(dec(parts.slice(1).join('/'))), k = P.kw[key];
@@ -110,7 +110,7 @@ export async function describe(env, url) {
       links: Object.entries(P.kw).sort((x, y) => x[1][0].localeCompare(y[1][0])).map(([sl, k]) => [k[0], '/kw/' + sl]) };
     case 'topics': return { title: `MTG rules by topic – mana, costs, card types, combat | ${SITE}`, description: cut('The Comprehensive Rules grouped by what cards do: card types, mana, costs, abilities, actions and multiplayer variants.'), h1: 'Topics', crumbs: crumbs.concat([['Topics', '/topics']]),
       links: Object.entries(P.topics).map(([id, c]) => [c[0], '/topic/' + id]) };
-    case undefined: return { home: true, h1: 'Regelbuch – the rules for every Magic: The Gathering card', lead: 'The official Comprehensive Rules for every card, keyword and interaction. Reminder text in 11 languages, the full rulebook and glossary. Free, works offline.',
+    case undefined: return { home: true, h1: 'Rulebook – the rules for every Magic: The Gathering card', lead: 'The official Comprehensive Rules for every card, keyword and interaction. Reminder text in 11 languages, the full rulebook and glossary. Free, works offline.',
       links: [['Comprehensive Rules', '/rules'], ['Keywords A–Z', '/keywords'], ['Rules by topic', '/topics'], ['Glossary', '/rules/glossary']].concat(Object.entries(P.chapters).map(([n, t]) => [`${n}. ${t}`, '/rules/' + n])) };
     case 'search': case 'decks': case 'deck': case 'import': case 'settings': return { noindex: true };
   }

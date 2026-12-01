@@ -1,4 +1,4 @@
-/* Regelbuch v2 – Regeldatenbank mit Karten. Statische PWA, keine Backend-Logik.
+/* Rulebook v2 – Regeldatenbank mit Karten. Statische PWA, keine Backend-Logik.
    Pages: /  /search/<q>  /card/<name>[/<lang>]  /kw/<name>  /rule/<n>  /gl/<term>
            /x/<a>/<b> (Interaktion)  /rules[/<chapter>[/<rule>]]  /topics  /topic/<id>  /keywords  /decks  /deck/<id>  /import  /settings
    Interface text lives in locales/<code>.json (see docs/I18N.md). Rules text is always English (CR). */
@@ -989,7 +989,7 @@ function scheduleRender() {
     if (renderTimes.length > 30) {
       loopStopped = true;
       try { localStorage.setItem('rb2_loop', JSON.stringify({ at: new Date().toISOString(), hash: here(), v: VERSION })); } catch (e) { }
-      console.error('Regelbuch: render loop stopped on', here());
+      console.error('Rulebook: render loop stopped on', here());
       return;
     }
     render();
