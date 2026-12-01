@@ -461,3 +461,6 @@ body.home .hero{margin-top:calc(-1 * (var(--bar-h) + var(--s-3)));padding-top:ca
 .brandrow{display:flex;align-items:baseline;gap:var(--s-2);flex:1;min-width:0}
 #view>h2:first-child{margin-top:var(--s-3)}                 /* no empty band under the header */
 .chip .who,details.box>summary .who{margin-right:0}          /* the parent's gap already spaces them */
+
+/* static page summary from the Worker – visible until the app has loaded its data */
+.ssr .lead{font:400 var(--fs-5)/var(--lh-read) var(--font-read);margin:var(--s-3) 0}

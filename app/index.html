@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<base href="/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://cards.scryfall.io data:; connect-src 'self' https://api.scryfall.com https://cards.scryfall.io https://analytics.slashdev.space; style-src 'self' 'unsafe-inline'; script-src 'self' https://analytics.slashdev.space">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12100e" media="(prefers-color-scheme: dark)">
@@ -38,7 +39,7 @@
 <header id="bar">
   <div class="row1">
     <button id="back" class="iconbtn" aria-label="Zurück" hidden>‹</button>
-    <span class="brandrow"><a id="logo" href="#/">Regelbuch</a><span id="crumb"></span></span>
+    <span class="brandrow"><a id="logo" href="/">Regelbuch</a><span id="crumb"></span></span>
     <button id="langBtn" class="langbtn" aria-label="Kartensprache">DE</button>
   </div>
   <div class="row2"><div class="qwrap"><input id="q" type="search" placeholder="Karte, Keyword oder Regel" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><kbd class="qkey" id="qkey" aria-hidden="true">/</kbd></div><div class="qhint" id="qhint" aria-hidden="true"></div></div>

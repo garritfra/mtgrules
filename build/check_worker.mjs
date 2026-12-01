@@ -1,0 +1,35 @@
+// Tests for the Cloudflare Worker's page descriptions (worker/seo.js) against the real data in app/data/seo.
+import { readFileSync } from 'node:fs';
+import { describe, sitemap } from '../worker/seo.js';
+const root = new URL('../app', import.meta.url).pathname;
+const env = { ASSETS: { fetch: async req => { const p = new URL(req.url).pathname; try { return new Response(readFileSync(root + p)); } catch (e) { return new Response('nf', { status: 404 }); } } } };
+const d = p => describe(env, new URL('https://mtg.slashdev.space' + p));
+let fail = 0;
+const ok = (cond, msg, got) => { if (!cond) { fail++; console.log('FAIL', msg, got === undefined ? '' : JSON.stringify(got).slice(0, 300)); } };
+let m = await d('/kw/ward');
+ok(m.title.startsWith('Ward – MTG keyword ability, rule 702.21'), 'kw title', m.title);
+ok(m.description.includes('Abwehr') && m.description.length <= 160, 'kw description', m.description);
+ok((await d('/kw/Ward')).redirect === '/kw/ward', 'kw redirect to slug');
+ok((await d('/kw/not-a-keyword')).status === 404, 'kw 404');
+ok((await d('/kw/landfall')).title.includes('ability word'), 'ability word');
+m = await d('/card/sol-ring'); ok(m.title.startsWith('Sol Ring – '), 'card title', m.title);
+ok((await d('/card/Sol%20Ring')).redirect === '/card/sol-ring', 'card name -> slug', await d('/card/Sol%20Ring'));
+ok((await d('/card/sol-ring/de')).title, 'card language page');
+ok((await d('/card/lava-axe-unk-20230725')).title, 'suffixed slug');
+ok((await d('/card/zzzz-nope')).status === 404, 'card 404');
+m = await d('/rule/702.21a'); ok(m.title.startsWith('Rule 702.21a – Ward'), 'rule title', m.title);
+ok((await d('/rule/999.9z')).status === 404, 'rule 404');
+ok((await d('/rules/702')).title.startsWith('702. Keyword Abilities'), 'chapter');
+ok((await d('/rules/702/702.21a')).canonical === '/rules/702', 'chapter focus canonical');
+ok((await d('/rules/glossary')).title, 'glossary list');
+ok((await d('/gl/commander-tax')).title.startsWith('Commander Tax'), 'glossary term');
+ok((await d('/topic/artifact')).title.startsWith('Artifacts'), 'topic', await d('/topic/artifact'));
+m = await d('/x/kw:deathtouch/kw:trample'); ok(m.title.startsWith('Deathtouch × Trample'), 'interaction', m);
+ok((await d('/x/card:sol-ring/card:arcane-signet')).title.startsWith('Sol Ring × Arcane Signet'), 'card interaction');
+ok((await d('/search/ward')).noindex, 'search noindex');
+ok((await d('/')) === null, 'home untouched');
+const sm = await (await sitemap(env, new URL('https://mtg.slashdev.space/sitemap.xml'))).text();
+const n = (sm.match(/<loc>/g) || []).length;
+ok(n > 1000 && sm.includes('/kw/ward</loc>') && sm.includes('/gl/commander-tax</loc>'), 'sitemap', n);
+if (fail) { console.log(`\ncheck_worker: ${fail} failure(s)`); process.exit(1); }
+console.log(`check_worker ok: page descriptions, redirects, 404s, sitemap (${n} URLs)`);

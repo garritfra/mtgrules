@@ -37,13 +37,13 @@ that are possibly relevant to their interaction. Every keyword, glossary term an
 - **Decks:** paste a decklist (Archidekt, Moxfield, Arena, plain names) and get every keyword and topic in the deck.
 - **Works offline** after the first visit (PWA, installable). No account, no backend, no cookies – just cookieless, self-hosted [Plausible](https://plausible.io) page counts, which you can switch off in Settings.
 - **Fast:** the whole card index (35,000 cards) and all 3,000+ rules live on your device; search is instant.
-- **Shareable links** for every card, keyword, rule and interaction – e.g. [`#/x/kw:deathtouch/kw:indestructible`](https://mtg.slashdev.space/#/x/kw:deathtouch/kw:indestructible).
+- **Shareable links** for every card, keyword, rule and interaction – e.g. [`/x/kw:deathtouch/kw:indestructible`](https://mtg.slashdev.space/x/kw:deathtouch/kw:indestructible).
 
-**Try:** [Questing Beast](https://mtg.slashdev.space/#/card/questing-beast) ·
-[Sol Ring × Arcane Signet](https://mtg.slashdev.space/#/x/card:sol-ring/card:arcane-signet) ·
-[Ward in 10 languages](https://mtg.slashdev.space/#/kw/ward) ·
-[the full rulebook](https://mtg.slashdev.space/#/rules) ·
-[topics like mana and costs](https://mtg.slashdev.space/#/topics)
+**Try:** [Questing Beast](https://mtg.slashdev.space/card/questing-beast) ·
+[Sol Ring × Arcane Signet](https://mtg.slashdev.space/x/card:sol-ring/card:arcane-signet) ·
+[Ward in 10 languages](https://mtg.slashdev.space/kw/ward) ·
+[the full rulebook](https://mtg.slashdev.space/rules) ·
+[topics like mana and costs](https://mtg.slashdev.space/topics)
 
 Regelbuch never explains anything in its own words. It shows only official text – the Comprehensive Rules,
 Oracle text, printed reminder text and rulings – and never claims an outcome. Rankings are pointers, not rulings.
@@ -67,7 +67,9 @@ build/               data pipeline and tests
   rebuild.sh           all of the above + every test
   test.js, test_concepts.js, check_locales.js
 docs/                design notes (V2.md, I18N.md, CONCEPTS.md)
-.github/workflows/   CI, weekly data refresh, GitHub Pages deploy
+.github/workflows/   CI, weekly data refresh
+worker/              Cloudflare Worker: page titles/descriptions for search engines, sitemap
+wrangler.jsonc       Cloudflare config (assets = app/, worker routes, build checks)
 ```
 
 ## Development
@@ -92,7 +94,7 @@ After changing anything in `app/`, run `python3 build/sw_version.py` so installe
 - **CI** runs every check on each push and pull request.
 - **Data refresh** runs every Monday: new cards, translations and rulings from Scryfall, new Comprehensive Rules from Wizards.
   It commits only if something changed and every test passed.
-- **Pages** deploys `app/` to GitHub Pages after every successful change on `main`.
+- **Cloudflare Workers** builds every push: the checks in `wrangler.jsonc` run first, then `main` goes live on mtg.slashdev.space and every other branch gets a preview at `https://<branch>-mtgrules.garritfranke-cloudflare.workers.dev`.
 
 ## Reporting problems
 
