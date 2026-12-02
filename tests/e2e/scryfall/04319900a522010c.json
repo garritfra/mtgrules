@@ -1,0 +1,59 @@
+{
+ "request": "GET https://api.scryfall.com/cards/18303862-4726-4136-814f-157aa7006579/rulings",
+ "status": 200,
+ "body": {
+  "object": "list",
+  "has_more": false,
+  "data": [
+   {
+    "object": "ruling",
+    "oracle_id": "ae92942b-919c-4ea9-b693-85fcef765d5a",
+    "source": "wotc",
+    "published_at": "2022-12-08",
+    "comment": "To cast a split card, choose one of its halves to cast. There's no way to cast both halves of this split card."
+   },
+   {
+    "object": "ruling",
+    "oracle_id": "ae92942b-919c-4ea9-b693-85fcef765d5a",
+    "source": "wotc",
+    "published_at": "2022-12-08",
+    "comment": "Split cards have two card faces on a single card. The characteristics of the half you didn't cast are ignored while the spell is on the stack."
+   },
+   {
+    "object": "ruling",
+    "oracle_id": "ae92942b-919c-4ea9-b693-85fcef765d5a",
+    "source": "wotc",
+    "published_at": "2022-12-08",
+    "comment": "Each split card is a single card. For example, if you discard a split card, you've discarded one card, not two. If an effect counts the number of sorcery cards in your graveyard, Assault // Battery counts once, not twice."
+   },
+   {
+    "object": "ruling",
+    "oracle_id": "ae92942b-919c-4ea9-b693-85fcef765d5a",
+    "source": "wotc",
+    "published_at": "2022-12-08",
+    "comment": "Each split card has two names. If an effect instructs you to choose a card name, you may choose one of those names, but not both."
+   },
+   {
+    "object": "ruling",
+    "oracle_id": "ae92942b-919c-4ea9-b693-85fcef765d5a",
+    "source": "wotc",
+    "published_at": "2022-12-08",
+    "comment": "A split card's characteristics are a combination of its two halves while it is not on the stack. For example, Assault // Battery has a mana value of 5 while it is in your library. If an effect allows you to search your library for a card with mana value 4 or less, you can't find Assault // Battery."
+   },
+   {
+    "object": "ruling",
+    "oracle_id": "ae92942b-919c-4ea9-b693-85fcef765d5a",
+    "source": "wotc",
+    "published_at": "2022-12-08",
+    "comment": "If an effect allows you to cast a spell with certain characteristics, consider only the characteristics of the half you're casting. For example, if an effect allows you to cast a sorcery spell with mana value 2 or less from among cards in your graveyard, you could cast Assault this way, but not Battery."
+   },
+   {
+    "object": "ruling",
+    "oracle_id": "ae92942b-919c-4ea9-b693-85fcef765d5a",
+    "source": "wotc",
+    "published_at": "2022-12-08",
+    "comment": "If you copy a spell that's half of a split card, the copy copies that same half. For example, if you copy Assault, the copy is also Assault, not Battery."
+   }
+  ]
+ }
+}

@@ -56,3 +56,10 @@ test('fast ASCII paths of norm()/slug() equal the full Unicode versions for ever
   assert.deepEqual(bad2.slice(0, 5), []);
   assert.ok(readFileSync(new URL('src/links.js', APP), 'utf8').includes("IDX.n[i].replace(/ /g, '-')"));
 });
+
+test('digital-only cards are marked (no EDHREC link for them)', () => {
+  const dig = new Set(CARDS.digital), at = n => CARDS.cards.findIndex(c => c[0] === n);
+  assert.ok(dig.has(at('Indris, the Hydrostatic Surge')));
+  assert.ok(!dig.has(at('Sol Ring')) && !dig.has(at('Questing Beast')));
+  assert.ok(dig.size > 300 && dig.size < 3000, String(dig.size));
+});

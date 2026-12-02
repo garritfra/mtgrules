@@ -40,7 +40,8 @@ export const onCards = f => cardsListeners.push(f);
 export function ensureCards() {
   if (!cardsP) cardsP = (async () => {
     const cards = await loadCards();
-    IDX = { cards: cards.json.cards, kw: cards.json.kw, slugs: cards.json.slugs || {}, n: cards.n, loc: {}, raw: {}, cx: cards.json.cx, base: cards.base };
+    IDX = { cards: cards.json.cards, kw: cards.json.kw, slugs: cards.json.slugs || {}, n: cards.n, loc: {}, raw: {}, cx: cards.json.cx, base: cards.base,
+      digital: new Set(cards.json.digital || []) };      // digital-only cards (Alchemy …), no paper printing
     const aw = new Set(awFromRules());
     ABILITY_WORDS = IDX.kw.filter(k => !R.keywords[k] && aw.has(k.toLowerCase().replace(/’/g, "'")));
     await tick();

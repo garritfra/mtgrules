@@ -13,7 +13,11 @@ import { pushRecent } from '../recent.js';
 import { cardKey, cardPath, getPrint, getRulings, needRulings, loadCard, wasTried, isLoading } from '../scryfall.js';
 import { mana, L, kwLine, conceptList, rulingHTML, rulingsFoot, notFoundHTML, decksWith, extLink } from '../ui/html.js';
 import { crName } from '../lib/rules.js';
+import { slug } from '../lib/search.js';
 
+/** EDHREC's card page: the same slug as ours, of the front face (Delver of Secrets, Fire // Ice -> fire). Not for
+    digital-only cards (not on EDHREC), joke cards and names that need a set suffix (not there under a plain name). */
+const edhrec = (i, en) => (i == null || (!IDX.cards[i][5] && !IDX.slugs[i] && !IDX.digital.has(i))) ? 'https://edhrec.com/cards/' + slug(en.split(' // ')[0]) : null;
 const stillHere = name => current.p === 'card' && current.name === name;
 const refresh = name => changed => changed && stillHere(name) && scheduleRender();
 const loadThenRender = (name, key, path) => loadCard(name, key, path).then(ok => { if (current.p === 'card' || current.p === 'x') scheduleRender(); return ok; });
@@ -61,6 +65,7 @@ function render(route) {
     conceptList(cardConcepts(i, c), t('c.rules')) +
     `<div class="actions"><a class="btn" href="${xHref('card:' + en)}">⇄ ${t('compare')}</a><button class="btn" data-act="share">${t('share')}</button></div>` +
     extLink(scry, t('c.scryfall'), t('c.scryfallHint')) +
+    (edhrec(i, en) ? extLink(edhrec(i, en), 'EDHREC', t('c.edhrecHint')) : '') +
     `<h2>${t('rulings')}</h2>` + rulings + decksWith(en);
 }
 

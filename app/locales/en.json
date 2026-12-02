@@ -234,5 +234,6 @@
  "d.renDone": "Done",
  "d.copy": "Copy list",
  "d.copied": "Decklist copied",
- "d.copyFail": "Couldn’t copy – your browser blocked the clipboard"
+ "d.copyFail": "Couldn’t copy – your browser blocked the clipboard",
+ "c.edhrecHint": "Commander decks that play it, synergies"
 }

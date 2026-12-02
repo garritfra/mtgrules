@@ -15,6 +15,20 @@ test.describe('card page', () => {
     await expect(page).toHaveTitle(/Questing Beast/);
   });
 
+  test('links to the card on EDHREC (front face for two-faced cards)', async ({ page }) => {
+    test.slow();                                                       // four card pages
+    const open = async path => { await page.goto(path); await expect(view(page).locator('.spin')).toHaveCount(0); };   // text + rulings loaded
+    await open('/card/questing-beast');
+    await expect(view(page).locator('a.ext[href="https://edhrec.com/cards/questing-beast"]')).toBeVisible();
+    await open('/card/delver-of-secrets-insectile-aberration');
+    await expect(view(page).locator('a.ext[href="https://edhrec.com/cards/delver-of-secrets"]')).toBeVisible();
+    await open('/card/fire-ice');
+    await expect(view(page).locator('a.ext[href="https://edhrec.com/cards/fire"]')).toBeVisible();
+    await open('/card/indris-the-hydrostatic-surge');           // Alchemy, digital only: not on EDHREC
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Indris');
+    await expect(view(page).locator('a.ext[href*="edhrec.com"]')).toHaveCount(0);
+  });
+
   test('keyword links in the card text open a quick look', async ({ page }) => {
     await page.goto('/card/questing-beast');
     await view(page).locator('.ctext a.lk', { hasText: /^deathtouch$/i }).first().click();

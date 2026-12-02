@@ -107,6 +107,7 @@ first = {}
 names = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))  # oid -> lang -> Counter(name)
 rem = {}              # cr -> lang -> {...}
 seen_en = set()
+paper = set()         # oracle ids with at least one paper printing (the rest are digital-only, e.g. Alchemy)
 n = 0
 with gzip.open(SRC, 'rt', encoding='utf-8') as f:
     for line in f:
@@ -117,6 +118,7 @@ with gzip.open(SRC, 'rt', encoding='utf-8') as f:
         oid = c.get('oracle_id') or (c.get('card_faces') or [{}])[0].get('oracle_id')
         if not oid: continue
         lang = c.get('lang')
+        if 'paper' in (c.get('games') or []): paper.add(oid)
         kws = c.get('keywords') or []
         date = c.get('released_at', '')
         if lang == 'en':
@@ -178,8 +180,9 @@ with gzip.open(SRC, 'rt', encoding='utf-8') as f:
 # ---- cards.json ----
 kw_list = sorted({k for e in cards.values() for k in e['k'] + e['g']})
 kw_idx = {k: i for i, k in enumerate(kw_list)}
-rows, per_lang = [], {l: [] for l in LANGS}
+rows, per_lang, digital = [], {l: [] for l in LANGS}, []
 for oid, e in sorted(cards.items(), key=lambda kv: kv[1]['n']):
+    if oid not in paper: digital.append(len(rows))
     for lang in LANGS:
         cnt = names.get(oid, {}).get(lang)
         nm = cnt.most_common(1)[0][0] if cnt else None
@@ -206,7 +209,7 @@ for base, idxs in groups.items():
         slug_x[i] = '-'.join(x for x in (base, st, slug(cn)) if x)
 assert len(set(slug_x.values())) == len(slug_x), 'duplicate suffixed slugs'
 cx = [cards[oid]['x'] for oid in order]
-json.dump({'langs': LANGS, 'kw': kw_list, 'cards': rows, 'slugs': slug_x, 'cx': cx}, open(os.path.join(OUT, 'cards.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump({'langs': LANGS, 'kw': kw_list, 'cards': rows, 'slugs': slug_x, 'cx': cx, 'digital': digital}, open(os.path.join(OUT, 'cards.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 for lang in LANGS:   # names per language, aligned with cards.json (0 = same as English / not printed)
     json.dump(per_lang[lang], open(os.path.join(OUT, f'names-{lang}.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 

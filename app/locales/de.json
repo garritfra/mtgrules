@@ -234,5 +234,6 @@
  "d.renDone": "Fertig",
  "d.copy": "Liste kopieren",
  "d.copied": "Deckliste kopiert",
- "d.copyFail": "Kopieren nicht möglich – dein Browser hat die Zwischenablage blockiert"
+ "d.copyFail": "Kopieren nicht möglich – dein Browser hat die Zwischenablage blockiert",
+ "c.edhrecHint": "Commander-Decks mit dieser Karte, Synergien"
 }
