@@ -252,8 +252,9 @@
  "copy.fail": "Seite konnte nicht kopiert werden",
  "copy.prompt": "Lies {url} – offizieller Regeltext von Magic: The Gathering – und beantworte meine Fragen dazu. Halte dich an die dort zitierten Regeln. Antworte auf Deutsch.",
  "c.print": "Druck",
- "c.printNewest": "Neuester Druck",
  "c.printMissing": "Diese Karte hat keinen Druck {p} in dieser Sprache – angezeigt wird der Standarddruck.",
  "c.noPrints": "Keine Drucke in dieser Sprache.",
- "c.digitalOnly": "Nur digital (Arena / MTGO)"
+ "c.digitalOnly": "Nur digital (Arena / MTGO)",
+ "c.prints": "Drucke",
+ "c.printOf": "Druck: {p} – alle Drucke zeigen"
 }

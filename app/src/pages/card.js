@@ -1,6 +1,7 @@
 /* A card: image, name and text (Oracle or printed in the card language), its keywords with reminder text,
    the rules topics it touches, rulings, decks it is in. Text, prints and rulings come from Scryfall (cached). */
-import { esc, online } from '../util.js';
+import { $, esc, online } from '../util.js';
+import { show } from '../ui/popover.js';
 import { t } from '../i18n.js';
 import { settings, cache } from '../store.js';
 import { LANGS, SHORT } from '../config.js';
@@ -21,22 +22,33 @@ import { copyMenu } from '../ui/copymenu.js';
 const edhrec = (i, en) => (i == null || (!IDX.cards[i][5] && !IDX.slugs[i] && !IDX.digital.has(i))) ? 'https://edhrec.com/cards/' + slug(en.split(' // ')[0]) : null;
 /* ---------- editions ---------- */
 const year = d => (d || '').slice(0, 4);
-const printLabel = x => `<span class="pset">${esc((x.set || '').toUpperCase())}</span> ${esc(x.setName || '')}${x.cn ? ` · #${esc(x.cn)}` : ''}${x.date ? ` · ${year(x.date)}` : ''}`;
-/** the print selector: the print shown, and the list of all prints in the card language (loaded when opened) */
-function printsHTML(route, c, en, l, p) {
-  const cur = route.print && p ? p : p && p.set ? p : l === 'en' ? c : null;          // what's on screen
-  const curKey = cur && cur.set && cur.cn ? printKey(cur) : null;
-  const missing = route.print && c.byPrint && c.byPrint[route.print + '/' + l] === 0;
-  let h = `<button class="printsel" data-act="prints" aria-expanded="${route.prints ? 'true' : 'false'}"><span class="k">${t('c.print')}</span><span class="v">${cur && cur.set ? printLabel(cur) : esc(t('c.printNewest'))}</span><span class="caret" aria-hidden="true">▾</span></button>`;
-  if (missing) h += `<p class="hint">${t('c.printMissing', { p: esc(route.print) })}</p>`;
-  if (!route.prints) return h;
+/** the print on screen: the one in the URL, else the newest in the card language (English: Scryfall's default print) */
+const shownPrint = (route, c, l, p) => (route.print && p) || (p && p.set ? p : l === 'en' ? c : null);
+/** compact chip next to the languages: "SLD · #2868 · 2026 ▾" – opens the list of prints */
+function printChip(route, c, l, p) {
+  const cur = shownPrint(route, c, l, p);
+  const label = cur && cur.set ? [cur.set.toUpperCase(), cur.cn && '#' + cur.cn, year(cur.date)].filter(Boolean).join(' · ') : t('c.print');
+  return `<button class="chip pchip" data-act="prints" aria-haspopup="dialog" title="${esc(cur && cur.setName ? t('c.printOf', { p: cur.setName }) : t('c.print'))}">${esc(label)}<span class="caret" aria-hidden="true">▾</span></button>`;
+}
+/** the sheet: every print in the card language, newest first (loaded from Scryfall when first opened) */
+function printSheet(route, c, en, l, p) {
+  const cur = shownPrint(route, c, l, p), curKey = cur && cur.set && cur.cn ? printKey(cur) : null;
   const list = (c.printList || {})[l];
-  if (!list) return h + `<p class="hint">${online() ? `<span class="spin"></span>${t('loading')}` : t('offlineNA')}</p>`;
-  if (!list.items.length) return h + `<p class="hint">${t('c.noPrints')}</p>`;
-  return h + `<div class="list prints" role="list">` + list.items.map(x => {
+  const h = `<div data-sheet="prints"><div class="kicker">${t('c.prints')} · ${esc(LANGS[l] || l)}</div><h3>${esc(en)}</h3>`;
+  if (!list) return h + `<p class="hint">${online() ? `<span class="spin"></span>${t('loading')}` : t('offlineNA')}</p></div>`;
+  if (!list.items.length) return h + `<p class="hint">${t('c.noPrints')}</p></div>`;
+  return h + `<div class="list prints gap-top">` + list.items.map(x => {
     const k = printKey(x), on = k === curKey;
-    return `<a class="item${on ? ' on' : ''}" role="listitem" href="${cardHref(en, l, k)}" data-replace="1"${on ? ' aria-current="true"' : ''}><span class="main"><span class="t">${printLabel(x)}</span>${x.digital ? `<span class="s">${t('c.digitalOnly')}</span>` : ''}</span></a>`;
-  }).join('') + (list.next ? `<button class="more" data-act="moreprints">${t('showMore')}</button>` : '') + `</div>`;
+    return `<a class="item${on ? ' on' : ''}" href="${cardHref(en, l, k)}" data-replace="1"${on ? ' aria-current="true"' : ''}><span class="main"><span class="t">${esc(x.setName || x.set.toUpperCase())}</span><span class="s">${esc(x.set.toUpperCase())} · #${esc(x.cn)} · ${year(x.date)}${x.digital ? ' · ' + t('c.digitalOnly') : ''}</span></span>${on ? '<span class="r">✓</span>' : ''}</a>`;
+  }).join('') + (list.next ? `<button class="more" data-act="moreprints">${t('showMore')}</button>` : '') + `</div></div>`;
+}
+function openPrints(route, more) {
+  const i = route.ci != null ? route.ci : cardIdx(route.name), c = cache[i != null ? cardKey(i) : (route.name || '').toLowerCase()]; if (!c) return;
+  const l = route.lang || settings.lang, en = i != null ? IDX.cards[i][0] : c.name;
+  const p = route.print ? (c.byPrint || {})[route.print + '/' + l] : l !== 'en' ? c.prints[l] : null;
+  const draw = () => show(printSheet(route, c, en, l, p || null));
+  if (!more) draw();
+  getPrints(c, l, more).then(ok => { if (ok && $('#pop [data-sheet="prints"]')) { const y = $('.pop-card').scrollTop; draw(); $('.pop-card').scrollTop = y; } });
 }
 
 const stillHere = name => current.p === 'card' && current.name === name;
@@ -58,7 +70,6 @@ function render(route) {
   if (!c) loadThenRender(en, i != null && IDX.slugs[i] ? ck : null, i != null ? cardPath(i) : null);
   else if (route.print && chosen === undefined) getPrintByKey(c, route.print, l).then(refresh(name));
   else if (l !== 'en' && (!route.print || chosen === 0) && c.prints[l] === undefined) getPrint(c, l).then(refresh(name));
-  if (c && route.prints) getPrints(c, l).then(refresh(name));
   if (needRulings(c)) getRulings(c).then(refresh(name));
   pushRecent(cardHref(en));
 
@@ -83,8 +94,8 @@ function render(route) {
   return `<div class="cardhead"><div class="cimgs">${image ? `<button class="cimgbtn" data-act="zoom" aria-label="${esc(t('c.zoom'))}"><img class="cardimg" src="${esc(image)}" alt="">${img2 ? `<img class="cardimg" src="${esc(img2)}" alt="">` : ''}</button>` : ''}</div><div class="chead">
     <div class="kicker">${t('card')}</div><h1>${esc(locN)} ${mana(row ? row[2] : c.faces[0].mana)}</h1>
     <p class="sub">${locN !== en ? esc(en) + ' · ' : ''}${esc(tline)}</p></div><div class="cbody">
-    <div class="langs">${langs.map(x => `<a class="chip${x === l ? ' on' : ''}" href="${cardHref(en, x)}" data-replace="1">${SHORT[x]}</a>`).join('')}</div>
-    ${c ? printsHTML(route, c, en, l, p) : ''}
+    <div class="langs">${langs.map(x => `<a class="chip${x === l ? ' on' : ''}" href="${cardHref(en, x)}" data-replace="1">${SHORT[x]}</a>`).join('')}${c ? printChip(route, c, l, p) : ''}</div>
+    ${c && route.print && c.byPrint && c.byPrint[route.print + '/' + l] === 0 ? `<p class="hint">${t('c.printMissing', { p: esc(route.print) })}</p>` : ''}
     ${text}
   </div></div>` +
     (kws.own.length || kws.ment.length ? `<h2>${t('keywords')}</h2><div class="list">${kws.own.map(k => kwLine(k, false)).join('')}${kws.ment.map(k => kwLine(k, true)).join('')}</div>` : '') +
@@ -95,13 +106,11 @@ function render(route) {
     `<h2>${t('rulings')}</h2>` + rulings + decksWith(en);
 }
 
-const cardKeyOf = route => { const i = route.ci != null ? route.ci : cardIdx(route.name); return i != null ? cardKey(i) : (route.name || '').toLowerCase(); };
-
 export default {
-  render, needsCards: true, keep: ['oracle', 'prints'],
+  render, needsCards: true, keep: ['oracle'],
   actions: {
-    prints: (el, e, route) => { route.prints = route.prints ? 0 : 1; renderKeep(); },
-    moreprints: (el, e, route) => { const c = cache[cardKeyOf(route)]; if (c) getPrints(c, route.lang || settings.lang, true).then(ok => ok && renderKeep()); },
+    prints: (el, e, route) => openPrints(route),
+    moreprints: (el, e, route) => openPrints(route, true),
     txt: (el, e, route) => { route.oracle = el.dataset.v === '1' ? 1 : 0; renderKeep(); },
     zoom: (el, e) => { e.preventDefault(); el.classList.toggle('big'); },
   },
