@@ -157,6 +157,18 @@ h3.gap-top{margin-top:var(--s-4)}
 .btn.block{display:flex;width:100%;margin-top:var(--s-3)}
 .actions{display:flex;gap:var(--s-2);flex-wrap:wrap;margin:var(--s-4) 0 var(--s-1)}
 .actions .btn{flex:1 1 auto}
+.copymenu{position:relative;display:flex;flex:1 1 auto}
+.copymenu>.btn:first-child{flex:1 1 auto;border-top-right-radius:0;border-bottom-right-radius:0}
+.copymenu>.more-btn{flex:0 0 auto;padding:0 var(--s-3);margin-left:calc(-1 * var(--hairline));border-top-left-radius:0;border-bottom-left-radius:0}
+.copymenu .ico{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.copymenu .menu{position:absolute;right:0;top:calc(100% + var(--s-1));z-index:40;width:min(20rem,calc(100vw - 2 * var(--s-4)));padding:var(--s-1);
+  background:var(--surface);border:var(--hairline) solid var(--border-strong);border-radius:var(--r-md);box-shadow:var(--shadow-2)}
+.copymenu .menu hr{border:0;border-top:var(--hairline) solid var(--border);margin:var(--s-1) 0}
+.copymenu .mi{display:flex;flex-direction:column;gap:2px;width:100%;min-height:var(--tap);padding:var(--s-2) var(--s-3);border:0;border-radius:var(--r-sm);
+  background:none;color:var(--text);text-align:left;text-decoration:none;font:inherit;cursor:pointer}
+.copymenu .mi:hover,.copymenu .mi:focus-visible{background:var(--surface-2)}
+.copymenu .mi .t{font-weight:600}
+.copymenu .mi .s{font-size:var(--fs-2);color:var(--text-2)}
 .iconbtn{display:grid;place-items:center;width:var(--tap);height:var(--tap);margin-left:calc(-1 * var(--s-3));padding:0;border:0;background:none;color:var(--accent-text);font:400 var(--fs-8)/1 var(--font-ui)}
 
 /* chip: filters, tags, quick links. .on = selected, .m = "mentioned" (secondary), .sm = dense */

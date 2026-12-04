@@ -3,7 +3,8 @@
    title, description, canonical, robots, Open Graph image (card pages: the card from Scryfall), JSON-LD
    and a small static summary with links inside <main> that the app replaces once its data has loaded. */
 import { describe, sitemap, ORIGIN } from './seo.js';
-import { cotdIndex } from '../app/src/lib/cotd.js';   // the same card of the day as the app
+import { cotdIndex } from '../app/src/lib/cotd.js';
+import { pageMarkdown } from './markdown.js';   // the same card of the day as the app
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 class Set_ { constructor(fn) { this.fn = fn; } element(e) { this.fn(e); } }
@@ -86,6 +87,7 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === '/sitemap.xml') return sitemap(env, url);
     if (url.pathname === '/skill.md') return agentSkill(env, url);
+    if (/^\/(card|kw|rule|gl|topic|x)\/.+\.md$/.test(url.pathname)) return pageMarkdown(env, url, ctx);
     if (url.pathname.startsWith('/og/card/')) return cardShareImage(url, env, ctx);
     if (req.method !== 'GET' && req.method !== 'HEAD') return env.ASSETS.fetch(req);
     let m = null;

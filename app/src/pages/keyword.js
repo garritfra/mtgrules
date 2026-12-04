@@ -9,6 +9,7 @@ import { kwHref, xHref, scryfallSearch } from '../links.js';
 import { pushRecent } from '../recent.js';
 import { remHTML, ruleHTML, cardRow, kindLabel, extLink } from '../ui/html.js';
 import { isAbilityWord, section } from '../lib/rules.js';
+import { copyMenu } from '../ui/copymenu.js';
 
 function render(route) {
   const k = route.k, kw = R.keywords[k], rem = REM[k] || {}, l = settings.lang;
@@ -21,7 +22,7 @@ function render(route) {
   return `<div class="kicker">${kw ? kindLabel(kw) + ' · ' + t('ruleN', { n: kw.sec }) : isAW ? t('kind.aw') : t('kind.kw')}</div><h1>${title}</h1>${kwLabel(k) !== k ? `<p class="sub">${esc(k)}</p>` : ''}` +
     (names ? `<div class="chips kw-names">${names}</div>` : '') +
     (rem[l] && l !== 'en' ? remHTML(rem[l], l, 'kw:' + k) : '') + (rem.en ? remHTML(rem.en, 'en', 'kw:' + k) : '') +
-    `<div class="actions"><a class="btn" href="${xHref('kw:' + k)}">⇄ ${t('compare')}</a><button class="btn" data-act="share">${t('share')}</button></div>` +
+    `<div class="actions"><a class="btn" href="${xHref('kw:' + k)}">⇄ ${t('compare')}</a><button class="btn" data-act="share">${t('share')}</button>${copyMenu()}</div>` +
     (kw ? `<h2>${t('crTitle')} <span class="binding">· ${t('binding')}</span></h2>${section(kw.sec).map(n => ruleHTML(n, { self: 'kw:' + k })).join('')}`
       : isAW ? `<h2>${t('rule')}</h2><p class="hint">${t('aw.noRuleCard')}</p>${ruleHTML('207.2c')}`
         : `<p class="hint">${t('k.noSection', { date: esc(R.effective) })}</p>`) +

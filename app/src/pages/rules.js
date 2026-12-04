@@ -6,6 +6,7 @@ import { glHref, kwHref } from '../links.js';
 import { pushRecent } from '../recent.js';
 import { L, ruleHTML } from '../ui/html.js';
 import { subtree, parentOf } from '../lib/rules.js';
+import { copyMenu } from '../ui/copymenu.js';
 
 /** scroll so that an element sits just below the sticky header */
 export function jumpTo(id) { const el = document.getElementById(id); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - $('#bar').offsetHeight - 8); }
@@ -20,7 +21,7 @@ export const rule = {
     const text = nums.map(x => R.rules[x]).join(' ').toLowerCase();
     const kws = Object.keys(R.keywords).filter(k => !R.keywords[k].sec.startsWith(n.slice(0, 3) + '.') && new RegExp('\\b' + k.toLowerCase() + '\\b').test(text)).slice(0, 16);
     return `<div class="kicker">${t('rule')} · ${esc(R.titles[n.slice(0, 3)] || '')}</div><h1>${n}</h1>
-      <div class="actions"><a class="btn" href="/rules/${n.slice(0, 3)}/${n}">${t('r.inBook')}</a><button class="btn" data-act="share">${t('share')}</button></div>` +
+      <div class="actions"><a class="btn" href="/rules/${n.slice(0, 3)}/${n}">${t('r.inBook')}</a><button class="btn" data-act="share">${t('share')}</button>${copyMenu()}</div>` +
       (big ? `<div class="list" lang="en">${nums.filter(x => /^\d{3}(\.\d+)?$/.test(x)).map(x => `<a class="item" href="/rule/${x}"><span class="main"><span class="t">${x} ${esc(R.rules[x].split('\n')[0].slice(0, 80))}</span></span></a>`).join('')}</div>`
         : nums.map(x => ruleHTML(x, { focus: x === n && n !== par })).join('')) +
       (kws.length ? `<h2>${t('r.mentionedKw')}</h2><div class="chips">${kws.map(k => `<a class="chip" href="${kwHref(k)}">${esc(kwLabel(k))}</a>`).join('')}</div>` : '');
@@ -32,7 +33,7 @@ export const glossary = {
     const g = route.g; if (!R.glossary[g]) return `<p class="empty">${t('g.notFound')}</p>`;
     pushRecent(glHref(g));
     return `<div class="kicker">${t('glossary')}</div><h1>${esc(g)}</h1><div class="rule" lang="en">${L(R.glossary[g], { self: 'gl:' + g }).replace(/\n/g, '<br>')}</div>
-      <div class="actions"><a class="btn" href="/rules/glossary">${t('g.all')}</a><button class="btn" data-act="share">${t('share')}</button></div>`;
+      <div class="actions"><a class="btn" href="/rules/glossary">${t('g.all')}</a><button class="btn" data-act="share">${t('share')}</button>${copyMenu()}</div>`;
   },
 };
 

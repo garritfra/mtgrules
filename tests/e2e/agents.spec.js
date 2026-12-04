@@ -54,7 +54,7 @@ test.describe('agent tools (WebMCP)', () => {
   test('interaction of two keywords: ranked rules', async ({ page }) => {
     await page.goto('/');
     const x = await call(page, 'find_interaction', { a: 'deathtouch', b: 'trample' });
-    expect(x.a).toBe('kw:Deathtouch');
+    expect(x.a).toEqual({ id: 'kw:Deathtouch', label: 'Deathtouch' });
     expect(x.rules.map(r => r.number).slice(0, 5)).toContain('702.19c');
     expect(x.rules[0].why.length).toBeGreaterThan(0);
     expect(x.url).toMatch(/\/x\/kw:deathtouch\/kw:trample$/);

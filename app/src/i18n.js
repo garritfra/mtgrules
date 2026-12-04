@@ -14,5 +14,7 @@ export function t(k, v) {
   if (v) s = s.replace(/\{(\w+)\}/g, (m, x) => v[x] != null ? v[x] : m);
   return s;
 }
+/** t() in English, whatever the interface language (text for AI and copy-paste) */
+export function tEn(k, v) { let s = (STR.en && STR.en[k]) || k; if (v) s = s.replace(/\{(\w+)\}/g, (m, x) => v[x] != null ? v[x] : m); return s; }
 /* thousands separator by hand: the first Intl.NumberFormat costs ~50 ms on a phone (locale data), for 3 numbers on home */
 export const num = n => String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g, settings.ui === 'de' ? '.' : ',');

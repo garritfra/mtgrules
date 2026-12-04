@@ -15,6 +15,7 @@ Every page has a stable URL and is a plain link (no login, no state needed):
 - Rule by number: `https://mtg.slashdev.space/rule/<number>` – e.g. [/rule/702.19b](https://mtg.slashdev.space/rule/702.19b)
 - Glossary term: `https://mtg.slashdev.space/gl/<slug>` – e.g. [/gl/mana-value](https://mtg.slashdev.space/gl/mana-value)
 - Two things and the rules that connect them: `https://mtg.slashdev.space/x/<a>/<b>` where a and b are `kw:<slug>`, `card:<slug>`, `rule:<number>` or `topic:<id>` – e.g. [/x/kw:deathtouch/kw:trample](https://mtg.slashdev.space/x/kw:deathtouch/kw:trample)
+- Every card, keyword, rule, glossary and interaction page is also available as Markdown: append `.md` to its URL – e.g. [/kw/ward.md](https://mtg.slashdev.space/kw/ward.md), [/card/questing-beast.md](https://mtg.slashdev.space/card/questing-beast.md), [/x/kw:deathtouch/kw:trample.md](https://mtg.slashdev.space/x/kw:deathtouch/kw:trample.md)
 - [The whole rulebook by chapter](https://mtg.slashdev.space/rules), [all keywords](https://mtg.slashdev.space/keywords), [rules topics](https://mtg.slashdev.space/topics)
 
 ## Tools for agents in the browser (WebMCP)

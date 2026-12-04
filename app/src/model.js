@@ -2,7 +2,8 @@
    which rules concepts a card touches. No HTML here. */
 import { R, REM, IDX, ABILITY_WORDS, cardIdx, locName, rowKws, kwLabel } from './data.js';
 import { settings, cache } from './store.js';
-import { t } from './i18n.js';
+import { t, tEn } from './i18n.js';
+import { reason } from './lib/markdown.js';
 import { esc } from './util.js';
 import * as C from './lib/concepts.js';
 import { norm, searchCards } from './lib/search.js';
@@ -117,9 +118,8 @@ export function thing(id) {
   return null;
 }
 
-/** a ranked rule's reason token from lib/rules.js / lib/concepts.js (key \u0001 arg \u0001 arg) as text; HTML-escaped unless plain */
-export function whyText(w, plain) {
-  const [k, a, b] = w.split('\u0001'), e = plain ? x => x : esc;
-  const lab = x => x == null ? '' : e(k[0] === 'c' && C.get(x) ? cName(x) : R.keywords[x] ? kwLabel(x) : x);
-  return t('why.' + k, { a: lab(a), b: lab(b) });
+/** a ranked rule's reason as HTML in the interface language, or plain English text (en = true: for copy-paste and agents) */
+export function whyText(w, en) {
+  return en ? reason(w, tEn, (x, isC) => (isC && C.get(x) ? C.get(x).name.en : x))
+    : reason(w, t, (x, isC) => esc(isC && C.get(x) ? cName(x) : R.keywords[x] ? kwLabel(x) : x));
 }

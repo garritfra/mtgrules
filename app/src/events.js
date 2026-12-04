@@ -10,6 +10,7 @@ import { currentPage, resumeDeferred } from './render.js';
 import { openPop, openLangPop, closePop } from './ui/popover.js';
 import { jumpTo } from './pages/rules.js';
 import { setCardLang, setUI } from './prefs.js';
+import { COPY_ACTIONS, initCopyMenu } from './ui/copymenu.js';
 
 /** share the page: the system share sheet, else copy the link */
 async function share() {
@@ -17,7 +18,7 @@ async function share() {
   try { if (navigator.share) { await navigator.share({ title, url: link }); return; } } catch (e) { if (e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(link); toast(t('linkCopied')); } catch (e) { toast(link, 6000); }
 }
-const ACTIONS = { share };
+const ACTIONS = { share, ...COPY_ACTIONS };
 
 const internal = (a, e) => {
   const href = a.tagName === 'A' ? a.getAttribute('href') : null;
@@ -43,6 +44,7 @@ function onClick(e) {
 
 export function initEvents() {
   document.addEventListener('click', onClick);
+  initCopyMenu();
   document.addEventListener('input', e => { const p = currentPage(); if (p.onInput) p.onInput(e, route); });
   document.addEventListener('change', e => { const p = currentPage(); if (p.onChange) p.onChange(e, route); });
   document.addEventListener('focusout', () => setTimeout(resumeDeferred, 0));   // background updates that waited for a field

@@ -15,6 +15,7 @@ import { sym, ruleHTML, rulingHTML, rulingsFoot } from '../ui/html.js';
 import * as C from '../lib/concepts.js';
 import { interact, section, subtree, parentOf } from '../lib/rules.js';
 import { searchCards } from '../lib/search.js';
+import { copyMenu } from '../ui/copymenu.js';
 
 /* ---------- the two sides ---------- */
 function sideHTML(id, which) {
@@ -127,7 +128,7 @@ function render(route) {
   const secs = [...new Set(A.kws.concat(B.kws))];
   if (secs.length || A.rule || B.rule) h += `<h2>${t('x.sections')}</h2>` + secs.map(k => `<details class="box"><summary>${esc(kwLabel(k))} · ${R.keywords[k].sec}</summary><div class="in">${section(R.keywords[k].sec).map(n => ruleHTML(n, { self: 'kw:' + k })).join('')}</div></details>`).join('') +
     [A.rule, B.rule].filter(Boolean).map(n => `<details class="box"><summary>${t('ruleN', { n })}</summary><div class="in">${subtree(/^\d{3}\.\d+[a-z]$/.test(n) ? parentOf(n) : n).slice(0, 60).map(x => ruleHTML(x, { focus: x === n })).join('')}</div></details>`).join('');
-  return h + `<div class="actions"><button class="btn" data-act="swap">${t('x.swap')}</button><button class="btn" data-act="share">${t('share')}</button></div>`;
+  return h + `<div class="actions"><button class="btn" data-act="swap">${t('x.swap')}</button><button class="btn" data-act="share">${t('share')}</button>${copyMenu()}</div>`;
 }
 
 export default {

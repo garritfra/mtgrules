@@ -1,50 +1,17 @@
 /* WebMCP: the app's lookups as tools for AI agents in the browser (https://developer.chrome.com/docs/ai/webmcp).
-   Read-only, official text only (Comprehensive Rules, Scryfall Oracle text and rulings, reminder text) – the same
-   data and ranking the pages show, as JSON. Registered right at start-up (tools wait for the data themselves),
-   so agents and Lighthouse see them immediately. Without WebMCP support in the browser this does nothing. */
-import { R, REM, IDX, whenRules, ensureCards, loadLang, cardIdx, rowKws } from './data.js';
-import { LANGS } from './config.js';
+   Read-only, official text only – the same data and ranking the pages show (pagedata.js), as JSON. Registered right
+   at start-up (tools wait for the data themselves), so agents and Lighthouse see them immediately. Without WebMCP
+   support in the browser this does nothing. */
+import { R, IDX, whenRules, ensureCards } from './data.js';
 import { go } from './router.js';
 import { cardHref, kwHref, xHref } from './links.js';
-import { kwSearch, ruleSearch, topicSearch, cName, resolveThing, thing, cardConcepts, whyText } from './model.js';
-import { getCard, getRulings, cardKey, cardPath } from './scryfall.js';
-import * as C from './lib/concepts.js';
-import { section, subtree, parentOf, interact } from './lib/rules.js';
+import { kwSearch, ruleSearch, topicSearch, cName, resolveThing } from './model.js';
+import { url, rule, findKeyword, findCard, keywordData, ruleData, cardData, interactionData } from './pagedata.js';
 import { searchCards, norm } from './lib/search.js';
 
-const url = path => location.origin + path;
-const ruleUrl = n => url('/rule/' + n);
-const rule = n => ({ number: n, text: R.rules[n], url: ruleUrl(n) });
 const READ = { readOnlyHint: true, untrustedContentHint: false, consequentialHint: false };
 const str = (description, extra) => Object.assign({ type: 'string', description }, extra);
 const fail = message => ({ error: message });
-
-/** a keyword (or ability word) by name in any card language -> its CR name */
-function findKeyword(q) {
-  const k = kwSearch(q, 1)[0];
-  if (k && k.s <= 1) return k.k;
-  const nq = norm(q);                     // kwSearch only looks at the user's search languages
-  return Object.keys(REM).find(x => Object.values(REM[x]).some(r => r.name && norm(r.name) === nq)) || null;
-}
-/** a card by name in any card language (loads the other languages' names on the first miss) -> index row */
-async function findCard(name) {
-  await ensureCards();
-  const q = String(name || ''), i = cardIdx(q); if (i != null) return i;
-  const exact = () => { const h = searchCards(IDX, q, 1)[0]; return h && norm(h.name) === norm(q) ? h.i : null; };
-  let j = exact();
-  if (j == null) { for (const l of Object.keys(LANGS)) await loadLang(l); j = exact(); }
-  if (j == null) { const h = searchCards(IDX, q, 1)[0]; if (h) j = h.i; }         // best partial match ("Questentier" -> "Das Questentier")
-  return j;
-}
-function keywordInfo(k) {
-  const kw = R.keywords[k], rem = REM[k] || {};
-  return {
-    name: k, kind: kw ? kw.kind || 'ability' : 'ability word', section: kw ? kw.sec : null,
-    reminder_text: rem.en ? rem.en.text : null,
-    names: Object.fromEntries(Object.keys(rem).filter(l => rem[l].name).map(l => [l, rem[l].name])),
-    rules: kw ? section(kw.sec).map(rule) : [], url: url(kwHref(k)),
-  };
-}
 
 export const TOOLS = [
   {
@@ -65,24 +32,14 @@ export const TOOLS = [
   },
   {
     name: 'get_card',
-    description: 'Oracle text, keywords (with reminder text and rule sections), the rules topics it touches and the official rulings of one Magic card. Accepts the card name in any supported language.',
+    description: 'Oracle text, keywords (with reminder text and their rules), the rules topics it touches and the official rulings of one Magic card. Accepts the card name in any supported language.',
     inputSchema: { type: 'object', properties: { name: str('Card name, e.g. "Atraxa, Praetors\' Voice" or "Questentier"') }, required: ['name'] },
     async execute({ name }) {
       await whenRules();
       const i = await findCard(name);
       if (i == null) return fail(`No card named "${name}". Try search_rulebook.`);
-      const [en, type, mana] = IDX.cards[i], kws = rowKws(i);
-      let c = null; try { c = await getCard(en, IDX.slugs[i] ? cardKey(i) : null, cardPath(i)); if (c) await getRulings(c); } catch (e) { /* offline: index data only */ }
-      return {
-        name: en, ...(norm(en) !== norm(name) ? { matched: `"${name}" matched ${en}` } : {}), type, mana_cost: mana,
-        faces: c ? c.faces.map(f => ({ name: f.name, mana_cost: f.mana, type: f.type, oracle_text: f.oracle, ...(f.pt ? { stats: f.pt } : {}) })) : null,
-        keywords: kws.own.map(k => (R.keywords[k] ? keywordInfo(k) : { name: k, kind: 'ability word' })).map(({ rules, ...k }) => k),
-        mentioned_keywords: kws.ment,
-        topics: cardConcepts(i, c).map(id => ({ id, name: cName(id), rules: C.get(id).rules })),
-        rulings: c && c.rulings ? c.rulings.map(r => ({ date: r.d, text: r.t, source: r.s })) : null,
-        url: url(cardHref(i)), scryfall: c ? c.uri : null,
-        ...(c ? {} : { note: 'Card text and rulings come from Scryfall and could not be loaded (offline?).' }),
-      };
+      const d = await cardData(i);
+      return norm(d.name) !== norm(name) ? { matched: `"${name}" matched ${d.name}`, ...d } : d;
     },
   },
   {
@@ -91,9 +48,8 @@ export const TOOLS = [
     inputSchema: { type: 'object', properties: { number: str('Rule number: "509", "704.5" or "702.19b"', { pattern: '^\\d{3}(\\.\\d+[a-z]?)?$' }) }, required: ['number'] },
     async execute({ number }) {
       await whenRules();
-      const n = String(number || '').trim(); if (!R.rules[n]) return fail(`There is no rule ${n}.`);
-      const parent = parentOf(n);
-      return { ...rule(n), rules_effective: R.effective || null, chapter: R.titles[n.slice(0, 3)] || null, parent: parent ? rule(parent) : null, subrules: subtree(n).filter(x => x !== n).slice(0, 80).map(rule) };
+      const n = String(number || '').trim();
+      return ruleData(n) || fail(`There is no rule ${n}.`);
     },
   },
   {
@@ -103,8 +59,7 @@ export const TOOLS = [
     async execute({ name }) {
       await whenRules();
       const k = findKeyword(String(name || ''));
-      if (!k) return fail(`No keyword "${name}". Try search_rulebook.`);
-      return R.keywords[k] ? keywordInfo(k) : { name: k, kind: 'ability word', rules: [rule('207.2c')], note: 'Ability words have no rules meaning of their own (rule 207.2c).', url: url(kwHref(k)) };
+      return k ? keywordData(k) : fail(`No keyword "${name}". Try search_rulebook.`);
     },
   },
   {
@@ -115,15 +70,8 @@ export const TOOLS = [
       await whenRules(); await ensureCards();
       const ia = resolveThing(String(a || '')), ib = resolveThing(String(b || ''));
       if (!ia || !ib) return fail(`Could not find ${!ia ? `"${a}"` : `"${b}"`}. Try search_rulebook.`);
-      const A = thing(ia), B = thing(ib);
-      const ranked = C.merge(interact(A, B), C.rank(A, B, R.rules)).slice(0, 15);
-      return {
-        a: ia, b: ib,
-        rules: ranked.map(r => ({ ...rule(r.n), score: r.s, why: r.why.slice(0, 3).map(w => whyText(w, true)) })),
-        url: url(xHref(ia, ib)),
-      };
+      return interactionData(ia, ib);
     },
-    outputSchema: { type: 'object', properties: { a: { type: 'string' }, b: { type: 'string' }, rules: { type: 'array', items: { type: 'object', properties: { number: { type: 'string' }, text: { type: 'string' }, url: { type: 'string' }, score: { type: 'number' }, why: { type: 'array', items: { type: 'string' } } } } }, url: { type: 'string' } } },
   },
   {
     name: 'open_page',
