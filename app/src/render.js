@@ -9,6 +9,7 @@ import { route, here, updateRoute, aliasFix } from './router.js';
 import { canonical } from './links.js';
 import { ui } from './state.js';
 import { pageFoot } from './ui/html.js';
+import { reanchorFloat } from './ui/popover.js';
 import { PAGES, CRUMB } from './pages/index.js';
 import { locName, kwLabel } from './data.js';
 import { cName, thingLabel } from './model.js';
@@ -43,7 +44,7 @@ export function resumeDeferred() { if (deferred) { deferred = false; scheduleRen
 export function resetLoopGuard() { stopped = false; times = []; }
 
 /** re-render the current page keeping the scroll position (view-state changes: show more, filters …) */
-export function renderKeep() { const y = window.scrollY; $('#view').innerHTML = currentPage().render(route) + pageFoot(); window.scrollTo(0, y); }
+export function renderKeep() { const y = window.scrollY; $('#view').innerHTML = currentPage().render(route) + pageFoot(); window.scrollTo(0, y); reanchorFloat(); }
 
 export function render() {
   updateRoute(KEEP || (KEEP = [...new Set(Object.values(PAGES).flatMap(p => p.keep || []))]));
@@ -68,6 +69,7 @@ export function render() {
   if (can && can !== here()) history.replaceState(null, '', can);
   const page = currentPage();
   $('#view').innerHTML = page.render(route) + pageFoot();
+  reanchorFloat();
   document.documentElement.style.setProperty('--bar-h', $('#bar').offsetHeight + 'px');
   if (page.after) page.after(route);
   const need = !IDX && $('#view [data-need-cards]');      // card list further down: load the index when it comes into view

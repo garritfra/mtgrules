@@ -43,13 +43,14 @@
   <div class="row1">
     <button id="back" class="iconbtn" aria-label="Zurück" hidden>‹</button>
     <span class="brandrow"><a id="logo" href="/"><img class="mark" src="/icon.svg" alt="" width="26" height="26"><span id="logoname">Rulebook</span></a><span id="crumb"></span></span>
-    <button id="langBtn" class="langbtn" aria-label="Kartensprache">DE</button>
+    <button id="langBtn" class="langbtn" aria-haspopup="dialog" aria-label="Kartensprache">DE</button>
   </div>
   <div class="row2"><div class="qwrap"><input id="q" type="search" placeholder="Karte, Keyword oder Regel" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><kbd class="qkey" id="qkey" aria-hidden="true">/</kbd></div><div class="qhint" id="qhint" aria-hidden="true"></div></div>
 </header>
 <main id="view"></main>
 <nav id="nav" aria-label="Navigation"></nav>
 <div id="pop" hidden><div class="pop-scrim"></div><div class="pop-card" role="dialog"></div></div>
+<div id="float" class="pop-card" role="dialog" hidden></div>
 <div id="toast" hidden></div>
 <script async src="https://analytics.slashdev.space/js/pa-lCY650Kv1IO4AKwLVmkJv.js"></script>
 <script defer src="plausible-init.js"></script>

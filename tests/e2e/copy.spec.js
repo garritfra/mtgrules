@@ -19,25 +19,39 @@ test.describe('copy for AI', () => {
     expect(md).toMatch(/Source: \[Rulebook\]\(http:\/\/localhost:\d+\/card\/questing-beast\)/);
   });
 
-  test('the menu: copy, view as Markdown, ChatGPT, Claude, llms.txt', async ({ page }) => {
+  test('the menu (a bottom sheet on touch): copy, view as Markdown, ChatGPT, Claude, llms.txt', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'touch only');
     await page.goto('/kw/ward');
-    const more = view(page).getByRole('button', { name: 'More ways to use this page with AI' });
-    await more.click();
-    await expect(more).toHaveAttribute('aria-expanded', 'true');
-    const menu = view(page).getByRole('menu');
+    await view(page).getByRole('button', { name: 'More ways to use this page with AI' }).click();
+    const menu = page.locator('#pop').getByRole('menu');
     await expect(menu.getByRole('menuitem')).toHaveCount(5);
     await expect(menu.getByRole('menuitem', { name: /View as Markdown/ })).toHaveAttribute('href', /\/kw\/ward\.md$/);
     const gpt = await menu.getByRole('menuitem', { name: /Open in ChatGPT/ }).getAttribute('href');
     expect(decodeURIComponent(gpt)).toMatch(/^https:\/\/chatgpt\.com\/\?q=Read http:\/\/localhost:\d+\/kw\/ward\.md/);
     await expect(menu.getByRole('menuitem', { name: /Open in Claude/ })).toHaveAttribute('href', /^https:\/\/claude\.ai\/new\?q=/);
     await expect(menu.getByRole('menuitem', { name: /For AI agents/ })).toHaveAttribute('href', '/llms.txt');
+    await menu.getByRole('menuitem', { name: /Copy page/ }).click();
+    await expect(page.locator('#pop')).toBeHidden();
+    await expect(page.locator('#toast')).toHaveText('Page copied as Markdown');   // the clipboard write is async
+    expect(await clip(page)).toMatch(/^# Ward\n[\s\S]*\*\*702\.21a\*\* Ward is a triggered ability/);
+  });
+
+  test('the menu (a dropdown with a mouse) @desktop', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'mouse only');
+    await page.goto('/kw/ward');
+    const more = view(page).getByRole('button', { name: 'More ways to use this page with AI' });
+    await more.click();
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+    const menu = view(page).getByRole('menu');
+    await expect(menu.getByRole('menuitem')).toHaveCount(5);
+    await expect(page.locator('#pop')).toBeHidden();
     await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();
     await more.click();
     await menu.getByRole('menuitem', { name: /Copy page/ }).click();
     await expect(menu).toBeHidden();
-    await expect(page.locator('#toast')).toHaveText('Page copied as Markdown');   // the clipboard write is async
-    expect(await clip(page)).toMatch(/^# Ward\n[\s\S]*\*\*702\.21a\*\* Ward is a triggered ability/);
+    await expect(page.locator('#toast')).toHaveText('Page copied as Markdown');
+    expect(await clip(page)).toMatch(/^# Ward\n/);
   });
 
   test('rules, glossary, topics and interactions have it too', async ({ page }) => {

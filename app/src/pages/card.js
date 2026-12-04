@@ -1,7 +1,7 @@
 /* A card: image, name and text (Oracle or printed in the card language), its keywords with reminder text,
    the rules topics it touches, rulings, decks it is in. Text, prints and rulings come from Scryfall (cached). */
-import { $, esc, online } from '../util.js';
-import { show } from '../ui/popover.js';
+import { esc, online } from '../util.js';
+import { present } from '../ui/popover.js';
 import { t } from '../i18n.js';
 import { settings, cache } from '../store.js';
 import { LANGS, SHORT } from '../config.js';
@@ -42,13 +42,13 @@ function printSheet(route, c, en, l, p) {
     return `<a class="item${on ? ' on' : ''}" href="${cardHref(en, l, k)}" data-replace="1"${on ? ' aria-current="true"' : ''}><span class="main"><span class="t">${esc(x.setName || x.set.toUpperCase())}</span><span class="s">${esc(x.set.toUpperCase())} · #${esc(x.cn)} · ${year(x.date)}${x.digital ? ' · ' + t('c.digitalOnly') : ''}</span></span>${on ? '<span class="r">✓</span>' : ''}</a>`;
   }).join('') + (list.next ? `<button class="more" data-act="moreprints">${t('showMore')}</button>` : '') + `</div></div>`;
 }
-function openPrints(route, more) {
+function openPrints(route, more, anchor) {
   const i = route.ci != null ? route.ci : cardIdx(route.name), c = cache[i != null ? cardKey(i) : (route.name || '').toLowerCase()]; if (!c) return;
   const l = route.lang || settings.lang, en = i != null ? IDX.cards[i][0] : c.name;
   const p = route.print ? (c.byPrint || {})[route.print + '/' + l] : l !== 'en' ? c.prints[l] : null;
-  const draw = () => show(printSheet(route, c, en, l, p || null));
-  if (!more) draw();
-  getPrints(c, l, more).then(ok => { if (ok && $('#pop [data-sheet="prints"]')) { const y = $('.pop-card').scrollTop; draw(); $('.pop-card').scrollTop = y; } });
+  const draw = opts => present(printSheet(route, c, en, l, p || null), opts.keep ? null : anchor, Object.assign({ label: t('c.prints') }, opts));
+  if (!more) draw({});
+  getPrints(c, l, more).then(ok => { if (ok && document.querySelector('[data-sheet="prints"]')) draw({ keep: true }); });
 }
 
 const stillHere = name => current.p === 'card' && current.name === name;
@@ -109,7 +109,7 @@ function render(route) {
 export default {
   render, needsCards: true, keep: ['oracle'],
   actions: {
-    prints: (el, e, route) => openPrints(route),
+    prints: (el, e, route) => openPrints(route, false, el),
     moreprints: (el, e, route) => openPrints(route, true),
     txt: (el, e, route) => { route.oracle = el.dataset.v === '1' ? 1 : 0; renderKeep(); },
     zoom: (el, e) => { e.preventDefault(); el.classList.toggle('big'); },
