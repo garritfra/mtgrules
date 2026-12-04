@@ -31,7 +31,8 @@ function cardParam(en) {        // EN name or index row
 }
 function kwParam(k) { return ruleSlugMode() && KWSLUG.get(slug(k)) === k ? slug(k) : enc(k); }
 function glParam(g) { return ruleSlugMode() && GLSLUG.get(slug(g)) === g ? slug(g) : enc(g); }
-export const cardHref = (en, lang) => '/card/' + cardParam(en) + (lang ? '/' + lang : '');
+/** /card/<slug>[/<lang>[/<set>-<number>]] – a print needs a language (en for English prints) */
+export const cardHref = (en, lang, print) => '/card/' + cardParam(en) + (lang || print ? '/' + (lang || 'en') : '') + (print ? '/' + enc(print) : '');
 export const kwHref = k => '/kw/' + kwParam(k);
 export const glHref = g => '/gl/' + glParam(g);
 export const topicHref = id => '/topic/' + id;
@@ -53,7 +54,7 @@ export function resolveId(id) {
 }
 /** preferred path for a parsed route in the current scheme (old links get rewritten in place) */
 export function canonical(r) {
-  if (r.p === 'card' && r.name) return cardHref(r.ci != null ? r.ci : r.name, r.lang);
+  if (r.p === 'card' && r.name) return cardHref(r.ci != null ? r.ci : r.name, r.lang, r.print);
   if (r.p === 'kw' && r.k) return kwHref(r.k);
   if (r.p === 'gl' && r.g) return glHref(r.g);
   if (r.p === 'x' && (r.a || r.b)) return xHref(r.a, r.b);

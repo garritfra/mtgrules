@@ -250,5 +250,11 @@
  "copy.agentsSub": "llms.txt: links, tools and data",
  "copy.done": "Page copied as Markdown",
  "copy.fail": "Couldn’t copy the page",
- "copy.prompt": "Read {url} – official Magic: The Gathering rules text – and answer my questions about it. Stick to the rules quoted there."
+ "copy.prompt": "Read {url} – official Magic: The Gathering rules text – and answer my questions about it. Stick to the rules quoted there.",
+ "c.print": "Print",
+ "c.printMissing": "This card has no print {p} in this language – showing the default print.",
+ "c.noPrints": "No prints in this language.",
+ "c.digitalOnly": "Digital only (Arena / MTGO)",
+ "c.prints": "Prints",
+ "c.printOf": "Print: {p} – show all prints"
 }

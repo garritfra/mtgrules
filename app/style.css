@@ -342,6 +342,11 @@ a.lk:hover,a.ref:hover{text-decoration-color:currentColor}
 .cimgbtn.big .cardimg{width:auto;max-width:min(92vw,480px);max-height:80vh;margin:0;box-shadow:var(--shadow-3)}
 .langs{display:flex;gap:var(--s-1);flex-wrap:wrap;margin:var(--s-2) 0 var(--s-1)}
 .langs .chip{min-height:30px;padding:0 var(--s-2);font-size:var(--fs-2)}
+.pchip{gap:var(--s-1);font-variant-numeric:tabular-nums}
+.pchip .caret{color:var(--text-3);font-size:.8em}
+.langs .pchip{margin-left:auto}
+.list.prints .item.on{background:var(--surface-3);box-shadow:inset 3px 0 0 var(--accent)}
+.list.prints .item .r{color:var(--accent-text)}
 .ctext{white-space:pre-wrap;padding:var(--s-3) var(--s-4);background:var(--surface);border:var(--hairline) solid var(--border);border-radius:var(--r-md);font:400 var(--fs-5)/var(--lh-read) var(--font-read)}
 .ctext+.ctext{margin-top:var(--s-2)}
 .ctext .tl{display:block;margin-bottom:var(--s-2);padding-bottom:var(--s-2);border-bottom:var(--hairline) solid var(--border);font:600 var(--fs-3)/var(--lh-ui) var(--font-ui);color:var(--text-2);white-space:normal}

@@ -36,6 +36,7 @@ test.describe('copy for AI', () => {
     await more.click();
     await menu.getByRole('menuitem', { name: /Copy page/ }).click();
     await expect(menu).toBeHidden();
+    await expect(page.locator('#toast')).toHaveText('Page copied as Markdown');   // the clipboard write is async
     expect(await clip(page)).toMatch(/^# Ward\n[\s\S]*\*\*702\.21a\*\* Ward is a triggered ability/);
   });
 

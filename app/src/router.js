@@ -21,7 +21,7 @@ export function parse(path) {
   const p = ALIAS[s[0]] || s[0] || 'home';
   switch (p) {
     case 'search': return { p: 'search', q: s.slice(1).join('/') };
-    case 'card': return { p: 'card', name: resolveCard(s[1]), ci: slugIndex(s[1]), lang: s[2] || null };
+    case 'card': return { p: 'card', name: resolveCard(s[1]), ci: slugIndex(s[1]), lang: s[2] || null, print: s[3] || null };
     case 'kw': return { p: 'kw', k: resolveKw(s.slice(1).join('/')) };
     case 'rule': return { p: 'rule', n: s[1] };
     case 'gl': return { p: 'gl', g: resolveGl(s.slice(1).join('/')) };

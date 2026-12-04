@@ -11,12 +11,13 @@ class Set_ { constructor(fn) { this.fn = fn; } element(e) { this.fn(e); } }
 
 /* Card image for link previews: newest print in the page's card language (else English), via the Scryfall API.
    Cached at the edge for a week (an hour when Scryfall had nothing), so Scryfall sees ~1 request per card. */
-async function cardImage(name, lang, ctx, timeout = 2500) {
-  const key = new Request(`https://og-cache.invalid/card/${encodeURIComponent(name)}/${lang || 'en'}`), cache = caches.default;
+async function cardImage(name, lang, ctx, timeout = 2500, print = null) {
+  const key = new Request(`https://og-cache.invalid/card/${encodeURIComponent(name)}/${lang || 'en'}${print ? '/' + encodeURIComponent(print) : ''}`), cache = caches.default;
   try { const hit = await cache.match(key); if (hit) { const v = await hit.json(); if (!v || v.art) return v; } } catch (e) { }   // entries cached before art_crop was kept are refreshed
   let out = null;
   try {
-    const q = lang ? `/cards/search?unique=prints&order=released&dir=desc&q=${encodeURIComponent(`!"${name}" lang:${lang}`)}` : `/cards/named?exact=${encodeURIComponent(name)}`;
+    const pk = print && /^([a-z0-9]+)-(.+)$/i.exec(print);
+    const q = pk ? `/cards/${encodeURIComponent(pk[1].toLowerCase())}/${encodeURIComponent(pk[2])}${lang ? '/' + lang : ''}` : lang ? `/cards/search?unique=prints&order=released&dir=desc&q=${encodeURIComponent(`!"${name}" lang:${lang}`)}` : `/cards/named?exact=${encodeURIComponent(name)}`;
     const get = () => fetch('https://api.scryfall.com' + q, { headers: { 'User-Agent': 'Rulebook/1.0 (+https://mtg.slashdev.space)', Accept: 'application/json' }, signal: AbortSignal.timeout(timeout) });
     let r = await get();
     if (r.status === 429 || r.status >= 500) { await new Promise(ok => setTimeout(ok, 300)); r = await get(); }
@@ -24,7 +25,8 @@ async function cardImage(name, lang, ctx, timeout = 2500) {
       let d = await r.json(); if (d.data) d = d.data[0];
       const f = (d.card_faces || [])[0] || {}, iu = d.image_uris || f.image_uris;
       if (iu) out = { img: iu.large || iu.normal, normal: iu.normal, png: iu.png, art: iu.art_crop, oid: d.oracle_id, w: iu.large ? 672 : 488, h: iu.large ? 936 : 680, artist: d.artist || f.artist || '', name: d.printed_name || f.printed_name || d.name };
-    } else if (lang && r.status === 404) return cardImage(name, null, ctx, timeout);
+    } else if (print && r.status === 404) return cardImage(name, lang, ctx, timeout);   // unknown print: the card's default image
+    else if (lang && r.status === 404) return cardImage(name, null, ctx, timeout);
     else if (r.status !== 404) return null;          // rate limit / outage: don't remember "no image"
   } catch (e) { return null; }
   ctx.waitUntil(cache.put(key, new Response(JSON.stringify(out), { headers: { 'cache-control': `public, max-age=${out ? 604800 : 3600}` } })).catch(() => { }));
@@ -35,12 +37,12 @@ async function cardImage(name, lang, ctx, timeout = 2500) {
    the card on the right. Composed by Cloudflare Image Transformations (must be enabled for the zone, sources
    cards.scryfall.io + this site). Without it, or over the free quota, it redirects to the plain card image. */
 async function cardShareImage(url, env, ctx) {
-  const m = /^\/og\/card\/([a-z0-9-]+)(?:\/([a-z]{2,3}))?\.jpg$/.exec(url.pathname); if (!m) return new Response('not found', { status: 404 });
+  const m = /^\/og\/card\/([a-z0-9-]+)(?:\/([a-z]{2,3}))?(?:\/([a-z0-9]+-[^/]+))?\.jpg$/i.exec(url.pathname); if (!m) return new Response('not found', { status: 404 });
   const cache = caches.default, key = new Request(ORIGIN + url.pathname + url.search);
   try { const hit = await cache.match(key); if (hit) return hit; } catch (e) { }
   const d = await describe(env, new URL(url.origin + '/card/' + m[1]));
   if (!d || !d.card) return new Response('not found', { status: 404 });
-  const img = await cardImage(d.card.name, m[2] && m[2] !== 'en' ? m[2] : null, ctx, 6000);
+  const img = await cardImage(d.card.name, m[2] && m[2] !== 'en' ? m[2] : null, ctx, 6000, m[3] ? decodeURIComponent(m[3]) : null);
   if (!img) return new Response(null, { status: 302, headers: { location: ORIGIN + '/og.jpg', 'cache-control': 'no-store' } });
   try {      // card as PNG: transparent rounded corners
     const r = await fetch(img.art || img.img, { cf: { image: { width: 1200, height: 630, fit: 'cover', blur: 45, brightness: 0.45, format: 'jpeg', quality: 84,
@@ -98,7 +100,7 @@ export default {
     const shell = await env.ASSETS.fetch(new Request(url.origin + '/', { headers: { accept: 'text/html' } }));
     if (!m) return env.ASSETS.fetch(req);
     const status = m.status || 200, path = m.canonical || url.pathname.replace(/\/+$/, '') || '/', canon = ORIGIN + path;
-    const img = m.card ? await cardImage(m.card.name, m.card.lang, ctx) : null;
+    const img = m.card ? await cardImage(m.card.name, m.card.lang, ctx, 2500, m.card.print) : null;
     const cotd = m.home ? await cardOfDay(env, url, ctx) : null;
     const ogTitle = m.title ? m.title.replace(/ \| Rulebook$/, '').replace(/ \| MTG$/, '') : null;
     let rw = new HTMLRewriter()
@@ -108,7 +110,7 @@ export default {
     if (m.card) {   // 1200×630 composition (see cardShareImage), so Facebook, X and LinkedIn show the whole card.
                     // Always set, even when Scryfall was slow just now: the image URL only needs the slug, and the
                     // image route retries. (Mastodon: every instance fetches at once; one miss = generic preview, cached for weeks.)
-      const share = `${ORIGIN}/og/card/${path.split('/')[2]}${m.card.lang ? '/' + m.card.lang : ''}.jpg?v=3`;
+      const share = `${ORIGIN}/og/card/${path.split('/')[2]}${m.card.lang || m.card.print ? '/' + (m.card.lang || 'en') : ''}${m.card.print ? '/' + encodeURIComponent(m.card.print) : ''}.jpg?v=3`;
       rw = rw.on('meta[property="og:image"]', new Set_(e => e.setAttribute('content', share)))
         .on('meta[property="og:image:alt"]', new Set_(e => e.setAttribute('content', `${(img && img.name) || m.card.name} – Magic: The Gathering card${img && img.artist ? ', art by ' + img.artist : ''}`)));
     }

@@ -21,7 +21,7 @@ export const img = (f, c, size) => (f.image_uris || c.image_uris || {})[size] ||
 export function makeCard(c) {
   const fs = faceList(c);
   return {
-    name: c.name, oid: c.oracle_id || fs[0].oracle_id, id: c.id, set: c.set, cn: c.collector_number, uri: (c.scryfall_uri || '').split('?')[0], t: Date.now(),
+    name: c.name, oid: c.oracle_id || fs[0].oracle_id, id: c.id, set: c.set, setName: c.set_name, cn: c.collector_number, date: c.released_at, uri: (c.scryfall_uri || '').split('?')[0], t: Date.now(),
     faces: fs.map(f => ({ name: f.name, mana: f.mana_cost || '', type: f.type_line || c.type_line, oracle: f.oracle_text || '',
       pt: f.power != null ? f.power + '/' + f.toughness : (f.loyalty ? '[' + f.loyalty + ']' : (f.defense ? '<' + f.defense + '>' : '')),
       img: img(f, c, 'normal'), sm: img(f, c, 'small') })),
@@ -29,7 +29,7 @@ export function makeCard(c) {
   };
 }
 export function makePrint(p) {
-  return { name: faceList(p).map(f => f.printed_name || f.name).join(' // '), set: p.set, uri: (p.scryfall_uri || '').split('?')[0],
+  return { name: faceList(p).map(f => f.printed_name || f.name).join(' // '), set: p.set, setName: p.set_name, cn: p.collector_number, date: p.released_at, artist: p.artist || null, uri: (p.scryfall_uri || '').split('?')[0],
     faces: faceList(p).map(f => ({ name: f.printed_name || f.name, type: f.printed_type_line || f.type_line, text: f.printed_text || f.oracle_text || '', img: img(f, p, 'normal'), sm: img(f, p, 'small') })) };
 }
 /* cards whose name is ambiguous (suffixed slug, mostly Un-cards) are cached and fetched by their first printing */
@@ -66,6 +66,38 @@ export async function getPrint(c, l) {
   } catch (e) { }
   return false;
 }
+/* Editions: every print of a card in one language (newest first, as on Scryfall), and one print by set + number.
+   A print is addressed as '<set>-<collector number>' (eld-155) – in the card URL: /card/<slug>/<lang>/<set>-<number>. */
+export const printKey = p => p.set + '-' + p.cn;
+export function parsePrintKey(k) { const i = (k || '').indexOf('-'); return i > 0 ? { set: k.slice(0, i).toLowerCase(), cn: k.slice(i + 1) } : null; }
+const listItem = p => ({ set: p.set, setName: p.set_name, cn: p.collector_number, date: p.released_at, digital: !!p.digital, lang: p.lang });
+/** the list of prints of card c in language l: {items, next}; more = load the next page. Resolves true if it changed */
+export async function getPrints(c, l, more) {
+  c.printList = c.printList || {};
+  const cur = c.printList[l];
+  if ((cur && !more) || (more && (!cur || !cur.next)) || !online() || !once('prints:' + c.oid + ':' + l + ':' + (more ? cur.items.length : 0))) return false;
+  try {
+    const r = await sf(more ? cur.next : `/cards/search?unique=prints&order=released&dir=desc&include_extras=true&q=${enc('oracleid:' + c.oid + ' lang:' + l)}`);
+    if (!r.ok && r.status !== 404) return false;
+    const j = r.ok ? await r.json() : { data: [] };
+    c.printList[l] = { items: (more ? cur.items : []).concat(j.data.map(listItem)), next: j.has_more ? j.next_page : null };
+    saveCache(); return true;
+  } catch (e) { return false; }
+}
+/** one print (set + collector number) in language l -> stored in c.byPrint; resolves true if it was fetched */
+export async function getPrintByKey(c, key, l) {
+  c.byPrint = c.byPrint || {};
+  const id = key + '/' + l, pk = parsePrintKey(key);
+  if (c.byPrint[id] !== undefined || !pk || !online() || !once('print:' + c.oid + ':' + id)) return false;
+  try {
+    const r = await sf(`/cards/${enc(pk.set)}/${enc(pk.cn)}${l !== 'en' ? '/' + l : ''}`);
+    if (!r.ok && r.status !== 404) return false;
+    const j = r.ok ? await r.json() : null;
+    c.byPrint[id] = j && (j.oracle_id || faceList(j)[0].oracle_id) === c.oid ? makePrint(j) : 0;   // 0: no such print of this card
+    saveCache(); return true;
+  } catch (e) { return false; }
+}
+
 /* rulings, each with its source – 'wotc' (official, as on Gatherer) or 'scryfall' (Scryfall's own notes) */
 export const rulingsStale = c => !c.rulings || c.rulings.some(r => !r.s);     // cached before sources were kept
 export const needRulings = c => c && rulingsStale(c) && online() && !tried.has('rul:' + c.id);

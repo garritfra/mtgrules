@@ -1,0 +1,10 @@
+{
+ "request": "GET https://api.scryfall.com/cards/zzz/999",
+ "status": 404,
+ "body": {
+  "object": "error",
+  "code": "not_found",
+  "status": 404,
+  "details": "No card found with the given ID or set code and collector number."
+ }
+}
