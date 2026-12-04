@@ -5,7 +5,7 @@ import { settings, decks } from '../store.js';
 import { SHORT, REPO, COFFEE, AUTHOR, VERSION } from '../config.js';
 import { R, REM, IDX, SYM, locName, kwName, kwLabel } from '../data.js';
 import { route } from '../router.js';
-import { cardHref, kwHref, topicHref, scryfallSearch } from '../links.js';
+import { cardHref, kwHref, glHref, topicHref, scryfallSearch } from '../links.js';
 import { cName, CG, kwSearch, fuzzyCards } from '../model.js';
 import * as C from '../lib/concepts.js';
 import { linkify } from '../lib/linker.js';
@@ -19,12 +19,14 @@ export const mana = m => m ? `<span class="mana">${sym(esc(m))}</span>` : '';
 /** "see rule 704.5g" -> link (input is escaped html) */
 function refs(h) {
   return h.replace(/\b(rules?) ((?:\d{3}(?:\.\d+[a-z]?)?)(?:(?:,|–|-| and| or|, and) ?\d{3}(?:\.\d+[a-z]?)?)*)/g, (m, w, grp) =>
-    w + ' ' + grp.replace(/\d{3}(?:\.\d+[a-z]?)?/g, n => R.rules[n] ? `<a class="ref" data-t="rule:${n}">${n}</a>` : n));
+    w + ' ' + grp.replace(/\d{3}(?:\.\d+[a-z]?)?/g, n => R.rules[n] ? `<a class="ref" href="/rule/${n}" data-t="rule:${n}">${n}</a>` : n));
 }
+/** the page of an inline link's thing (links work in a new tab / without JS; a click opens the quick look) */
+const thingHref = id => { const i = id.indexOf(':'), ty = id.slice(0, i), v = id.slice(i + 1); return ty === 'kw' ? kwHref(v) : ty === 'gl' ? glHref(v) : ty === 'rule' ? '/rule/' + v : ty === 'card' ? cardHref(v) : '#'; };
 /** official text -> html with inline links (keywords, glossary terms, rule refs, mana symbols). opts: linkify options */
 export function L(text, opts) {
   return linkify(text || '', opts).map(x => typeof x === 'string' ? sym(refs(esc(x)))
-    : `<a class="lk" data-t="${esc(x.id)}">${esc(x.text)}</a>`).join('');
+    : `<a class="lk" href="${esc(thingHref(x.id))}" data-t="${esc(x.id)}">${esc(x.text)}</a>`).join('');
 }
 export function ruleHTML(n, o = {}) {
   const parts = R.rules[n].split('\n');

@@ -163,12 +163,12 @@ h3.gap-top{margin-top:var(--s-4)}
 .copymenu .ico{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .copymenu .menu{position:absolute;right:0;top:calc(100% + var(--s-1));z-index:40;width:min(20rem,calc(100vw - 2 * var(--s-4)));padding:var(--s-1);
   background:var(--surface);border:var(--hairline) solid var(--border-strong);border-radius:var(--r-md);box-shadow:var(--shadow-2)}
-.copymenu .menu hr{border:0;border-top:var(--hairline) solid var(--border);margin:var(--s-1) 0}
-.copymenu .mi{display:flex;flex-direction:column;gap:2px;width:100%;min-height:var(--tap);padding:var(--s-2) var(--s-3);border:0;border-radius:var(--r-sm);
+.copymenu .menu hr,.menu-list hr{border:0;border-top:var(--hairline) solid var(--border);margin:var(--s-1) 0}
+.copymenu .mi,.menu-list .mi{display:flex;flex-direction:column;gap:2px;width:100%;min-height:var(--tap);padding:var(--s-2) var(--s-3);border:0;border-radius:var(--r-sm);
   background:none;color:var(--text);text-align:left;text-decoration:none;font:inherit;cursor:pointer}
-.copymenu .mi:hover,.copymenu .mi:focus-visible{background:var(--surface-2)}
-.copymenu .mi .t{font-weight:600}
-.copymenu .mi .s{font-size:var(--fs-2);color:var(--text-2)}
+.copymenu .mi:hover,.copymenu .mi:focus-visible,.menu-list .mi:hover,.menu-list .mi:focus-visible{background:var(--surface-2)}
+.copymenu .mi .t,.menu-list .mi .t{font-weight:600}
+.copymenu .mi .s,.menu-list .mi .s{font-size:var(--fs-2);color:var(--text-2)}
 .iconbtn{display:grid;place-items:center;width:var(--tap);height:var(--tap);margin-left:calc(-1 * var(--s-3));padding:0;border:0;background:none;color:var(--accent-text);font:400 var(--fs-8)/1 var(--font-ui)}
 
 /* chip: filters, tags, quick links. .on = selected, .m = "mentioned" (secondary), .sm = dense */
@@ -267,6 +267,16 @@ a.lk:hover,a.ref:hover{text-decoration-color:currentColor}
 @keyframes up{from{transform:translateY(16px);opacity:0}}
 .pop-card .actions{margin-bottom:0}
 .pop-card .rule{background:none}
+/* desktop: the same content floating next to its trigger (ui/popover.js places it) */
+#float{position:fixed;z-index:65;left:0;right:auto;bottom:auto;width:min(26rem,calc(100vw - 2 * var(--s-2)));max-width:none;margin:0;
+  padding:var(--s-3) var(--s-4);border-color:var(--border-strong);border-radius:var(--r-md);overscroll-behavior:contain;animation:fadein var(--t-fast) var(--ease)}
+#float[data-side="top"]{animation-name:fadein-up}
+@keyframes fadein{from{opacity:0;transform:translateY(-4px)}}
+@keyframes fadein-up{from{opacity:0;transform:translateY(4px)}}
+#float h3{font-size:var(--fs-5)}
+#float .actions{margin-top:var(--s-3)}
+#float .actions .btn{min-height:36px}
+#float .list.prints{margin:var(--s-2) calc(-1 * var(--s-2)) 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s !important;transition-duration:0s !important}}
 
 /* ---------- 5 · patterns ---------- */

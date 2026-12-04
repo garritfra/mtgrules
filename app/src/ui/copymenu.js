@@ -1,4 +1,4 @@
-/* "Copy" split button on content pages (like docs.n8n.io): copy the page as Markdown for an AI chat, view it as
+/* "Copy" split button on content pages (like docs.n8n.io) – the menu is a dropdown with a mouse, a bottom sheet on touch: copy the page as Markdown for an AI chat, view it as
    Markdown (/<page>.md, served by the Worker), open it in ChatGPT or Claude, or go to llms.txt for agents.
    The Markdown is built in the app from the page's own data (works offline) – the .md URL says the same. */
 import { $, esc, toast } from '../util.js';
@@ -6,6 +6,7 @@ import { t } from '../i18n.js';
 import { route } from '../router.js';
 import { routeData } from '../pagedata.js';
 import { pageMd } from '../lib/markdown.js';
+import { floating, show, closePop } from './popover.js';
 
 const ICON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
 const mdUrl = () => location.origin + location.pathname.replace(/\/+$/, '') + '.md';
@@ -31,6 +32,7 @@ export function closeCopyMenu() {
   m.hidden = true; $('.copymenu .more-btn').setAttribute('aria-expanded', 'false');
 }
 function toggle(btn) {
+  if (!floating()) return show(`<h3>${t('copy.more')}</h3><div class="menu-list gap-top" role="menu">${menuHTML()}</div>`, { label: t('copy.more') });   // touch: a bottom sheet
   const m = btn.parentElement.querySelector('.menu');
   if (!m.hidden) return closeCopyMenu();
   m.innerHTML = menuHTML(); m.hidden = false; btn.setAttribute('aria-expanded', 'true');
@@ -40,7 +42,7 @@ function toggle(btn) {
 /** copy the current page as Markdown. The text is built asynchronously (card text may still be loading), so it goes
     to the clipboard as a promise where the browser supports that (Safari needs the write inside the tap). */
 async function copy() {
-  closeCopyMenu();
+  closeCopyMenu(); if (document.querySelector('#pop .menu-list')) closePop();
   const text = routeData(route).then(d => { if (!d) throw new Error('no page data'); return pageMd(d); });
   try {
     if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text.then(s => new Blob([s], { type: 'text/plain' })) })]);
