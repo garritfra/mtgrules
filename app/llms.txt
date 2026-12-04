@@ -10,7 +10,7 @@ Every page has a stable URL and is a plain link (no login, no state needed):
 
 - [Home](https://mtg.slashdev.space/): search for cards, keywords, rules and topics
 - Search: `https://mtg.slashdev.space/search/<query>` – e.g. [/search/ward](https://mtg.slashdev.space/search/ward)
-- Card: `https://mtg.slashdev.space/card/<card-name-slug>` – lower case, punctuation removed, spaces to dashes; e.g. [/card/questing-beast](https://mtg.slashdev.space/card/questing-beast), [/card/atraxa-praetors-voice](https://mtg.slashdev.space/card/atraxa-praetors-voice). Append `/<lang>` (de, fr, it, es, pt, ja, ko, ru, zhs, zht) for the printed card in that language.
+- Card: `https://mtg.slashdev.space/card/<card-name-slug>` – lower case, punctuation removed, spaces to dashes; e.g. [/card/questing-beast](https://mtg.slashdev.space/card/questing-beast), [/card/atraxa-praetors-voice](https://mtg.slashdev.space/card/atraxa-praetors-voice). Append `/<lang>` (en, de, fr, it, es, pt, ja, ko, ru, zhs, zht) for the printed card in that language, and `/<set>-<collector number>` for one specific print – e.g. [/card/questing-beast/de/eld-171](https://mtg.slashdev.space/card/questing-beast/de/eld-171).
 - Keyword ability, keyword action or ability word: `https://mtg.slashdev.space/kw/<slug>` – e.g. [/kw/ward](https://mtg.slashdev.space/kw/ward)
 - Rule by number: `https://mtg.slashdev.space/rule/<number>` – e.g. [/rule/702.19b](https://mtg.slashdev.space/rule/702.19b)
 - Glossary term: `https://mtg.slashdev.space/gl/<slug>` – e.g. [/gl/mana-value](https://mtg.slashdev.space/gl/mana-value)

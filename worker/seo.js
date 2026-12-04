@@ -96,11 +96,12 @@ export async function describe(env, url) {
       const C = await data(env, origin, `/data/seo/cards-${shard(sl)}.json`), c = C && (C[raw] || C[sl]);
       if (!c) return { status: 404 };
       const key = C[raw] ? raw : sl;
-      if (a !== key || parts.length > 3) return { redirect: '/card/' + key + (b ? '/' + b : '') };
+      const pr = parts[3] && /^[a-z0-9]+-[^/]+$/i.test(dec(parts[3])) ? parts[3] : null;   // a print: /card/<slug>/<lang>/<set>-<number>
+      if (a !== key || parts.length > 4 || (parts[3] && !pr)) return { redirect: '/card/' + key + (b ? '/' + b + (pr ? '/' + pr : '') : '') };
       crumbs.push([c[0], '/card/' + key]);
       const kws = (c[3] || []).map(k => [k, P.kw[slug(k)] ? '/kw/' + slug(k) : null]).filter(x => x[1]);
       return { title: `${c[0]} – rules, keywords & rulings | MTG | ${SITE}`, description: cut(`${c[0]}${c[2] ? ' ' + c[2] : ''} · ${c[1]}. The Magic: The Gathering rules this card touches: ${kws.length ? kws.map(x => x[0]).join(', ') + ', ' : 'keywords, '}Comprehensive Rules and official rulings.`), kicker: c[1], h1: c[0], canonical: '/card/' + key, crumbs,
-        card: { name: c[0], lang: b && /^[a-z]{2,3}$/.test(b) && b !== 'en' ? b : null }, links: kws };
+        card: { name: c[0], lang: b && /^[a-z]{2,3}$/.test(b) && b !== 'en' ? b : null, print: pr ? dec(pr) : null }, links: kws };
     }
     case 'x': {
       const A = a && await thing(env, origin, dec(a), P), B = b && await thing(env, origin, dec(b), P);

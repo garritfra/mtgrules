@@ -23,6 +23,9 @@ test('titles, descriptions, redirects, 404s, links', async () => {
   m = await d('/card/sol-ring'); check(m.title.startsWith('Sol Ring – '), 'card title', m.title);
   check((await d('/card/Sol%20Ring')).redirect === '/card/sol-ring', 'card name -> slug', await d('/card/Sol%20Ring'));
   check((await d('/card/sol-ring/de')).title, 'card language page');
+  m = await d('/card/questing-beast/de/eld-171'); check(m.card && m.card.print === 'eld-171' && m.card.lang === 'de' && m.canonical === '/card/questing-beast', 'print page', m.card);
+  check((await d('/card/Questing%20Beast/de/eld-171')).redirect === '/card/questing-beast/de/eld-171', 'print redirect keeps the print', await d('/card/Questing%20Beast/de/eld-171'));
+  check((await d('/card/questing-beast/de/eld-171/x')).redirect === '/card/questing-beast/de/eld-171', 'extra segments dropped');
   check((await d('/card/lava-axe-unk-20230725')).title, 'suffixed slug');
   check((await d('/card/zzzz-nope')).status === 404, 'card 404');
   m = await d('/rule/702.21a'); check(m.title.startsWith('Rule 702.21a – Ward'), 'rule title', m.title);

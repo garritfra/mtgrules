@@ -1,0 +1,145 @@
+{
+ "request": "GET https://api.scryfall.com/cards/eld/171/de",
+ "status": 200,
+ "body": {
+  "object": "card",
+  "id": "05178463-3dcc-40c8-839b-0793337f261c",
+  "oracle_id": "b685757b-521e-4353-a233-97052359723d",
+  "multiverse_ids": [
+   473402
+  ],
+  "name": "Questing Beast",
+  "printed_name": "Das Questentier",
+  "lang": "de",
+  "released_at": "2019-10-04",
+  "uri": "https://api.scryfall.com/cards/05178463-3dcc-40c8-839b-0793337f261c",
+  "scryfall_uri": "https://scryfall.com/card/eld/171/de/das-questentier-(questing-beast)?utm_source=api",
+  "layout": "normal",
+  "highres_image": false,
+  "image_status": "lowres",
+  "image_updated_at": "2026-07-01T13:36:06Z",
+  "image_uris": {
+   "small": "https://cards.scryfall.io/small/front/0/5/05178463-3dcc-40c8-839b-0793337f261c.jpg?1782912966",
+   "normal": "https://cards.scryfall.io/normal/front/0/5/05178463-3dcc-40c8-839b-0793337f261c.jpg?1782912966",
+   "large": "https://cards.scryfall.io/large/front/0/5/05178463-3dcc-40c8-839b-0793337f261c.jpg?1782912966",
+   "png": "https://cards.scryfall.io/png/front/0/5/05178463-3dcc-40c8-839b-0793337f261c.png?1782912966",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/0/5/05178463-3dcc-40c8-839b-0793337f261c.jpg?1782912966",
+   "border_crop": "https://cards.scryfall.io/border_crop/front/0/5/05178463-3dcc-40c8-839b-0793337f261c.jpg?1782912966",
+   "thumb": "https://cards.scryfall.io/thumb/front/0/5/05178463-3dcc-40c8-839b-0793337f261c.webp?1782912966",
+   "grid": "https://cards.scryfall.io/grid/front/0/5/05178463-3dcc-40c8-839b-0793337f261c.webp?1782912966",
+   "display": "https://cards.scryfall.io/display/front/0/5/05178463-3dcc-40c8-839b-0793337f261c.webp?1782912966",
+   "art": "https://cards.scryfall.io/art/front/0/5/05178463-3dcc-40c8-839b-0793337f261c.webp?1782912966",
+   "crop": "https://cards.scryfall.io/crop/front/0/5/05178463-3dcc-40c8-839b-0793337f261c.webp?1782912966",
+   "jpeg": "https://cards.scryfall.io/normal/front/0/5/05178463-3dcc-40c8-839b-0793337f261c.jpg?1782912966"
+  },
+  "mana_cost": "{2}{G}{G}",
+  "cmc": 4,
+  "type_line": "Legendary Creature — Beast",
+  "printed_type_line": "Legendäre Kreatur — Bestie",
+  "oracle_text": "Vigilance, deathtouch, haste\nQuesting Beast can't be blocked by creatures with power 2 or less.\nCombat damage that would be dealt by creatures you control can't be prevented.\nWhenever Questing Beast deals combat damage to an opponent, it deals that much damage to target planeswalker that player controls.",
+  "printed_text": "Wachsamkeit, Todesberührung, Eile\nDas Questentier kann von Kreaturen mit Stärke 2 oder weniger nicht geblockt werden.\nKampfschaden, den Kreaturen, die du kontrollierst, zufügen würden, kann nicht verhindert werden.\nImmer wenn Das Questentier einem Gegner Kampfschaden zufügt, fügt es einem Planeswalker deiner Wahl, den jener Spieler kontrolliert, ebenso viele Schadenspunkte zu.",
+  "power": "4",
+  "toughness": "4",
+  "colors": [
+   "G"
+  ],
+  "color_identity": [
+   "G"
+  ],
+  "keywords": [
+   "Vigilance",
+   "Haste",
+   "Deathtouch"
+  ],
+  "legalities": {
+   "standard": "not_legal",
+   "future": "not_legal",
+   "historic": "legal",
+   "timeless": "legal",
+   "gladiator": "legal",
+   "pioneer": "legal",
+   "modern": "legal",
+   "legacy": "legal",
+   "pauper": "not_legal",
+   "vintage": "legal",
+   "penny": "not_legal",
+   "commander": "legal",
+   "oathbreaker": "legal",
+   "standardbrawl": "not_legal",
+   "brawl": "legal",
+   "competitivebrawl": "legal",
+   "alchemy": "not_legal",
+   "paupercommander": "not_legal",
+   "duel": "legal",
+   "oldschool": "not_legal",
+   "premodern": "not_legal",
+   "predh": "not_legal",
+   "tlr": "not_legal"
+  },
+  "games": [
+   "arena",
+   "paper",
+   "mtgo"
+  ],
+  "reserved": false,
+  "game_changer": false,
+  "foil": true,
+  "nonfoil": true,
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "oversized": false,
+  "promo": false,
+  "reprint": false,
+  "variation": false,
+  "set_id": "a90a7b2f-9dd8-4fc7-9f7d-8ea2797ec782",
+  "set": "eld",
+  "set_name": "Throne of Eldraine",
+  "set_type": "expansion",
+  "set_uri": "https://api.scryfall.com/sets/a90a7b2f-9dd8-4fc7-9f7d-8ea2797ec782",
+  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aeld&unique=prints",
+  "scryfall_set_uri": "https://scryfall.com/sets/eld?utm_source=api",
+  "rulings_uri": "https://api.scryfall.com/cards/05178463-3dcc-40c8-839b-0793337f261c/rulings",
+  "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ab685757b-521e-4353-a233-97052359723d&unique=prints",
+  "collector_number": "171",
+  "digital": false,
+  "rarity": "mythic",
+  "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+  "artist": "Igor Kieryluk",
+  "artist_ids": [
+   "9c3e9d17-509f-485c-9360-46d897ce716b"
+  ],
+  "illustration_id": "c2a364d0-6c5b-4be6-8231-0c5f501fb917",
+  "border_color": "black",
+  "frame": "2015",
+  "frame_effects": [
+   "legendary"
+  ],
+  "security_stamp": "oval",
+  "full_art": false,
+  "textless": false,
+  "booster": true,
+  "story_spotlight": false,
+  "edhrec_rank": 2702,
+  "prices": {
+   "usd": null,
+   "usd_foil": null,
+   "usd_etched": null,
+   "eur": null,
+   "eur_foil": null,
+   "tix": null
+  },
+  "related_uris": {
+   "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=473402&printed=true",
+   "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DQuesting%2BBeast",
+   "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DQuesting%2BBeast",
+   "edhrec": "https://edhrec.com/route/?cc=Questing+Beast"
+  },
+  "purchase_uris": {
+   "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fmagic%2Fproduct%3FproductLineName%3Dmagic%26q%3DQuesting%2BBeast%26view%3Dgrid",
+   "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Questing+Beast&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+   "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Questing+Beast&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+  }
+ }
+}
