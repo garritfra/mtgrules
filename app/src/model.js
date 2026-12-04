@@ -2,7 +2,9 @@
    which rules concepts a card touches. No HTML here. */
 import { R, REM, IDX, ABILITY_WORDS, cardIdx, locName, rowKws, kwLabel } from './data.js';
 import { settings, cache } from './store.js';
-import { t } from './i18n.js';
+import { t, tEn } from './i18n.js';
+import { reason } from './lib/markdown.js';
+import { esc } from './util.js';
 import * as C from './lib/concepts.js';
 import { norm, searchCards } from './lib/search.js';
 
@@ -114,4 +116,10 @@ export function thing(id) {
     return { kind: t('kind.card'), label: locName(i, settings.lang), sub: IDX.cards[i][1], name: IDX.cards[i][0], own: k.own, ment: k.ment, kws: k.own.concat(k.ment).filter(x => R.keywords[x]), cx: cardConcepts(i) };
   }
   return null;
+}
+
+/** a ranked rule's reason as HTML in the interface language, or plain English text (en = true: for copy-paste and agents) */
+export function whyText(w, en) {
+  return en ? reason(w, tEn, (x, isC) => (isC && C.get(x) ? C.get(x).name.en : x))
+    : reason(w, t, (x, isC) => esc(isC && C.get(x) ? cName(x) : R.keywords[x] ? kwLabel(x) : x));
 }

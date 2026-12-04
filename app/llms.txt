@@ -1,0 +1,46 @@
+# Rulebook
+
+> Rulebook (https://mtg.slashdev.space) shows the official Magic: The Gathering Comprehensive Rules for every card: its keywords with reminder text, the rules it touches, its rulings, and the rules that possibly matter when two cards or keywords meet. Card names work in 10 languages; the interface is English or German. Free, no account, works offline, open source (AGPL).
+
+Everything shown is official text: the Comprehensive Rules from Wizards of the Coast, card text and rulings from Scryfall, reminder text from printed cards. Rulebook writes no rules explanations of its own and has no AI. The "possibly relevant rules" for two things are a ranked lookup of rule references, not a judge ruling – read the rules returned.
+
+## Pages
+
+Every page has a stable URL and is a plain link (no login, no state needed):
+
+- [Home](https://mtg.slashdev.space/): search for cards, keywords, rules and topics
+- Search: `https://mtg.slashdev.space/search/<query>` – e.g. [/search/ward](https://mtg.slashdev.space/search/ward)
+- Card: `https://mtg.slashdev.space/card/<card-name-slug>` – lower case, punctuation removed, spaces to dashes; e.g. [/card/questing-beast](https://mtg.slashdev.space/card/questing-beast), [/card/atraxa-praetors-voice](https://mtg.slashdev.space/card/atraxa-praetors-voice). Append `/<lang>` (de, fr, it, es, pt, ja, ko, ru, zhs, zht) for the printed card in that language.
+- Keyword ability, keyword action or ability word: `https://mtg.slashdev.space/kw/<slug>` – e.g. [/kw/ward](https://mtg.slashdev.space/kw/ward)
+- Rule by number: `https://mtg.slashdev.space/rule/<number>` – e.g. [/rule/702.19b](https://mtg.slashdev.space/rule/702.19b)
+- Glossary term: `https://mtg.slashdev.space/gl/<slug>` – e.g. [/gl/mana-value](https://mtg.slashdev.space/gl/mana-value)
+- Two things and the rules that connect them: `https://mtg.slashdev.space/x/<a>/<b>` where a and b are `kw:<slug>`, `card:<slug>`, `rule:<number>` or `topic:<id>` – e.g. [/x/kw:deathtouch/kw:trample](https://mtg.slashdev.space/x/kw:deathtouch/kw:trample)
+- Every card, keyword, rule, glossary and interaction page is also available as Markdown: append `.md` to its URL – e.g. [/kw/ward.md](https://mtg.slashdev.space/kw/ward.md), [/card/questing-beast.md](https://mtg.slashdev.space/card/questing-beast.md), [/x/kw:deathtouch/kw:trample.md](https://mtg.slashdev.space/x/kw:deathtouch/kw:trample.md)
+- [The whole rulebook by chapter](https://mtg.slashdev.space/rules), [all keywords](https://mtg.slashdev.space/keywords), [rules topics](https://mtg.slashdev.space/topics)
+
+## Tools for agents in the browser (WebMCP)
+
+In browsers with WebMCP, every page registers these read-only tools (JSON results, official text only):
+
+- `search_rulebook(query)` – cards (any language), keywords, topics and rules text
+- `get_card(name)` – Oracle text, keywords with reminder text and rule sections, rules topics, rulings
+- `get_rule(number)` – a rule with its sub-rules
+- `get_keyword(name)` – a keyword's rules section and reminder text
+- `find_interaction(a, b)` – ranked rules that possibly matter when two cards/keywords/rules meet
+- `open_page(card | keyword | rule, with?)` – show a page to the user
+
+## Data
+
+The data behind the app is static JSON, free to read:
+
+- [Comprehensive Rules as JSON](https://mtg.slashdev.space/data/rules.json): rules by number, chapter titles, keywords with their sections, glossary
+- [Reminder text](https://mtg.slashdev.space/data/reminders.json) of every keyword in every card language
+- [Card index](https://mtg.slashdev.space/data/cards.json): every card's name, type line, mana cost and keywords
+- [Sitemap](https://mtg.slashdev.space/sitemap.xml)
+
+For full card data, prices and images use [Scryfall](https://scryfall.com/docs/api).
+
+## About
+
+- [Source code (AGPL-3.0)](https://github.com/garritfra/mtgrules)
+- Made by [Garrit Franke](https://garrit.xyz). Rulebook is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.

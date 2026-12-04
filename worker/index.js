@@ -3,7 +3,8 @@
    title, description, canonical, robots, Open Graph image (card pages: the card from Scryfall), JSON-LD
    and a small static summary with links inside <main> that the app replaces once its data has loaded. */
 import { describe, sitemap, ORIGIN } from './seo.js';
-import { cotdIndex } from '../app/src/lib/cotd.js';   // the same card of the day as the app
+import { cotdIndex } from '../app/src/lib/cotd.js';
+import { pageMarkdown } from './markdown.js';   // the same card of the day as the app
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 class Set_ { constructor(fn) { this.fn = fn; } element(e) { this.fn(e); } }
@@ -73,10 +74,20 @@ async function pickCardOfDay(env, url, ctx, day) {
   } catch (e) { return null; }
 }
 
+/* /skill.md: llms.txt as an agent skill (frontmatter + the same text), listed in /.well-known/ard.json */
+async function agentSkill(env, url) {
+  const r = await env.ASSETS.fetch(new Request(url.origin + '/llms.txt'));
+  if (!r.ok) return new Response('not found', { status: 404 });
+  const head = '---\nname: rulebook\ndescription: Look up the official Magic: The Gathering Comprehensive Rules for any card, keyword or rule number on mtg.slashdev.space, and the rules that possibly matter when two cards or keywords meet. Use for MTG rules questions; official text only.\n---\n\n';
+  return new Response(head + await r.text(), { headers: { 'content-type': 'text/markdown; charset=utf-8', 'cache-control': 'public, max-age=3600', 'access-control-allow-origin': '*' } });
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === '/sitemap.xml') return sitemap(env, url);
+    if (url.pathname === '/skill.md') return agentSkill(env, url);
+    if (/^\/(card|kw|rule|gl|topic|x)\/.+\.md$/.test(url.pathname)) return pageMarkdown(env, url, ctx);
     if (url.pathname.startsWith('/og/card/')) return cardShareImage(url, env, ctx);
     if (req.method !== 'GET' && req.method !== 'HEAD') return env.ASSETS.fetch(req);
     let m = null;

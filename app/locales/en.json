@@ -235,5 +235,20 @@
  "d.copy": "Copy list",
  "d.copied": "Decklist copied",
  "d.copyFail": "Couldn’t copy – your browser blocked the clipboard",
- "c.edhrecHint": "Commander decks that play it, synergies"
+ "c.edhrecHint": "Commander decks that play it, synergies",
+ "copy.btn": "Copy",
+ "copy.more": "More ways to use this page with AI",
+ "copy.page": "Copy page",
+ "copy.pageSub": "As Markdown, to paste into an AI chat",
+ "copy.view": "View as Markdown",
+ "copy.viewSub": "This page as plain text",
+ "copy.gpt": "Open in ChatGPT",
+ "copy.gptSub": "Ask ChatGPT about this page",
+ "copy.claude": "Open in Claude",
+ "copy.claudeSub": "Ask Claude about this page",
+ "copy.agents": "For AI agents",
+ "copy.agentsSub": "llms.txt: links, tools and data",
+ "copy.done": "Page copied as Markdown",
+ "copy.fail": "Couldn’t copy the page",
+ "copy.prompt": "Read {url} – official Magic: The Gathering rules text – and answer my questions about it. Stick to the rules quoted there."
 }

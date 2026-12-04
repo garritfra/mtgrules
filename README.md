@@ -48,6 +48,14 @@ that are possibly relevant to their interaction. Every keyword, glossary term an
 Rulebook never explains anything in its own words. It shows only official text – the Comprehensive Rules,
 Oracle text, printed reminder text and rulings – and never claims an outcome. Rankings are pointers, not rulings.
 
+## For AI agents
+
+Rulebook is built to be used by AI agents too ([Lighthouse "Agentic Browsing"](https://developer.chrome.com/docs/lighthouse/agentic-browsing/scoring): all checks pass):
+
+- [`/llms.txt`](https://mtg.slashdev.space/llms.txt) – what the site is, its URL scheme and data files; also served as an agent skill at `/skill.md`
+- [`/.well-known/ard.json`](https://mtg.slashdev.space/.well-known/ard.json) – Agentic Resource Discovery manifest
+- **WebMCP tools** (`app/src/agent.js`) in browsers that support [WebMCP](https://developer.chrome.com/docs/ai/webmcp): `search_rulebook`, `get_card`, `get_rule`, `get_keyword`, `find_interaction` (read-only, official text as JSON) and `open_page`
+
 ## Project layout
 
 ```

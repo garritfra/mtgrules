@@ -8,13 +8,14 @@ import { go, parse, route as current } from '../router.js';
 import { ui } from '../state.js';
 import { scheduleRender, renderKeep } from '../render.js';
 import { xHref } from '../links.js';
-import { thing, cName, topicSearch, kwSearch } from '../model.js';
+import { thing, cName, topicSearch, kwSearch, whyText } from '../model.js';
 import { pushRecent, recentLabel } from '../recent.js';
 import { loadCard, needRulings, getRulings } from '../scryfall.js';
 import { sym, ruleHTML, rulingHTML, rulingsFoot } from '../ui/html.js';
 import * as C from '../lib/concepts.js';
 import { interact, section, subtree, parentOf } from '../lib/rules.js';
 import { searchCards } from '../lib/search.js';
+import { copyMenu } from '../ui/copymenu.js';
 
 /* ---------- the two sides ---------- */
 function sideHTML(id, which) {
@@ -24,11 +25,7 @@ function sideHTML(id, which) {
   return `<button class="side" data-act="pick" data-side="${which}"><span class="k">${th.kind}</span><b>${esc(th.label)}</b>${th.sub ? `<span class="sub side-sub">${esc(th.sub)}</span>` : ''}${chips ? `<span class="chips">${chips}</span>` : ''}</button>`;
 }
 
-/* ---------- ranked rules: reason tokens from lib/rules.js + lib/concepts.js: key \u0001 arg \u0001 arg ---------- */
-function whyText(w) {
-  const [k, a, b] = w.split('\u0001'), lab = x => x == null ? '' : esc(k[0] === 'c' && C.get(x) ? cName(x) : R.keywords[x] ? kwLabel(x) : x);
-  return t('why.' + k, { a: lab(a), b: lab(b) });
-}
+/* ---------- ranked rules (reasons: whyText in model.js) ---------- */
 /** which side a reason belongs to: 'A', 'B' or 'AB' */
 function reasonSide(w, A, B) {
   const [k, a] = w.split('\u0001');
@@ -131,7 +128,7 @@ function render(route) {
   const secs = [...new Set(A.kws.concat(B.kws))];
   if (secs.length || A.rule || B.rule) h += `<h2>${t('x.sections')}</h2>` + secs.map(k => `<details class="box"><summary>${esc(kwLabel(k))} · ${R.keywords[k].sec}</summary><div class="in">${section(R.keywords[k].sec).map(n => ruleHTML(n, { self: 'kw:' + k })).join('')}</div></details>`).join('') +
     [A.rule, B.rule].filter(Boolean).map(n => `<details class="box"><summary>${t('ruleN', { n })}</summary><div class="in">${subtree(/^\d{3}\.\d+[a-z]$/.test(n) ? parentOf(n) : n).slice(0, 60).map(x => ruleHTML(x, { focus: x === n })).join('')}</div></details>`).join('');
-  return h + `<div class="actions"><button class="btn" data-act="swap">${t('x.swap')}</button><button class="btn" data-act="share">${t('share')}</button></div>`;
+  return h + `<div class="actions"><button class="btn" data-act="swap">${t('x.swap')}</button><button class="btn" data-act="share">${t('share')}</button>${copyMenu()}</div>`;
 }
 
 export default {

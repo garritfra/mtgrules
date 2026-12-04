@@ -18,6 +18,7 @@ app/src/                       the app (bundled into app/app.js by build/bundle.
   prefs.js                     changing language / card language / theme
   scryfall.js                  card text, prints and rulings from the Scryfall API (cached)
   cotd.js, recent.js           card of the day, recently opened pages
+  agent.js                     WebMCP tools for AI agents in the browser (search, card, rule, keyword, interaction, open page)
   services/decks.js            importing decks, keeping their cards available offline
   ui/                          html.js (shared HTML blocks), popover.js (quick look), searchbox.js (header search)
   pages/                       one module per page, registered in pages/index.js

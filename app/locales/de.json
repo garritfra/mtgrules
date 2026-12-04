@@ -235,5 +235,20 @@
  "d.copy": "Liste kopieren",
  "d.copied": "Deckliste kopiert",
  "d.copyFail": "Kopieren nicht möglich – dein Browser hat die Zwischenablage blockiert",
- "c.edhrecHint": "Commander-Decks mit dieser Karte, Synergien"
+ "c.edhrecHint": "Commander-Decks mit dieser Karte, Synergien",
+ "copy.btn": "Kopieren",
+ "copy.more": "Weitere Möglichkeiten, diese Seite mit KI zu nutzen",
+ "copy.page": "Seite kopieren",
+ "copy.pageSub": "Als Markdown, zum Einfügen in einen KI-Chat",
+ "copy.view": "Als Markdown ansehen",
+ "copy.viewSub": "Diese Seite als reiner Text",
+ "copy.gpt": "In ChatGPT öffnen",
+ "copy.gptSub": "ChatGPT zu dieser Seite fragen",
+ "copy.claude": "In Claude öffnen",
+ "copy.claudeSub": "Claude zu dieser Seite fragen",
+ "copy.agents": "Für KI-Agenten",
+ "copy.agentsSub": "llms.txt: Links, Tools und Daten",
+ "copy.done": "Seite als Markdown kopiert",
+ "copy.fail": "Seite konnte nicht kopiert werden",
+ "copy.prompt": "Lies {url} – offizieller Regeltext von Magic: The Gathering – und beantworte meine Fragen dazu. Halte dich an die dort zitierten Regeln. Antworte auf Deutsch."
 }

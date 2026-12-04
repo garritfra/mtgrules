@@ -14,6 +14,7 @@ import { cardKey, cardPath, getPrint, getRulings, needRulings, loadCard, wasTrie
 import { mana, L, kwLine, conceptList, rulingHTML, rulingsFoot, notFoundHTML, decksWith, extLink } from '../ui/html.js';
 import { crName } from '../lib/rules.js';
 import { slug } from '../lib/search.js';
+import { copyMenu } from '../ui/copymenu.js';
 
 /** EDHREC's card page: the same slug as ours, of the front face (Delver of Secrets, Fire // Ice -> fire). Not for
     digital-only cards (not on EDHREC), joke cards and names that need a set suffix (not there under a plain name). */
@@ -63,7 +64,7 @@ function render(route) {
   </div></div>` +
     (kws.own.length || kws.ment.length ? `<h2>${t('keywords')}</h2><div class="list">${kws.own.map(k => kwLine(k, false)).join('')}${kws.ment.map(k => kwLine(k, true)).join('')}</div>` : '') +
     conceptList(cardConcepts(i, c), t('c.rules')) +
-    `<div class="actions"><a class="btn" href="${xHref('card:' + en)}">⇄ ${t('compare')}</a><button class="btn" data-act="share">${t('share')}</button></div>` +
+    `<div class="actions"><a class="btn" href="${xHref('card:' + en)}">⇄ ${t('compare')}</a><button class="btn" data-act="share">${t('share')}</button>${copyMenu()}</div>` +
     extLink(scry, t('c.scryfall'), t('c.scryfallHint')) +
     (edhrec(i, en) ? extLink(edhrec(i, en), 'EDHREC', t('c.edhrecHint')) : '') +
     `<h2>${t('rulings')}</h2>` + rulings + decksWith(en);

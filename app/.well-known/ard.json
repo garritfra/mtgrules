@@ -1,0 +1,47 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:mtg.slashdev.space:rulebook:skill",
+      "displayName": "Rulebook – Magic: The Gathering rules for every card",
+      "type": "text/markdown; profile=\"urn:air:agent-skills\"",
+      "url": "https://mtg.slashdev.space/skill.md",
+      "description": "How to look up the official Magic: The Gathering Comprehensive Rules for a card, keyword or rule number, and the rules that possibly matter when two cards or keywords meet: stable page URLs, in-browser WebMCP tools and the static JSON data. Official text only, no AI.",
+      "representativeQueries": [
+        "Which Magic rules apply to Questing Beast?",
+        "How do deathtouch and trample interact?",
+        "What does Comprehensive Rule 702.19b say?",
+        "Reminder text of ward in German"
+      ],
+      "capabilities": [
+        "search_rulebook",
+        "get_card",
+        "get_rule",
+        "get_keyword",
+        "find_interaction",
+        "open_page"
+      ],
+      "tags": [
+        "magic-the-gathering",
+        "mtg",
+        "rules",
+        "comprehensive-rules",
+        "cards"
+      ]
+    },
+    {
+      "identifier": "urn:air:mtg.slashdev.space:comprehensive-rules:dataset",
+      "displayName": "Magic: The Gathering Comprehensive Rules (JSON)",
+      "type": "application/json",
+      "url": "https://mtg.slashdev.space/data/rules.json",
+      "description": "The current Comprehensive Rules as JSON: every rule by number, chapter titles, keywords with their rule sections, glossary.",
+      "representativeQueries": [
+        "Magic Comprehensive Rules as JSON",
+        "MTG rules glossary data"
+      ],
+      "tags": [
+        "magic-the-gathering",
+        "dataset"
+      ]
+    }
+  ]
+}
