@@ -73,10 +73,19 @@ async function pickCardOfDay(env, url, ctx, day) {
   } catch (e) { return null; }
 }
 
+/* /skill.md: llms.txt as an agent skill (frontmatter + the same text), listed in /.well-known/ard.json */
+async function agentSkill(env, url) {
+  const r = await env.ASSETS.fetch(new Request(url.origin + '/llms.txt'));
+  if (!r.ok) return new Response('not found', { status: 404 });
+  const head = '---\nname: rulebook\ndescription: Look up the official Magic: The Gathering Comprehensive Rules for any card, keyword or rule number on mtg.slashdev.space, and the rules that possibly matter when two cards or keywords meet. Use for MTG rules questions; official text only.\n---\n\n';
+  return new Response(head + await r.text(), { headers: { 'content-type': 'text/markdown; charset=utf-8', 'cache-control': 'public, max-age=3600', 'access-control-allow-origin': '*' } });
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === '/sitemap.xml') return sitemap(env, url);
+    if (url.pathname === '/skill.md') return agentSkill(env, url);
     if (url.pathname.startsWith('/og/card/')) return cardShareImage(url, env, ctx);
     if (req.method !== 'GET' && req.method !== 'HEAD') return env.ASSETS.fetch(req);
     let m = null;

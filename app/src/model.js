@@ -3,6 +3,7 @@
 import { R, REM, IDX, ABILITY_WORDS, cardIdx, locName, rowKws, kwLabel } from './data.js';
 import { settings, cache } from './store.js';
 import { t } from './i18n.js';
+import { esc } from './util.js';
 import * as C from './lib/concepts.js';
 import { norm, searchCards } from './lib/search.js';
 
@@ -114,4 +115,11 @@ export function thing(id) {
     return { kind: t('kind.card'), label: locName(i, settings.lang), sub: IDX.cards[i][1], name: IDX.cards[i][0], own: k.own, ment: k.ment, kws: k.own.concat(k.ment).filter(x => R.keywords[x]), cx: cardConcepts(i) };
   }
   return null;
+}
+
+/** a ranked rule's reason token from lib/rules.js / lib/concepts.js (key \u0001 arg \u0001 arg) as text; HTML-escaped unless plain */
+export function whyText(w, plain) {
+  const [k, a, b] = w.split('\u0001'), e = plain ? x => x : esc;
+  const lab = x => x == null ? '' : e(k[0] === 'c' && C.get(x) ? cName(x) : R.keywords[x] ? kwLabel(x) : x);
+  return t('why.' + k, { a: lab(a), b: lab(b) });
 }

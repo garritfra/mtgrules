@@ -15,6 +15,9 @@ export let POPULAR = [];        // keywords for the home page
 export let IDX = null;          // card index: cards [[name, type, mana, kwIdx, mentionIdx, joke]], kw, slugs, n, loc, raw, cx
 export let ABILITY_WORDS = [];
 
+let rulesLoaded; const rulesP = new Promise(ok => { rulesLoaded = ok; });
+/** resolves once loadRules() is done (for code that may run before start-up finished, e.g. agent tools) */
+export const whenRules = () => rulesP;
 /** rules, reminder texts, symbols, concepts, popular keywords – everything that doesn't list cards */
 export async function loadRules() {
   const [rules, rem, syms, conc, pop] = await Promise.all([loadJSON('data/rules.json'), loadJSON('data/reminders.json').catch(() => ({})),
@@ -24,6 +27,7 @@ export async function loadRules() {
   const extra = {}, extraLangs = {};      // localized keyword names link too, but only in text of their language
   Object.keys(REM).forEach(k => Object.keys(REM[k]).forEach(l => { const n = (REM[k][l].name || '').toLowerCase(); if (n) { extra[n] = k; (extraLangs[n] = extraLangs[n] || {})[l] = 1; } }));
   buildLinker(extra, extraLangs);
+  rulesLoaded();
 }
 
 /** ability word names from rule 207.2c (lower case) – known before the card index is there */

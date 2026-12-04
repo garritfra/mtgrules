@@ -14,6 +14,7 @@ import { closePop } from './ui/popover.js';
 import { onCotdUpdate } from './cotd.js';
 import { onDeckProgress, syncAll } from './services/decks.js';
 import { decks } from './store.js';
+import { registerAgentTools } from './agent.js';
 
 applyTheme(prefs.theme);
 setNavigateHandler(({ same, scrollTop } = {}) => {
@@ -41,6 +42,7 @@ function registerServiceWorker() {
 (async function start() {
   { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'data/symbols.css'; document.head.appendChild(l); }   // mana symbols: not render-blocking
   startRouter(); initEvents(); initSearchBox();
+  registerAgentTools();                                  // WebMCP tools for AI agents (no-op without browser support)
   safeRender();
   registerServiceWorker();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();

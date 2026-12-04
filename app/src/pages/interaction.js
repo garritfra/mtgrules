@@ -8,7 +8,7 @@ import { go, parse, route as current } from '../router.js';
 import { ui } from '../state.js';
 import { scheduleRender, renderKeep } from '../render.js';
 import { xHref } from '../links.js';
-import { thing, cName, topicSearch, kwSearch } from '../model.js';
+import { thing, cName, topicSearch, kwSearch, whyText } from '../model.js';
 import { pushRecent, recentLabel } from '../recent.js';
 import { loadCard, needRulings, getRulings } from '../scryfall.js';
 import { sym, ruleHTML, rulingHTML, rulingsFoot } from '../ui/html.js';
@@ -24,11 +24,7 @@ function sideHTML(id, which) {
   return `<button class="side" data-act="pick" data-side="${which}"><span class="k">${th.kind}</span><b>${esc(th.label)}</b>${th.sub ? `<span class="sub side-sub">${esc(th.sub)}</span>` : ''}${chips ? `<span class="chips">${chips}</span>` : ''}</button>`;
 }
 
-/* ---------- ranked rules: reason tokens from lib/rules.js + lib/concepts.js: key \u0001 arg \u0001 arg ---------- */
-function whyText(w) {
-  const [k, a, b] = w.split('\u0001'), lab = x => x == null ? '' : esc(k[0] === 'c' && C.get(x) ? cName(x) : R.keywords[x] ? kwLabel(x) : x);
-  return t('why.' + k, { a: lab(a), b: lab(b) });
-}
+/* ---------- ranked rules (reasons: whyText in model.js) ---------- */
 /** which side a reason belongs to: 'A', 'B' or 'AB' */
 function reasonSide(w, A, B) {
   const [k, a] = w.split('\u0001');
