@@ -1,5 +1,5 @@
 /* Rulebook service worker: shell + core data offline, extra languages and card images cached on first use */
-const V = 'rb-7030912640';
+const V = 'rb-9c549d11a8';
 const SHELL = [
   './',
   'index.html',
