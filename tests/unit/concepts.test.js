@@ -23,6 +23,8 @@ const EXPECT = {
   'Llanowar Elves': [['creature', 'mana', 'tap', 'activated'], ['generic']],
   'Doubling Season': [['enchantment', 'replacement', 'token', 'counters'], []],
   'Thassa, Deep-Dwelling': [['creature', 'legendary', 'triggered', 'exile'], []],
+  'Merfolk Secretkeeper // Venture Deeper': [['creature', 'sorcery', 'adventure'], ['omen']],
+  'Bonecrusher Giant // Stomp': [['adventure'], []],
 };
 for (const [name, [inc, exc]] of Object.entries(EXPECT)) {
   test(`concepts of ${name}`, () => {
@@ -44,4 +46,7 @@ test('card × card: the deciding rules surface in the top 5', () => {
 test('detect() for cards fetched from Scryfall matches the precomputed index', () => {
   const got = C.detect('{T}: Add {C}{C}.', 'Artifact', '{1}');
   for (const id of ['artifact', 'mana', 'colorless', 'tap', 'activated']) assert.ok(got.includes(id), id);
+  // two-part frames are named in the type line: Adventure (716), Omen (721)
+  assert.ok(C.detect('', 'Creature — Dragon // Sorcery — Omen', '{5}{R} // {1}{R}').includes('omen'));
+  assert.ok(C.detect('', 'Creature — Human Knight // Instant — Adventure', '').includes('adventure'));
 });

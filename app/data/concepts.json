@@ -206,6 +206,36 @@
    "t": "\\bcase\\b"
   },
   {
+   "id": "adventure",
+   "g": "type",
+   "name": {
+    "en": "Adventures",
+    "de": "Abenteuer"
+   },
+   "rules": [
+    "716.3",
+    "716.3d",
+    "716.4",
+    "716"
+   ],
+   "t": "\\badventure\\b"
+  },
+  {
+   "id": "omen",
+   "g": "type",
+   "name": {
+    "en": "Omens",
+    "de": "Omen"
+   },
+   "rules": [
+    "721.3",
+    "721.3d",
+    "721.4",
+    "721"
+   ],
+   "t": "\\bomen\\b"
+  },
+  {
    "id": "legendary",
    "g": "type",
    "name": {
