@@ -1,5 +1,6 @@
 /* Interaction: two things (keywords, cards, rules, topics) and the rules that possibly connect them, ranked and
-   grouped by section; filters by side and source; rulings of the cards that mention the other side. */
+   grouped by section; filters by side and source. Two cards also get: both texts, the official rulings that speak to
+   both (matched by wording, lib/rulematch.js) and what only one of them has. Quality is measured in tests/eval/compare.mjs. */
 import { $, $$, esc } from '../util.js';
 import { t } from '../i18n.js';
 import { settings, cache, recent } from '../store.js';
@@ -7,15 +8,75 @@ import { R, IDX, locName, kwName, kwLabel } from '../data.js';
 import { go, parse, route as current } from '../router.js';
 import { ui } from '../state.js';
 import { scheduleRender, renderKeep } from '../render.js';
-import { xHref } from '../links.js';
+import { xHref, kwHref, topicHref, cardHref } from '../links.js';
 import { thing, cName, topicSearch, kwSearch, whyText } from '../model.js';
 import { pushRecent, recentLabel } from '../recent.js';
 import { loadCard, needRulings, getRulings } from '../scryfall.js';
-import { sym, ruleHTML, rulingHTML, rulingsFoot } from '../ui/html.js';
+import { sym, L, ruleHTML, rulingHTML, rulingsFoot } from '../ui/html.js';
+import { matchRulings, weights, spans } from '../lib/rulematch.js';
+import { rankCards } from '../lib/xrank.js';
 import * as C from '../lib/concepts.js';
 import { interact, section, subtree, parentOf } from '../lib/rules.js';
 import { searchCards } from '../lib/search.js';
 import { copyMenu } from '../ui/copymenu.js';
+
+/* ---------- card × card: phrase weights from the Comprehensive Rules (computed once, ~0.3 s – after the first paint) ---------- */
+let W = null, WR = null, wPending = false;
+function weightsReady() {
+  if (W && WR === R) return true;
+  if (!wPending) {
+    wPending = true;
+    setTimeout(() => { WR = R; W = weights(Object.values(R.rules).concat(Object.values(R.glossary))); wPending = false; if (current.p === 'x') scheduleRender(); }, 30);
+  }
+  return false;
+}
+const oracleOf = c => c.faces.map(f => f.oracle).join('\n');
+const shortName = n => n.split(' // ')[0].split(',')[0];
+/** a ruling with the matched wording marked */
+function markedRuling(r, who, hits, names) {
+  const sp = spans(r.t, hits);
+  names.forEach(n => { let i = r.t.indexOf(n); while (i >= 0) { sp.push([i, i + n.length]); i = r.t.indexOf(n, i + n.length); } });
+  sp.sort((a, b) => a[0] - b[0]);
+  let h = '', at = 0;
+  sp.forEach(([a, b]) => { if (a < at) return; h += L(r.t.slice(at, a)) + `<mark>${esc(r.t.slice(a, b))}</mark>`; at = b; });
+  h += L(r.t.slice(at));
+  const off = r.s !== 'scryfall';
+  return `<div class="ruling"><small>${esc(who)} · ${esc(r.d)} · <span class="src${off ? '' : ' sf'}">${off ? t('rul.wotc') : t('rul.scryfall')}</span></small><span lang="en">${h}</span></div>`;
+}
+/** both cards' rulings: the ones that use the other card's wording (or name it) first, then the rest */
+function cardRulings(A, B, ca, cb) {
+  if (!ca.rulings || !cb.rulings) return `<h2>${t('x.rulings')}</h2><p class="hint"><span class="spin"></span>${t('loading')}</p>`;
+  const rows = [];
+  [[A, ca, B, cb], [B, cb, A, ca]].forEach(([X, cx, Y, cy]) => {
+    const sc = matchRulings(cx.rulings, { oracle: oracleOf(cy), name: Y.name }, { oracle: oracleOf(cx), name: X.name }, W, { all: true });
+    const by = new Map(sc.map(m => [m.i, m]));
+    cx.rulings.forEach((r, i) => {
+      const m = by.get(i) || { s: 0, hits: [], match: false }, named = r.t.includes(shortName(Y.name));
+      rows.push({ r, who: X.label, s: m.s + (named ? 100 : 0), match: m.match || named, hits: m.hits, names: named ? [shortName(Y.name)] : [] });
+    });
+  });
+  rows.sort((x, y) => y.s - x.s);
+  const seen = new Map();                 // the same ruling on both cards (Humility / Opalescence): once, with both names
+  const uniq = rows.filter(x => { const o = seen.get(x.r.t); if (o) { if (!o.who.includes(x.who)) o.who += ', ' + x.who; return false; } seen.set(x.r.t, x); return true; });
+  const hit = uniq.filter(x => x.match), rest = uniq.filter(x => !x.match);
+  let h = `<h2>${t('x.rulings')}</h2>`;
+  h += hit.length ? `<div class="list rulings">${hit.map(x => markedRuling(x.r, x.who, x.hits, x.names)).join('')}</div><p class="note">${t('x.rulingsWhy')}</p>`
+    : `<p class="hint">${t('x.rulingsNone')}</p>`;
+  if (rest.length) h += `<details class="box"><summary>${t('x.rulingsAll', { n: rest.length })}</summary><div class="list rulings in">${rest.map(x => rulingHTML(x.r, x.who)).join('')}</div></details>`;
+  return h + rulingsFoot();
+}
+/** what only one of the two cards has: keywords and rules topics */
+function differences(A, B) {
+  const kw = x => new Set((x.own || []).concat(x.ment || []).filter(k => R.keywords[k])), tp = x => new Set((x.cx || []).filter(c => { const cc = C.get(c); return cc && cc.g !== 'type' && !cc.common; }));
+  const chipsK = ks => ks.map(k => `<a class="chip sm" href="${kwHref(k)}">${esc(kwLabel(k))}</a>`).join(''), chipsT = ts => ts.map(c => `<a class="chip sm m" href="${topicHref(c)}">${esc(cName(c))}</a>`).join('');
+  const ka = kw(A), kb = kw(B), ta = tp(A), tb = tp(B);
+  const row = (label, ks, ts) => ks.length || ts.length ? `<div class="drow"><span class="k">${label}</span><span class="chips">${chipsK(ks)}${chipsT(ts)}</span></div>` : '';
+  const h = row(t('x.onlyIn', { x: esc(A.label) }), [...ka].filter(k => !kb.has(k)), [...ta].filter(c => !tb.has(c))) +
+    row(t('x.onlyIn', { x: esc(B.label) }), [...kb].filter(k => !ka.has(k)), [...tb].filter(c => !ta.has(c))) +
+    row(t('x.bothHave'), [...ka].filter(k => kb.has(k)), [...ta].filter(c => tb.has(c)));
+  return h ? `<h2>${t('x.diff')}</h2><div class="box diff">${h}</div>` : '';
+}
+const cardTexts = (A, B, ca, cb) => `<div class="xcards">${[[A, ca], [B, cb]].map(([X, c]) => `<div class="xcard"><a class="xn" href="${cardHref(X.name)}">${esc(X.label)}</a><div class="ctext" lang="en">${c.faces.map(f => `<span class="tl">${esc(f.type || '')}</span>${L(f.oracle, { once: false })}`).join('<hr>')}</div></div>`).join('')}</div>`;
 
 /* ---------- the two sides ---------- */
 function sideHTML(id, which) {
@@ -113,7 +174,11 @@ function render(route) {
   const A = thing(a), B = thing(b);
   pushRecent(xHref(a, b));
   [A, B].forEach(th => { if (th.name && !cache[th.name.toLowerCase()]) loadCard(th.name).then(ok => ok && current.p === 'x' && scheduleRender()); });
-  const ranked = C.merge(interact(A, B), C.rank(A, B, R.rules)).slice(0, 30);
+  const ca = A.name && cache[A.name.toLowerCase()], cb = B.name && cache[B.name.toLowerCase()], cards = !!(ca && cb && A.name && B.name);
+  const ready = cards && weightsReady();
+  if (cards) h += cardTexts(A, B, ca, cb) + (ready ? cardRulings(A, B, ca, cb) : `<h2>${t('x.rulings')}</h2><p class="hint"><span class="spin"></span>${t('loading')}</p>`) + differences(A, B);
+  else if (A.name && B.name) h += `<p class="hint"><span class="spin"></span>${t('loading')}</p>`;
+  const ranked = (ready ? rankCards(Object.assign({}, A, { oracle: oracleOf(ca) }), Object.assign({}, B, { oracle: oracleOf(cb) }), W) : C.merge(interact(A, B), C.rank(A, B, R.rules))).slice(0, 30);
   h += ranked.length ? rankedHTML(ranked, A, B) : `<p class="hint">${t('x.none')}</p>`;
   // rulings that mention the other side
   const rul = [];
@@ -122,7 +187,7 @@ function render(route) {
     if (needRulings(c)) getRulings(c).then(ch => ch && current.p === 'x' && scheduleRender());
     if (!c.rulings) return;
     const terms = (y.kws || []).concat(y.aw ? [y.aw] : []).map(k => k.toLowerCase()).concat(y.name ? [y.name.toLowerCase()] : []).concat(y.rule ? [y.rule] : []);
-    c.rulings.filter(r => terms.some(tt => r.t.toLowerCase().includes(tt))).forEach(r => rul.push([x.label, r]));
+    if (!cards) c.rulings.filter(r => terms.some(tt => r.t.toLowerCase().includes(tt))).forEach(r => rul.push([x.label, r]));
   });
   if (rul.length) h += `<h2>${t('rulings')}</h2><div class="list rulings">${rul.map(([who, r]) => rulingHTML(r, who)).join('')}</div>${rulingsFoot()}`;
   const secs = [...new Set(A.kws.concat(B.kws))];

@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "build": "node build/bundle.mjs && node build/sw_version.js --write",
     "check": "node build/sw_version.js && npm run lint && npm test",
-    "serve": "node tests/serve.mjs"
+    "serve": "node tests/serve.mjs",
+    "eval": "node tests/eval/compare.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

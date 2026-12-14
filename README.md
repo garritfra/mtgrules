@@ -32,7 +32,8 @@ that are possibly relevant to their interaction. Every keyword, glossary term an
 - **Cards in 11 languages.** Search card names in any language, flip a card between its printed translation and the binding Oracle text.
 - **Keywords with official reminder text** in up to 10 languages, harvested from printed cards.
 - **The full Comprehensive Rules and glossary**, readable chapter by chapter, linked throughout.
-- **Interactions:** card × card, card × keyword, keyword × rule or topic, ranked with the reason for each rule.
+- **Interactions:** card × card, card × keyword, keyword × rule or topic, ranked with the reason for each rule. Two cards
+  side by side get the official rulings that speak to both first, with the matching wording marked – measured, not guessed: `npm run eval`.
 - **Topics:** mana, costs, ability types, actions, card types, Commander – rules grouped by what cards do.
 - **Similar cards:** on a card, one tap loads [EDHREC](https://edhrec.com)'s list of cards Commander players see as alternatives; kept for offline use.
 - **Similar cards:** on a card, one tap loads [EDHREC](https://edhrec.com)'s list of cards Commander players see as alternatives; kept for offline use.
