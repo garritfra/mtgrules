@@ -1,0 +1,9 @@
+{
+ "request": "GET https://api.scryfall.com/cards/7673784e-db4b-43a1-8d55-1bb9fc1e284f/rulings",
+ "status": 200,
+ "body": {
+  "object": "list",
+  "has_more": false,
+  "data": []
+ }
+}

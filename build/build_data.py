@@ -133,7 +133,7 @@ with gzip.open(SRC, 'rt', encoding='utf-8') as f:
                               'k': own, 'g': mentions(text_of(c, 'oracle_text'), own),
                               'x': concepts_of(text_of(c, 'oracle_text'), c.get('type_line') or ' // '.join(fc.get('type_line', '') for fc in faces),
                                                c.get('mana_cost') if c.get('mana_cost') is not None else ' // '.join(fc.get('mana_cost', '') for fc in faces)),
-                              'f': 1 if c.get('set_type') == 'funny' else 0}
+                              'f': 1 if c.get('set_type') == 'funny' else 0, 'r': c.get('edhrec_rank')}
         elif lang in LANGS:
             pn = ' // '.join(fc.get('printed_name') or fc.get('name') for fc in c['card_faces']) if c.get('card_faces') and all(fc.get('printed_name') for fc in c['card_faces']) else c.get('printed_name')
             if pn: names[oid][lang][pn] += 1
@@ -209,7 +209,12 @@ for base, idxs in groups.items():
         slug_x[i] = '-'.join(x for x in (base, st, slug(cn)) if x)
 assert len(set(slug_x.values())) == len(slug_x), 'duplicate suffixed slugs'
 cx = [cards[oid]['x'] for oid in order]
-json.dump({'langs': LANGS, 'kw': kw_list, 'cards': rows, 'slugs': slug_x, 'cx': cx, 'digital': digital}, open(os.path.join(OUT, 'cards.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+# search ranking: EDHREC popularity as one base-36 digit per card (8·log10(rank): '0' = most played … 'z' = unranked),
+# a tie-breaker between equally good name matches
+import math
+def pop_tier(r): return '0123456789abcdefghijklmnopqrstuvwxyz'[min(35, int(8 * math.log10(r)))] if r else 'z'
+pop = ''.join(pop_tier(cards[oid].get('r')) for oid in order)
+json.dump({'langs': LANGS, 'kw': kw_list, 'cards': rows, 'slugs': slug_x, 'cx': cx, 'digital': digital, 'pop': pop}, open(os.path.join(OUT, 'cards.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 for lang in LANGS:   # names per language, aligned with cards.json (0 = same as English / not printed)
     json.dump(per_lang[lang], open(os.path.join(OUT, f'names-{lang}.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 

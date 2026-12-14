@@ -5,7 +5,8 @@
 import { $, $$, esc } from '../util.js';
 import { t } from '../i18n.js';
 import { settings, cache, recent } from '../store.js';
-import { R, IDX, locName, kwName, kwLabel } from '../data.js';
+import { R, IDX, locName, kwName, kwLabel, cardIdx } from '../data.js';
+import { thumbHTML, watchThumbs } from '../thumbs.js';
 import { go, parse, route as current } from '../router.js';
 import { ui } from '../state.js';
 import { scheduleRender, renderKeep } from '../render.js';
@@ -112,8 +113,8 @@ function sideHTML(id, which) {
   const th = thing(id);
   if (!th) return `<button class="side empty" data-act="pick" data-side="${which}">${t('x.pick')}</button>`;
   if (th.name) {                          // a card: thumbnail + name; the big images follow below
-    const c = cache[th.name.toLowerCase()], sm = c && c.faces[0].sm;
-    return `<button class="side cside" data-act="pick" data-side="${which}">${sm ? `<img class="thumb" src="${esc(sm)}" alt="">` : '<span class="thumb" aria-hidden="true"></span>'}<span class="st"><span class="k">${th.kind}</span><b>${esc(th.label)}</b></span></button>`;
+    const i = cardIdx(th.name), c = cache[th.name.toLowerCase()], sm = c && c.faces[0].sm;
+    return `<button class="side cside" data-act="pick" data-side="${which}">${sm ? `<img class="thumb" src="${esc(sm)}" alt="">` : i != null ? thumbHTML(i) : '<span class="thumb" aria-hidden="true"></span>'}<span class="st"><span class="k">${th.kind}</span><b>${esc(th.label)}</b></span></button>`;
   }
   const chips = th.own ? th.own.map(k => `<span class="chip sm">${esc(kwLabel(k))}</span>`).concat(th.ment.map(k => `<span class="chip sm m">${esc(kwLabel(k))}</span>`)).join('') : '';
   return `<button class="side" data-act="pick" data-side="${which}"><span class="k">${th.kind}</span><b>${esc(th.label)}</b>${th.sub ? `<span class="sub side-sub">${esc(th.sub)}</span>` : ''}${chips ? `<span class="chips">${chips}</span>` : ''}</button>`;
@@ -177,7 +178,8 @@ function applyFilter() {
 
 /* ---------- picking a side ---------- */
 const pickingSide = route => route.pick || (!route.a ? 'a' : 'b');
-const pickItem = (id, title, sub) => `<button class="item" data-pickid="${esc(id)}"><span class="main"><span class="t">${esc(title)}</span><span class="s">${esc(sub || '')}</span></span></button>`;
+const pickItem = (id, title, sub) => { const i = /^card:/.test(id) ? cardIdx(id.slice(5)) : null;
+  return `<button class="item" data-pickid="${esc(id)}">${i != null ? thumbHTML(i) : ''}<span class="main"><span class="t">${esc(title)}</span><span class="s">${esc(sub || '')}</span></span></button>`; };
 function pickResults(route, q) {
   const other = pickingSide(route) === 'a' ? route.b : route.a, skip = id => other && id === other;
   if (!q || !q.trim()) {
@@ -192,7 +194,7 @@ function pickResults(route, q) {
   if (/^\d{3}(\.\d+[a-z]?)?$/.test(s) && R.rules[s]) list('', [['rule:' + s, t('ruleN', { n: s }), R.rules[s].slice(0, 90)]]);
   list(t('s.topics'), topicSearch(q, 4).map(c => ['topic:' + c.id, cName(c.id), c.rules.slice(0, 3).join(' · ')]));
   list(t('keywords'), kwSearch(q, 6).map(x => ['kw:' + x.k, x.k, kwName(x.k, x.via !== 'en' ? x.via : settings.lang) || '']));
-  list(t('cards'), searchCards(IDX, q, 10).map(x => ['card:' + IDX.cards[x.i][0], x.lang !== 'en' ? x.name : locName(x.i, settings.lang), IDX.cards[x.i][0] + ' · ' + IDX.cards[x.i][1]]));
+  list(t('cards'), searchCards(IDX, q, 10).map(x => { const ttl = x.lang !== 'en' ? x.name : locName(x.i, settings.lang); return ['card:' + IDX.cards[x.i][0], ttl, (ttl !== IDX.cards[x.i][0] ? IDX.cards[x.i][0] + ' · ' : '') + IDX.cards[x.i][1]]; }));
   return h || `<p class="hint">${t('s.noneShort')}</p>`;
 }
 
@@ -254,6 +256,6 @@ export default {
   },
   onInput(e, route) {
     if (e.target.id === 'xq') applyFilter();
-    if (e.target.id === 'pickq') { ui.sel = -1; route.pq = e.target.value; $('#pickres').innerHTML = pickResults(route, e.target.value); }
+    if (e.target.id === 'pickq') { ui.sel = -1; route.pq = e.target.value; $('#pickres').innerHTML = pickResults(route, e.target.value); watchThumbs(); }
   },
 };

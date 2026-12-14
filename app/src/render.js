@@ -52,11 +52,27 @@ export function renderKeep() {
   watchThumbs();
 }
 
+/* home: the header floats transparent over the hero; past it, it becomes the normal header (else the language
+   button hovers over the page content) */
+function watchHero() {
+  let past = null;
+  const upd = force => {
+    const hero = document.body.classList.contains('home') && document.querySelector('#view .hero');
+    const p = !!hero && window.scrollY > hero.offsetHeight - document.getElementById('bar').offsetHeight;
+    if (p === past && !force) return; past = p;
+    document.body.classList.toggle('past-hero', p);
+    document.getElementById('bar').classList.toggle('theme-dark', !!hero && !p);
+  };
+  window.addEventListener('scroll', upd, { passive: true });
+  return upd;
+}
+const heroScroll = watchHero();
+
 export function render() {
   updateRoute(KEEP || (KEEP = [...new Set(Object.values(PAGES).flatMap(p => p.keep || []))]));
   $('#back').hidden = route.p === 'home';
   document.body.classList.toggle('home', route.p === 'home');
-  $('#bar').classList.toggle('theme-dark', route.p === 'home');      // the header floats over the (always dark) hero
+  heroScroll(true);                                                   // home: transparent header over the (always dark) hero
   if (!localeLoaded()) { if (!$('#view .ssr')) $('#view').innerHTML = '<p class="empty"><span class="spin"></span></p>'; return; }
   chrome();
   $('#crumb').textContent = CRUMB[route.p] ? t(CRUMB[route.p]) : '';
@@ -75,6 +91,7 @@ export function render() {
   if (can && can !== here()) history.replaceState(null, '', can);
   const page = currentPage();
   $('#view').innerHTML = page.render(route) + pageFoot();
+  heroScroll(true);
   document.documentElement.style.setProperty('--bar-h', $('#bar').offsetHeight + 'px');
   if (page.after) page.after(route);
   watchThumbs();                                             // card rows: thumbnails as they scroll into view

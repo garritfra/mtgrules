@@ -1,0 +1,1620 @@
+{
+ "request": "POST https://api.scryfall.com/cards/collection",
+ "post": "{\"identifiers\":[{\"name\":\"Aboleth Spawn\"},{\"name\":\"Abuelo, Ancestral Echo\"},{\"name\":\"Adrix and Nev, Twincasters\"},{\"name\":\"Aegis Sculptor\"},{\"name\":\"Albiorix, Goose Tyrant // Wild Goose Chase\"},{\"name\":\"Alpharael, Stonechosen\"},{\"name\":\"Amalia Benavides Aguirre\"},{\"name\":\"Ambling Stormshell\"},{\"name\":\"Ancient Adamantoise\"},{\"name\":\"Ancient Imperiosaur\"},{\"name\":\"Archive Dragon\"},{\"name\":\"Archmage of Echoes\"}]}",
+ "status": 200,
+ "body": {
+  "object": "list",
+  "not_found": [
+   {
+    "name": "Albiorix, Goose Tyrant // Wild Goose Chase"
+   }
+  ],
+  "data": [
+   {
+    "object": "card",
+    "id": "51889b3f-082a-40e9-8be7-11f8c1a7a9a8",
+    "oracle_id": "d6ae77b3-59e7-475c-800c-930a5cb2e0ca",
+    "multiverse_ids": [
+     567227
+    ],
+    "resource_id": "E1B70B793F2041B8AC32D7096A98886476B83DE2AD39DA0F3771C7EF6359CC33",
+    "mtgo_id": 101420,
+    "tcgplayer_id": 273875,
+    "cardmarket_id": 661288,
+    "name": "Aboleth Spawn",
+    "lang": "en",
+    "released_at": "2022-06-10",
+    "uri": "https://api.scryfall.com/cards/51889b3f-082a-40e9-8be7-11f8c1a7a9a8",
+    "scryfall_uri": "https://scryfall.com/card/clb/662/aboleth-spawn?utm_source=api",
+    "layout": "normal",
+    "highres_image": true,
+    "image_status": "highres_scan",
+    "image_updated_at": "2026-07-13T06:01:49Z",
+    "image_uris": {
+     "small": "https://cards.scryfall.io/small/front/5/1/51889b3f-082a-40e9-8be7-11f8c1a7a9a8.jpg?1783922509",
+     "normal": "https://cards.scryfall.io/normal/front/5/1/51889b3f-082a-40e9-8be7-11f8c1a7a9a8.jpg?1783922509",
+     "large": "https://cards.scryfall.io/large/front/5/1/51889b3f-082a-40e9-8be7-11f8c1a7a9a8.jpg?1783922509",
+     "png": "https://cards.scryfall.io/png/front/5/1/51889b3f-082a-40e9-8be7-11f8c1a7a9a8.png?1783922509",
+     "art_crop": "https://cards.scryfall.io/art_crop/front/5/1/51889b3f-082a-40e9-8be7-11f8c1a7a9a8.jpg?1783922509",
+     "border_crop": "https://cards.scryfall.io/border_crop/front/5/1/51889b3f-082a-40e9-8be7-11f8c1a7a9a8.jpg?1783922509",
+     "thumb": "https://cards.scryfall.io/thumb/front/5/1/51889b3f-082a-40e9-8be7-11f8c1a7a9a8.webp?1783922509",
+     "grid": "https://cards.scryfall.io/grid/front/5/1/51889b3f-082a-40e9-8be7-11f8c1a7a9a8.webp?1783922509",
+     "display": "https://cards.scryfall.io/display/front/5/1/51889b3f-082a-40e9-8be7-11f8c1a7a9a8.webp?1783922509",
+     "art": "https://cards.scryfall.io/art/front/5/1/51889b3f-082a-40e9-8be7-11f8c1a7a9a8.webp?1783922509",
+     "crop": "https://cards.scryfall.io/crop/front/5/1/51889b3f-082a-40e9-8be7-11f8c1a7a9a8.webp?1783922509",
+     "jpeg": "https://cards.scryfall.io/normal/front/5/1/51889b3f-082a-40e9-8be7-11f8c1a7a9a8.jpg?1783922509"
+    },
+    "mana_cost": "{2}{U}",
+    "cmc": 3,
+    "type_line": "Creature — Fish Horror",
+    "oracle_text": "Flash\nWard {2}\nProbing Telepathy — Whenever a creature entering under an opponent's control causes a triggered ability of that creature to trigger, you may copy that ability. You may choose new targets for the copy.",
+    "power": "2",
+    "toughness": "3",
+    "colors": [
+     "U"
+    ],
+    "color_identity": [
+     "U"
+    ],
+    "keywords": [
+     "Probing Telepathy",
+     "Ward",
+     "Flash"
+    ],
+    "legalities": {
+     "standard": "not_legal",
+     "future": "not_legal",
+     "historic": "not_legal",
+     "timeless": "not_legal",
+     "gladiator": "not_legal",
+     "pioneer": "not_legal",
+     "modern": "not_legal",
+     "legacy": "legal",
+     "pauper": "not_legal",
+     "vintage": "legal",
+     "penny": "not_legal",
+     "commander": "legal",
+     "oathbreaker": "legal",
+     "standardbrawl": "not_legal",
+     "brawl": "not_legal",
+     "competitivebrawl": "not_legal",
+     "alchemy": "not_legal",
+     "paupercommander": "not_legal",
+     "duel": "legal",
+     "oldschool": "not_legal",
+     "premodern": "not_legal",
+     "predh": "not_legal",
+     "tlr": "legal"
+    },
+    "games": [
+     "paper",
+     "mtgo"
+    ],
+    "reserved": false,
+    "game_changer": false,
+    "foil": false,
+    "nonfoil": true,
+    "finishes": [
+     "nonfoil"
+    ],
+    "oversized": false,
+    "promo": false,
+    "reprint": false,
+    "variation": false,
+    "set_id": "5e4c3fe8-fd57-4b20-ad56-c03790a16cea",
+    "set": "clb",
+    "set_name": "Commander Legends: Battle for Baldur's Gate",
+    "set_type": "draft_innovation",
+    "set_uri": "https://api.scryfall.com/sets/5e4c3fe8-fd57-4b20-ad56-c03790a16cea",
+    "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aclb&unique=prints",
+    "scryfall_set_uri": "https://scryfall.com/sets/clb?utm_source=api",
+    "rulings_uri": "https://api.scryfall.com/cards/51889b3f-082a-40e9-8be7-11f8c1a7a9a8/rulings",
+    "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ad6ae77b3-59e7-475c-800c-930a5cb2e0ca&unique=prints",
+    "collector_number": "662",
+    "digital": false,
+    "rarity": "rare",
+    "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+    "artist": "Sam Burley",
+    "artist_ids": [
+     "f89f4b78-cefb-41f7-b7cb-4f4d28de0c4f"
+    ],
+    "illustration_id": "2dd5af3b-c60c-4348-8b18-8eb673181296",
+    "border_color": "black",
+    "frame": "2015",
+    "security_stamp": "oval",
+    "full_art": false,
+    "textless": false,
+    "booster": false,
+    "story_spotlight": false,
+    "edhrec_rank": 3887,
+    "prices": {
+     "usd": "4.12",
+     "usd_foil": null,
+     "usd_etched": null,
+     "eur": "7.28",
+     "eur_foil": null,
+     "tix": "5.24"
+    },
+    "related_uris": {
+     "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=567227&printed=false",
+     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAboleth%2BSpawn",
+     "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAboleth%2BSpawn",
+     "edhrec": "https://edhrec.com/route/?cc=Aboleth+Spawn"
+    },
+    "purchase_uris": {
+     "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F273875%3Fpage%3D1",
+     "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=661288&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+     "cardhoarder": "https://www.cardhoarder.com/cards/101420?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+    }
+   },
+   {
+    "object": "card",
+    "id": "40eee689-2514-421a-8056-eb7668be66ff",
+    "oracle_id": "eaa9baac-72f2-4bde-9146-860878d9860b",
+    "multiverse_ids": [
+     636939
+    ],
+    "mtgo_id": 118274,
+    "arena_id": 87379,
+    "tcgplayer_id": 524201,
+    "cardmarket_id": 740874,
+    "name": "Abuelo, Ancestral Echo",
+    "lang": "en",
+    "released_at": "2023-11-17",
+    "uri": "https://api.scryfall.com/cards/40eee689-2514-421a-8056-eb7668be66ff",
+    "scryfall_uri": "https://scryfall.com/card/lci/219/abuelo-ancestral-echo?utm_source=api",
+    "layout": "normal",
+    "highres_image": true,
+    "image_status": "highres_scan",
+    "image_updated_at": "2026-07-13T03:35:35Z",
+    "image_uris": {
+     "small": "https://cards.scryfall.io/small/front/4/0/40eee689-2514-421a-8056-eb7668be66ff.jpg?1783913735",
+     "normal": "https://cards.scryfall.io/normal/front/4/0/40eee689-2514-421a-8056-eb7668be66ff.jpg?1783913735",
+     "large": "https://cards.scryfall.io/large/front/4/0/40eee689-2514-421a-8056-eb7668be66ff.jpg?1783913735",
+     "png": "https://cards.scryfall.io/png/front/4/0/40eee689-2514-421a-8056-eb7668be66ff.png?1783913735",
+     "art_crop": "https://cards.scryfall.io/art_crop/front/4/0/40eee689-2514-421a-8056-eb7668be66ff.jpg?1783913735",
+     "border_crop": "https://cards.scryfall.io/border_crop/front/4/0/40eee689-2514-421a-8056-eb7668be66ff.jpg?1783913735",
+     "thumb": "https://cards.scryfall.io/thumb/front/4/0/40eee689-2514-421a-8056-eb7668be66ff.webp?1783913735",
+     "grid": "https://cards.scryfall.io/grid/front/4/0/40eee689-2514-421a-8056-eb7668be66ff.webp?1783913735",
+     "display": "https://cards.scryfall.io/display/front/4/0/40eee689-2514-421a-8056-eb7668be66ff.webp?1783913735",
+     "art": "https://cards.scryfall.io/art/front/4/0/40eee689-2514-421a-8056-eb7668be66ff.webp?1783913735",
+     "crop": "https://cards.scryfall.io/crop/front/4/0/40eee689-2514-421a-8056-eb7668be66ff.webp?1783913735",
+     "jpeg": "https://cards.scryfall.io/normal/front/4/0/40eee689-2514-421a-8056-eb7668be66ff.jpg?1783913735"
+    },
+    "mana_cost": "{1}{W}{U}",
+    "cmc": 3,
+    "type_line": "Legendary Creature — Spirit",
+    "oracle_text": "Flying, ward {2}\n{1}{W}{U}: Exile another target creature or artifact you control. Return it to the battlefield under its owner's control at the beginning of the next end step.",
+    "power": "2",
+    "toughness": "2",
+    "colors": [
+     "U",
+     "W"
+    ],
+    "color_identity": [
+     "U",
+     "W"
+    ],
+    "keywords": [
+     "Flying",
+     "Ward"
+    ],
+    "legalities": {
+     "standard": "legal",
+     "future": "not_legal",
+     "historic": "legal",
+     "timeless": "legal",
+     "gladiator": "legal",
+     "pioneer": "legal",
+     "modern": "legal",
+     "legacy": "legal",
+     "pauper": "not_legal",
+     "vintage": "legal",
+     "penny": "legal",
+     "commander": "legal",
+     "oathbreaker": "legal",
+     "standardbrawl": "legal",
+     "brawl": "legal",
+     "competitivebrawl": "legal",
+     "alchemy": "not_legal",
+     "paupercommander": "not_legal",
+     "duel": "legal",
+     "oldschool": "not_legal",
+     "premodern": "not_legal",
+     "predh": "not_legal",
+     "tlr": "legal"
+    },
+    "games": [
+     "paper",
+     "arena",
+     "mtgo"
+    ],
+    "reserved": false,
+    "game_changer": false,
+    "foil": true,
+    "nonfoil": true,
+    "finishes": [
+     "nonfoil",
+     "foil"
+    ],
+    "oversized": false,
+    "promo": false,
+    "reprint": false,
+    "variation": false,
+    "set_id": "70169a6e-89d1-4a3a-aef7-3152958d55ac",
+    "set": "lci",
+    "set_name": "The Lost Caverns of Ixalan",
+    "set_type": "expansion",
+    "set_uri": "https://api.scryfall.com/sets/70169a6e-89d1-4a3a-aef7-3152958d55ac",
+    "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Alci&unique=prints",
+    "scryfall_set_uri": "https://scryfall.com/sets/lci?utm_source=api",
+    "rulings_uri": "https://api.scryfall.com/cards/40eee689-2514-421a-8056-eb7668be66ff/rulings",
+    "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aeaa9baac-72f2-4bde-9146-860878d9860b&unique=prints",
+    "collector_number": "219",
+    "digital": false,
+    "rarity": "rare",
+    "flavor_text": "\"Come, friends. Let us see if this world remembers us.\"",
+    "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+    "artist": "Victor Adame Minguez",
+    "artist_ids": [
+     "bd8f7368-5b10-4554-b6b8-d052c6aca89f"
+    ],
+    "illustration_id": "25fc1989-0c61-4875-93c8-46b09bbaede9",
+    "border_color": "black",
+    "frame": "2015",
+    "frame_effects": [
+     "legendary"
+    ],
+    "security_stamp": "oval",
+    "full_art": false,
+    "textless": false,
+    "booster": true,
+    "story_spotlight": false,
+    "edhrec_rank": 6154,
+    "penny_rank": 10422,
+    "preview": {
+     "source": "Wizards of the Coast",
+     "source_uri": "https://www.youtube.com/watch?v=Szm0yzSUUm0",
+     "previewed_at": "2023-10-24"
+    },
+    "prices": {
+     "usd": "0.35",
+     "usd_foil": "0.33",
+     "usd_etched": null,
+     "eur": "0.27",
+     "eur_foil": "0.33",
+     "tix": "0.02"
+    },
+    "related_uris": {
+     "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=636939&printed=false",
+     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAbuelo%252C%2BAncestral%2BEcho",
+     "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAbuelo%252C%2BAncestral%2BEcho",
+     "edhrec": "https://edhrec.com/route/?cc=Abuelo%2C+Ancestral+Echo"
+    },
+    "purchase_uris": {
+     "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F524201%3Fpage%3D1",
+     "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=740874&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+     "cardhoarder": "https://www.cardhoarder.com/cards/118274?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+    }
+   },
+   {
+    "object": "card",
+    "id": "b9c11061-bb34-4904-b9f1-ea106b517bbe",
+    "oracle_id": "12a6cad9-eb42-43bd-9e68-aaf862cd83db",
+    "multiverse_ids": [
+     650292
+    ],
+    "mtgo_id": 122536,
+    "tcgplayer_id": 535684,
+    "cardmarket_id": 753582,
+    "name": "Adrix and Nev, Twincasters",
+    "lang": "en",
+    "released_at": "2024-02-09",
+    "uri": "https://api.scryfall.com/cards/b9c11061-bb34-4904-b9f1-ea106b517bbe",
+    "scryfall_uri": "https://scryfall.com/card/mkc/198/adrix-and-nev-twincasters?utm_source=api",
+    "layout": "normal",
+    "highres_image": true,
+    "image_status": "highres_scan",
+    "image_updated_at": "2026-07-13T03:23:03Z",
+    "image_uris": {
+     "small": "https://cards.scryfall.io/small/front/b/9/b9c11061-bb34-4904-b9f1-ea106b517bbe.jpg?1783912983",
+     "normal": "https://cards.scryfall.io/normal/front/b/9/b9c11061-bb34-4904-b9f1-ea106b517bbe.jpg?1783912983",
+     "large": "https://cards.scryfall.io/large/front/b/9/b9c11061-bb34-4904-b9f1-ea106b517bbe.jpg?1783912983",
+     "png": "https://cards.scryfall.io/png/front/b/9/b9c11061-bb34-4904-b9f1-ea106b517bbe.png?1783912983",
+     "art_crop": "https://cards.scryfall.io/art_crop/front/b/9/b9c11061-bb34-4904-b9f1-ea106b517bbe.jpg?1783912983",
+     "border_crop": "https://cards.scryfall.io/border_crop/front/b/9/b9c11061-bb34-4904-b9f1-ea106b517bbe.jpg?1783912983",
+     "thumb": "https://cards.scryfall.io/thumb/front/b/9/b9c11061-bb34-4904-b9f1-ea106b517bbe.webp?1783912983",
+     "grid": "https://cards.scryfall.io/grid/front/b/9/b9c11061-bb34-4904-b9f1-ea106b517bbe.webp?1783912983",
+     "display": "https://cards.scryfall.io/display/front/b/9/b9c11061-bb34-4904-b9f1-ea106b517bbe.webp?1783912983",
+     "art": "https://cards.scryfall.io/art/front/b/9/b9c11061-bb34-4904-b9f1-ea106b517bbe.webp?1783912983",
+     "crop": "https://cards.scryfall.io/crop/front/b/9/b9c11061-bb34-4904-b9f1-ea106b517bbe.webp?1783912983",
+     "jpeg": "https://cards.scryfall.io/normal/front/b/9/b9c11061-bb34-4904-b9f1-ea106b517bbe.jpg?1783912983"
+    },
+    "mana_cost": "{2}{G}{U}",
+    "cmc": 4,
+    "type_line": "Legendary Creature — Merfolk Wizard",
+    "oracle_text": "Ward {2} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}.)\nIf one or more tokens would be created under your control, twice that many of those tokens are created instead.",
+    "power": "2",
+    "toughness": "2",
+    "colors": [
+     "G",
+     "U"
+    ],
+    "color_identity": [
+     "G",
+     "U"
+    ],
+    "keywords": [
+     "Ward"
+    ],
+    "all_parts": [
+     {
+      "object": "related_card",
+      "id": "b9c11061-bb34-4904-b9f1-ea106b517bbe",
+      "component": "combo_piece",
+      "name": "Adrix and Nev, Twincasters",
+      "type_line": "Legendary Creature — Merfolk Wizard",
+      "uri": "https://api.scryfall.com/cards/b9c11061-bb34-4904-b9f1-ea106b517bbe"
+     },
+     {
+      "object": "related_card",
+      "id": "30016f7d-5150-4ed1-bcd7-323063fa34dd",
+      "component": "token",
+      "name": "Copy",
+      "type_line": "Token",
+      "uri": "https://api.scryfall.com/cards/30016f7d-5150-4ed1-bcd7-323063fa34dd"
+     }
+    ],
+    "legalities": {
+     "standard": "not_legal",
+     "future": "not_legal",
+     "historic": "legal",
+     "timeless": "legal",
+     "gladiator": "legal",
+     "pioneer": "not_legal",
+     "modern": "not_legal",
+     "legacy": "legal",
+     "pauper": "not_legal",
+     "vintage": "legal",
+     "penny": "not_legal",
+     "commander": "legal",
+     "oathbreaker": "legal",
+     "standardbrawl": "not_legal",
+     "brawl": "legal",
+     "competitivebrawl": "legal",
+     "alchemy": "not_legal",
+     "paupercommander": "not_legal",
+     "duel": "legal",
+     "oldschool": "not_legal",
+     "premodern": "not_legal",
+     "predh": "not_legal",
+     "tlr": "not_legal"
+    },
+    "games": [
+     "paper",
+     "mtgo"
+    ],
+    "reserved": false,
+    "game_changer": false,
+    "foil": false,
+    "nonfoil": true,
+    "finishes": [
+     "nonfoil"
+    ],
+    "oversized": false,
+    "promo": false,
+    "reprint": true,
+    "variation": false,
+    "set_id": "286c37ca-ba65-4d3e-8c5d-d1878d88fd95",
+    "set": "mkc",
+    "set_name": "Murders at Karlov Manor Commander",
+    "set_type": "commander",
+    "set_uri": "https://api.scryfall.com/sets/286c37ca-ba65-4d3e-8c5d-d1878d88fd95",
+    "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amkc&unique=prints",
+    "scryfall_set_uri": "https://scryfall.com/sets/mkc?utm_source=api",
+    "rulings_uri": "https://api.scryfall.com/cards/b9c11061-bb34-4904-b9f1-ea106b517bbe/rulings",
+    "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A12a6cad9-eb42-43bd-9e68-aaf862cd83db&unique=prints",
+    "collector_number": "198",
+    "digital": false,
+    "rarity": "mythic",
+    "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+    "artist": "Andrew Mar",
+    "artist_ids": [
+     "adad79bf-cd52-456a-b170-740ed8bff0fc"
+    ],
+    "illustration_id": "742ef131-2e55-40f9-960e-73298eaeaa51",
+    "border_color": "black",
+    "frame": "2015",
+    "frame_effects": [
+     "legendary"
+    ],
+    "security_stamp": "oval",
+    "full_art": false,
+    "textless": false,
+    "booster": false,
+    "story_spotlight": false,
+    "edhrec_rank": 1426,
+    "prices": {
+     "usd": "8.08",
+     "usd_foil": null,
+     "usd_etched": null,
+     "eur": "6.66",
+     "eur_foil": null,
+     "tix": "2.83"
+    },
+    "related_uris": {
+     "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=650292&printed=false",
+     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAdrix%2Band%2BNev%252C%2BTwincasters",
+     "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAdrix%2Band%2BNev%252C%2BTwincasters",
+     "edhrec": "https://edhrec.com/route/?cc=Adrix+and+Nev%2C+Twincasters"
+    },
+    "purchase_uris": {
+     "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F535684%3Fpage%3D1",
+     "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=753582&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+     "cardhoarder": "https://www.cardhoarder.com/cards/122536?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+    }
+   },
+   {
+    "object": "card",
+    "id": "19c1417a-9719-46f6-8749-d92b93ce0529",
+    "oracle_id": "3a75c56a-bdf7-490d-aa41-51d5eb8be46c",
+    "multiverse_ids": [
+     693515
+    ],
+    "resource_id": "2F4F30D2248C159289C856B7A06C2EE2589CF4B2BF11F551784DD92130BCF90B",
+    "mtgo_id": 139015,
+    "arena_id": 95551,
+    "tcgplayer_id": 623967,
+    "cardmarket_id": 817822,
+    "name": "Aegis Sculptor",
+    "lang": "en",
+    "released_at": "2025-04-11",
+    "uri": "https://api.scryfall.com/cards/19c1417a-9719-46f6-8749-d92b93ce0529",
+    "scryfall_uri": "https://scryfall.com/card/tdm/35/aegis-sculptor?utm_source=api",
+    "layout": "normal",
+    "highres_image": false,
+    "image_status": "lowres",
+    "image_updated_at": "2026-07-13T01:50:01Z",
+    "image_uris": {
+     "small": "https://cards.scryfall.io/small/front/1/9/19c1417a-9719-46f6-8749-d92b93ce0529.jpg?1783907401",
+     "normal": "https://cards.scryfall.io/normal/front/1/9/19c1417a-9719-46f6-8749-d92b93ce0529.jpg?1783907401",
+     "large": "https://cards.scryfall.io/large/front/1/9/19c1417a-9719-46f6-8749-d92b93ce0529.jpg?1783907401",
+     "png": "https://cards.scryfall.io/png/front/1/9/19c1417a-9719-46f6-8749-d92b93ce0529.png?1783907401",
+     "art_crop": "https://cards.scryfall.io/art_crop/front/1/9/19c1417a-9719-46f6-8749-d92b93ce0529.jpg?1783907401",
+     "border_crop": "https://cards.scryfall.io/border_crop/front/1/9/19c1417a-9719-46f6-8749-d92b93ce0529.jpg?1783907401",
+     "thumb": "https://cards.scryfall.io/thumb/front/1/9/19c1417a-9719-46f6-8749-d92b93ce0529.webp?1783907401",
+     "grid": "https://cards.scryfall.io/grid/front/1/9/19c1417a-9719-46f6-8749-d92b93ce0529.webp?1783907401",
+     "display": "https://cards.scryfall.io/display/front/1/9/19c1417a-9719-46f6-8749-d92b93ce0529.webp?1783907401",
+     "art": "https://cards.scryfall.io/art/front/1/9/19c1417a-9719-46f6-8749-d92b93ce0529.webp?1783907401",
+     "crop": "https://cards.scryfall.io/crop/front/1/9/19c1417a-9719-46f6-8749-d92b93ce0529.webp?1783907401",
+     "jpeg": "https://cards.scryfall.io/normal/front/1/9/19c1417a-9719-46f6-8749-d92b93ce0529.jpg?1783907401"
+    },
+    "mana_cost": "{3}{U}",
+    "cmc": 4,
+    "type_line": "Creature — Bird Wizard",
+    "oracle_text": "Flying\nWard {2} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}.)\nAt the beginning of your upkeep, you may exile two cards from your graveyard. If you do, put a +1/+1 counter on this creature.",
+    "power": "2",
+    "toughness": "3",
+    "colors": [
+     "U"
+    ],
+    "color_identity": [
+     "U"
+    ],
+    "keywords": [
+     "Flying",
+     "Ward"
+    ],
+    "legalities": {
+     "standard": "legal",
+     "future": "legal",
+     "historic": "legal",
+     "timeless": "legal",
+     "gladiator": "legal",
+     "pioneer": "legal",
+     "modern": "legal",
+     "legacy": "legal",
+     "pauper": "not_legal",
+     "vintage": "legal",
+     "penny": "not_legal",
+     "commander": "legal",
+     "oathbreaker": "legal",
+     "standardbrawl": "legal",
+     "brawl": "legal",
+     "competitivebrawl": "legal",
+     "alchemy": "legal",
+     "paupercommander": "not_legal",
+     "duel": "legal",
+     "oldschool": "not_legal",
+     "premodern": "not_legal",
+     "predh": "not_legal",
+     "tlr": "not_legal"
+    },
+    "games": [
+     "paper",
+     "arena",
+     "mtgo"
+    ],
+    "reserved": false,
+    "game_changer": false,
+    "foil": true,
+    "nonfoil": true,
+    "finishes": [
+     "nonfoil",
+     "foil"
+    ],
+    "oversized": false,
+    "promo": false,
+    "reprint": false,
+    "variation": false,
+    "set_id": "1361ca81-1304-49a8-b2e6-e76a4aa4a8c3",
+    "set": "tdm",
+    "set_name": "Tarkir: Dragonstorm",
+    "set_type": "expansion",
+    "set_uri": "https://api.scryfall.com/sets/1361ca81-1304-49a8-b2e6-e76a4aa4a8c3",
+    "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atdm&unique=prints",
+    "scryfall_set_uri": "https://scryfall.com/sets/tdm?utm_source=api",
+    "rulings_uri": "https://api.scryfall.com/cards/19c1417a-9719-46f6-8749-d92b93ce0529/rulings",
+    "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A3a75c56a-bdf7-490d-aa41-51d5eb8be46c&unique=prints",
+    "collector_number": "35",
+    "digital": false,
+    "rarity": "uncommon",
+    "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+    "artist": "Michele Giorgi",
+    "artist_ids": [
+     "60ff7459-c81d-41e6-bec1-4264c2161014"
+    ],
+    "illustration_id": "1e65ad9e-3280-4706-88d2-3c0f3582e7ab",
+    "border_color": "black",
+    "frame": "2015",
+    "full_art": false,
+    "textless": false,
+    "booster": true,
+    "story_spotlight": false,
+    "edhrec_rank": 22029,
+    "prices": {
+     "usd": "0.12",
+     "usd_foil": "0.18",
+     "usd_etched": null,
+     "eur": "0.02",
+     "eur_foil": "0.12",
+     "tix": "0.03"
+    },
+    "related_uris": {
+     "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=693515&printed=false",
+     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAegis%2BSculptor",
+     "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAegis%2BSculptor",
+     "edhrec": "https://edhrec.com/route/?cc=Aegis+Sculptor"
+    },
+    "purchase_uris": {
+     "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F623967%3Fpage%3D1",
+     "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=817822&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+     "cardhoarder": "https://www.cardhoarder.com/cards/139015?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+    }
+   },
+   {
+    "object": "card",
+    "id": "33063d26-37f7-4e35-8da2-5770dfabdc41",
+    "oracle_id": "ed43f1f9-ef96-47bc-8a54-e59154319f9d",
+    "multiverse_ids": [],
+    "resource_id": "235E867FCD069B4C7EDF663236945CD94EA3EDC7DAAA0CC156AB0D5FE1C5CA94",
+    "mtgo_id": 142787,
+    "arena_id": 96661,
+    "tcgplayer_id": 642986,
+    "cardmarket_id": 834677,
+    "name": "Alpharael, Stonechosen",
+    "lang": "en",
+    "released_at": "2025-08-01",
+    "uri": "https://api.scryfall.com/cards/33063d26-37f7-4e35-8da2-5770dfabdc41",
+    "scryfall_uri": "https://scryfall.com/card/eoe/87/alpharael-stonechosen?utm_source=api",
+    "layout": "normal",
+    "highres_image": true,
+    "image_status": "highres_scan",
+    "image_updated_at": "2026-07-13T01:26:11Z",
+    "image_uris": {
+     "small": "https://cards.scryfall.io/small/front/3/3/33063d26-37f7-4e35-8da2-5770dfabdc41.jpg?1783905971",
+     "normal": "https://cards.scryfall.io/normal/front/3/3/33063d26-37f7-4e35-8da2-5770dfabdc41.jpg?1783905971",
+     "large": "https://cards.scryfall.io/large/front/3/3/33063d26-37f7-4e35-8da2-5770dfabdc41.jpg?1783905971",
+     "png": "https://cards.scryfall.io/png/front/3/3/33063d26-37f7-4e35-8da2-5770dfabdc41.png?1783905971",
+     "art_crop": "https://cards.scryfall.io/art_crop/front/3/3/33063d26-37f7-4e35-8da2-5770dfabdc41.jpg?1783905971",
+     "border_crop": "https://cards.scryfall.io/border_crop/front/3/3/33063d26-37f7-4e35-8da2-5770dfabdc41.jpg?1783905971",
+     "thumb": "https://cards.scryfall.io/thumb/front/3/3/33063d26-37f7-4e35-8da2-5770dfabdc41.webp?1783905971",
+     "grid": "https://cards.scryfall.io/grid/front/3/3/33063d26-37f7-4e35-8da2-5770dfabdc41.webp?1783905971",
+     "display": "https://cards.scryfall.io/display/front/3/3/33063d26-37f7-4e35-8da2-5770dfabdc41.webp?1783905971",
+     "art": "https://cards.scryfall.io/art/front/3/3/33063d26-37f7-4e35-8da2-5770dfabdc41.webp?1783905971",
+     "crop": "https://cards.scryfall.io/crop/front/3/3/33063d26-37f7-4e35-8da2-5770dfabdc41.webp?1783905971",
+     "jpeg": "https://cards.scryfall.io/normal/front/3/3/33063d26-37f7-4e35-8da2-5770dfabdc41.jpg?1783905971"
+    },
+    "mana_cost": "{3}{B}{B}",
+    "cmc": 5,
+    "type_line": "Legendary Creature — Human Cleric",
+    "oracle_text": "Ward—Discard a card at random.\nVoid — Whenever Alpharael attacks, if a nonland permanent left the battlefield this turn or a spell was warped this turn, defending player loses half their life, rounded up.",
+    "power": "3",
+    "toughness": "3",
+    "colors": [
+     "B"
+    ],
+    "color_identity": [
+     "B"
+    ],
+    "keywords": [
+     "Ward",
+     "Void"
+    ],
+    "legalities": {
+     "standard": "legal",
+     "future": "legal",
+     "historic": "legal",
+     "timeless": "legal",
+     "gladiator": "legal",
+     "pioneer": "legal",
+     "modern": "legal",
+     "legacy": "legal",
+     "pauper": "not_legal",
+     "vintage": "legal",
+     "penny": "legal",
+     "commander": "legal",
+     "oathbreaker": "legal",
+     "standardbrawl": "legal",
+     "brawl": "legal",
+     "competitivebrawl": "legal",
+     "alchemy": "legal",
+     "paupercommander": "not_legal",
+     "duel": "legal",
+     "oldschool": "not_legal",
+     "premodern": "not_legal",
+     "predh": "not_legal",
+     "tlr": "not_legal"
+    },
+    "games": [
+     "paper",
+     "arena",
+     "mtgo"
+    ],
+    "reserved": false,
+    "game_changer": false,
+    "foil": true,
+    "nonfoil": true,
+    "finishes": [
+     "nonfoil",
+     "foil"
+    ],
+    "oversized": false,
+    "promo": false,
+    "reprint": false,
+    "variation": false,
+    "set_id": "452951cf-378b-4472-b7fe-572fe2af2ac0",
+    "set": "eoe",
+    "set_name": "Edge of Eternities",
+    "set_type": "expansion",
+    "set_uri": "https://api.scryfall.com/sets/452951cf-378b-4472-b7fe-572fe2af2ac0",
+    "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aeoe&unique=prints",
+    "scryfall_set_uri": "https://scryfall.com/sets/eoe?utm_source=api",
+    "rulings_uri": "https://api.scryfall.com/cards/33063d26-37f7-4e35-8da2-5770dfabdc41/rulings",
+    "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aed43f1f9-ef96-47bc-8a54-e59154319f9d&unique=prints",
+    "collector_number": "87",
+    "digital": false,
+    "rarity": "mythic",
+    "flavor_text": "\"All things end. I'd rather embrace that truth than the fantasy of eternal light.\"",
+    "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+    "artist": "Kieran Yanner",
+    "artist_ids": [
+     "aa7e89ed-d294-4633-9057-ce04dacfcfa4"
+    ],
+    "illustration_id": "07125a68-e839-486f-a292-23faa4318cc2",
+    "border_color": "black",
+    "frame": "2015",
+    "frame_effects": [
+     "legendary"
+    ],
+    "security_stamp": "oval",
+    "full_art": false,
+    "textless": false,
+    "booster": true,
+    "story_spotlight": false,
+    "edhrec_rank": 10509,
+    "preview": {
+     "source": "Ben Bateman",
+     "source_uri": "https://www.tiktok.com/@benbatemanmtg/video/7525454789447109918",
+     "previewed_at": "2025-07-10"
+    },
+    "prices": {
+     "usd": "0.38",
+     "usd_foil": "0.52",
+     "usd_etched": null,
+     "eur": "0.43",
+     "eur_foil": "0.39",
+     "tix": "0.06"
+    },
+    "related_uris": {
+     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAlpharael%252C%2BStonechosen",
+     "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAlpharael%252C%2BStonechosen",
+     "edhrec": "https://edhrec.com/route/?cc=Alpharael%2C+Stonechosen"
+    },
+    "purchase_uris": {
+     "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F642986%3Fpage%3D1",
+     "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=834677&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+     "cardhoarder": "https://www.cardhoarder.com/cards/142787?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+    }
+   },
+   {
+    "object": "card",
+    "id": "9acf80a5-f2ca-45b4-aca8-fbc690e35401",
+    "oracle_id": "85eefda9-4aab-467d-a08c-be026cb8ff42",
+    "multiverse_ids": [
+     636941
+    ],
+    "mtgo_id": 118278,
+    "arena_id": 87381,
+    "tcgplayer_id": 525128,
+    "cardmarket_id": 742071,
+    "name": "Amalia Benavides Aguirre",
+    "lang": "en",
+    "released_at": "2023-11-17",
+    "uri": "https://api.scryfall.com/cards/9acf80a5-f2ca-45b4-aca8-fbc690e35401",
+    "scryfall_uri": "https://scryfall.com/card/lci/221/amalia-benavides-aguirre?utm_source=api",
+    "layout": "normal",
+    "highres_image": true,
+    "image_status": "highres_scan",
+    "image_updated_at": "2026-11-30T11:23:31Z",
+    "image_uris": {
+     "small": "https://cards.scryfall.io/small/front/9/a/9acf80a5-f2ca-45b4-aca8-fbc690e35401.jpg?1796037811",
+     "normal": "https://cards.scryfall.io/normal/front/9/a/9acf80a5-f2ca-45b4-aca8-fbc690e35401.jpg?1796037811",
+     "large": "https://cards.scryfall.io/large/front/9/a/9acf80a5-f2ca-45b4-aca8-fbc690e35401.jpg?1796037811",
+     "png": "https://cards.scryfall.io/png/front/9/a/9acf80a5-f2ca-45b4-aca8-fbc690e35401.png?1796037811",
+     "art_crop": "https://cards.scryfall.io/art_crop/front/9/a/9acf80a5-f2ca-45b4-aca8-fbc690e35401.jpg?1796037811",
+     "border_crop": "https://cards.scryfall.io/border_crop/front/9/a/9acf80a5-f2ca-45b4-aca8-fbc690e35401.jpg?1796037811",
+     "thumb": "https://cards.scryfall.io/thumb/front/9/a/9acf80a5-f2ca-45b4-aca8-fbc690e35401.webp?1796037811",
+     "grid": "https://cards.scryfall.io/grid/front/9/a/9acf80a5-f2ca-45b4-aca8-fbc690e35401.webp?1796037811",
+     "display": "https://cards.scryfall.io/display/front/9/a/9acf80a5-f2ca-45b4-aca8-fbc690e35401.webp?1796037811",
+     "art": "https://cards.scryfall.io/art/front/9/a/9acf80a5-f2ca-45b4-aca8-fbc690e35401.webp?1796037811",
+     "crop": "https://cards.scryfall.io/crop/front/9/a/9acf80a5-f2ca-45b4-aca8-fbc690e35401.webp?1796037811",
+     "jpeg": "https://cards.scryfall.io/normal/front/9/a/9acf80a5-f2ca-45b4-aca8-fbc690e35401.jpg?1796037811"
+    },
+    "mana_cost": "{W}{B}",
+    "cmc": 2,
+    "type_line": "Legendary Creature — Vampire Scout",
+    "oracle_text": "Ward—Pay 3 life.\nWhenever you gain life, Amalia Benavides Aguirre explores. Then destroy all other creatures if its power is exactly 20. (To have this creature explore, reveal the top card of your library. Put that card into your hand if it's a land. Otherwise, put a +1/+1 counter on this creature, then put the card back or put it into your graveyard.)",
+    "power": "2",
+    "toughness": "2",
+    "colors": [
+     "B",
+     "W"
+    ],
+    "color_identity": [
+     "B",
+     "W"
+    ],
+    "keywords": [
+     "Explore",
+     "Ward"
+    ],
+    "legalities": {
+     "standard": "legal",
+     "future": "not_legal",
+     "historic": "legal",
+     "timeless": "legal",
+     "gladiator": "legal",
+     "pioneer": "legal",
+     "modern": "legal",
+     "legacy": "legal",
+     "pauper": "not_legal",
+     "vintage": "legal",
+     "penny": "legal",
+     "commander": "legal",
+     "oathbreaker": "legal",
+     "standardbrawl": "legal",
+     "brawl": "legal",
+     "competitivebrawl": "legal",
+     "alchemy": "not_legal",
+     "paupercommander": "not_legal",
+     "duel": "legal",
+     "oldschool": "not_legal",
+     "premodern": "not_legal",
+     "predh": "not_legal",
+     "tlr": "legal"
+    },
+    "games": [
+     "paper",
+     "mtgo",
+     "arena"
+    ],
+    "reserved": false,
+    "game_changer": false,
+    "foil": true,
+    "nonfoil": true,
+    "finishes": [
+     "nonfoil",
+     "foil"
+    ],
+    "oversized": false,
+    "promo": false,
+    "reprint": false,
+    "variation": false,
+    "set_id": "70169a6e-89d1-4a3a-aef7-3152958d55ac",
+    "set": "lci",
+    "set_name": "The Lost Caverns of Ixalan",
+    "set_type": "expansion",
+    "set_uri": "https://api.scryfall.com/sets/70169a6e-89d1-4a3a-aef7-3152958d55ac",
+    "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Alci&unique=prints",
+    "scryfall_set_uri": "https://scryfall.com/sets/lci?utm_source=api",
+    "rulings_uri": "https://api.scryfall.com/cards/9acf80a5-f2ca-45b4-aca8-fbc690e35401/rulings",
+    "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A85eefda9-4aab-467d-a08c-be026cb8ff42&unique=prints",
+    "collector_number": "221",
+    "digital": false,
+    "rarity": "rare",
+    "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+    "artist": "Alix Branwyn",
+    "artist_ids": [
+     "4f0a0e38-d74c-4e0b-ad91-fecccb1afa5d"
+    ],
+    "illustration_id": "4f0ed0a9-a0a7-4101-af95-2ad75e6b0a37",
+    "border_color": "black",
+    "frame": "2015",
+    "frame_effects": [
+     "legendary"
+    ],
+    "security_stamp": "oval",
+    "full_art": false,
+    "textless": false,
+    "booster": true,
+    "story_spotlight": false,
+    "edhrec_rank": 4190,
+    "penny_rank": 1836,
+    "preview": {
+     "source": "Historias del Magic",
+     "source_uri": "https://www.youtube.com/watch?v=4ariHGYpFZk",
+     "previewed_at": "2023-10-26"
+    },
+    "prices": {
+     "usd": "0.61",
+     "usd_foil": "0.89",
+     "usd_etched": null,
+     "eur": "0.58",
+     "eur_foil": "1.15",
+     "tix": "0.05"
+    },
+    "related_uris": {
+     "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=636941&printed=false",
+     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAmalia%2BBenavides%2BAguirre",
+     "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAmalia%2BBenavides%2BAguirre",
+     "edhrec": "https://edhrec.com/route/?cc=Amalia+Benavides+Aguirre"
+    },
+    "purchase_uris": {
+     "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F525128%3Fpage%3D1",
+     "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=742071&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+     "cardhoarder": "https://www.cardhoarder.com/cards/118278?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+    }
+   },
+   {
+    "object": "card",
+    "id": "c74d4a57-0f66-4965-9ed7-f88a08aa1d15",
+    "oracle_id": "75070eaf-c931-46e5-9aa1-b849e33580c6",
+    "multiverse_ids": [
+     693517
+    ],
+    "resource_id": "A4AFA16E29C4F10101F8C01EA652A166D41B652E01E3809002ACFCE71B244347",
+    "mtgo_id": 139019,
+    "arena_id": 95553,
+    "tcgplayer_id": 625188,
+    "cardmarket_id": 819355,
+    "name": "Ambling Stormshell",
+    "lang": "en",
+    "released_at": "2025-04-11",
+    "uri": "https://api.scryfall.com/cards/c74d4a57-0f66-4965-9ed7-f88a08aa1d15",
+    "scryfall_uri": "https://scryfall.com/card/tdm/37/ambling-stormshell?utm_source=api",
+    "layout": "normal",
+    "highres_image": false,
+    "image_status": "lowres",
+    "image_updated_at": "2026-07-13T01:50:03Z",
+    "image_uris": {
+     "small": "https://cards.scryfall.io/small/front/c/7/c74d4a57-0f66-4965-9ed7-f88a08aa1d15.jpg?1783907403",
+     "normal": "https://cards.scryfall.io/normal/front/c/7/c74d4a57-0f66-4965-9ed7-f88a08aa1d15.jpg?1783907403",
+     "large": "https://cards.scryfall.io/large/front/c/7/c74d4a57-0f66-4965-9ed7-f88a08aa1d15.jpg?1783907403",
+     "png": "https://cards.scryfall.io/png/front/c/7/c74d4a57-0f66-4965-9ed7-f88a08aa1d15.png?1783907403",
+     "art_crop": "https://cards.scryfall.io/art_crop/front/c/7/c74d4a57-0f66-4965-9ed7-f88a08aa1d15.jpg?1783907403",
+     "border_crop": "https://cards.scryfall.io/border_crop/front/c/7/c74d4a57-0f66-4965-9ed7-f88a08aa1d15.jpg?1783907403",
+     "thumb": "https://cards.scryfall.io/thumb/front/c/7/c74d4a57-0f66-4965-9ed7-f88a08aa1d15.webp?1783907403",
+     "grid": "https://cards.scryfall.io/grid/front/c/7/c74d4a57-0f66-4965-9ed7-f88a08aa1d15.webp?1783907403",
+     "display": "https://cards.scryfall.io/display/front/c/7/c74d4a57-0f66-4965-9ed7-f88a08aa1d15.webp?1783907403",
+     "art": "https://cards.scryfall.io/art/front/c/7/c74d4a57-0f66-4965-9ed7-f88a08aa1d15.webp?1783907403",
+     "crop": "https://cards.scryfall.io/crop/front/c/7/c74d4a57-0f66-4965-9ed7-f88a08aa1d15.webp?1783907403",
+     "jpeg": "https://cards.scryfall.io/normal/front/c/7/c74d4a57-0f66-4965-9ed7-f88a08aa1d15.jpg?1783907403"
+    },
+    "mana_cost": "{3}{U}{U}",
+    "cmc": 5,
+    "type_line": "Creature — Turtle",
+    "oracle_text": "Ward {2}\nWhenever this creature attacks, put three stun counters on it and draw three cards. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nWhenever you cast a Turtle spell, untap this creature.",
+    "power": "5",
+    "toughness": "9",
+    "colors": [
+     "U"
+    ],
+    "color_identity": [
+     "U"
+    ],
+    "keywords": [
+     "Ward"
+    ],
+    "legalities": {
+     "standard": "legal",
+     "future": "legal",
+     "historic": "legal",
+     "timeless": "legal",
+     "gladiator": "legal",
+     "pioneer": "legal",
+     "modern": "legal",
+     "legacy": "legal",
+     "pauper": "not_legal",
+     "vintage": "legal",
+     "penny": "legal",
+     "commander": "legal",
+     "oathbreaker": "legal",
+     "standardbrawl": "legal",
+     "brawl": "legal",
+     "competitivebrawl": "legal",
+     "alchemy": "legal",
+     "paupercommander": "not_legal",
+     "duel": "legal",
+     "oldschool": "not_legal",
+     "premodern": "not_legal",
+     "predh": "not_legal",
+     "tlr": "not_legal"
+    },
+    "games": [
+     "paper",
+     "arena",
+     "mtgo"
+    ],
+    "reserved": false,
+    "game_changer": false,
+    "foil": true,
+    "nonfoil": true,
+    "finishes": [
+     "nonfoil",
+     "foil"
+    ],
+    "oversized": false,
+    "promo": false,
+    "reprint": false,
+    "variation": false,
+    "set_id": "1361ca81-1304-49a8-b2e6-e76a4aa4a8c3",
+    "set": "tdm",
+    "set_name": "Tarkir: Dragonstorm",
+    "set_type": "expansion",
+    "set_uri": "https://api.scryfall.com/sets/1361ca81-1304-49a8-b2e6-e76a4aa4a8c3",
+    "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atdm&unique=prints",
+    "scryfall_set_uri": "https://scryfall.com/sets/tdm?utm_source=api",
+    "rulings_uri": "https://api.scryfall.com/cards/c74d4a57-0f66-4965-9ed7-f88a08aa1d15/rulings",
+    "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A75070eaf-c931-46e5-9aa1-b849e33580c6&unique=prints",
+    "collector_number": "37",
+    "digital": false,
+    "rarity": "rare",
+    "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+    "artist": "Carlos Palma Cruchaga",
+    "artist_ids": [
+     "f0c43e1b-1853-4abc-8a1b-d7dda6c1d592"
+    ],
+    "illustration_id": "f71977f2-6ef8-4a6c-b8ba-d6f85cb553fe",
+    "border_color": "black",
+    "frame": "2015",
+    "security_stamp": "oval",
+    "full_art": false,
+    "textless": false,
+    "booster": true,
+    "story_spotlight": false,
+    "edhrec_rank": 14231,
+    "penny_rank": 12495,
+    "preview": {
+     "source": "Wizards of the Coast",
+     "source_uri": "https://www.instagram.com/wizards_magic/p/DHrkRc1zFuu/",
+     "previewed_at": "2025-03-26"
+    },
+    "prices": {
+     "usd": "0.24",
+     "usd_foil": "0.32",
+     "usd_etched": null,
+     "eur": "0.12",
+     "eur_foil": "0.21",
+     "tix": "0.02"
+    },
+    "related_uris": {
+     "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=693517&printed=false",
+     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAmbling%2BStormshell",
+     "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAmbling%2BStormshell",
+     "edhrec": "https://edhrec.com/route/?cc=Ambling+Stormshell"
+    },
+    "purchase_uris": {
+     "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F625188%3Fpage%3D1",
+     "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=819355&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+     "cardhoarder": "https://www.cardhoarder.com/cards/139019?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+    }
+   },
+   {
+    "object": "card",
+    "id": "4c139f30-5ecd-48fd-ae7c-ec2cc98889ff",
+    "oracle_id": "e6873252-653a-47a8-99b7-b2ef70aa1f7f",
+    "multiverse_ids": [],
+    "resource_id": "49C6EBDD50026948A1479BD36C64BDFD109DA65520C3E5DEA6BB8E6915AD2BBF",
+    "mtgo_id": 141283,
+    "arena_id": 96038,
+    "tcgplayer_id": 633190,
+    "cardmarket_id": 826887,
+    "name": "Ancient Adamantoise",
+    "lang": "en",
+    "released_at": "2025-06-13",
+    "uri": "https://api.scryfall.com/cards/4c139f30-5ecd-48fd-ae7c-ec2cc98889ff",
+    "scryfall_uri": "https://scryfall.com/card/fin/172/ancient-adamantoise?utm_source=api",
+    "layout": "normal",
+    "highres_image": true,
+    "image_status": "highres_scan",
+    "image_updated_at": "2026-07-13T01:36:31Z",
+    "image_uris": {
+     "small": "https://cards.scryfall.io/small/front/4/c/4c139f30-5ecd-48fd-ae7c-ec2cc98889ff.jpg?1783906591",
+     "normal": "https://cards.scryfall.io/normal/front/4/c/4c139f30-5ecd-48fd-ae7c-ec2cc98889ff.jpg?1783906591",
+     "large": "https://cards.scryfall.io/large/front/4/c/4c139f30-5ecd-48fd-ae7c-ec2cc98889ff.jpg?1783906591",
+     "png": "https://cards.scryfall.io/png/front/4/c/4c139f30-5ecd-48fd-ae7c-ec2cc98889ff.png?1783906591",
+     "art_crop": "https://cards.scryfall.io/art_crop/front/4/c/4c139f30-5ecd-48fd-ae7c-ec2cc98889ff.jpg?1783906591",
+     "border_crop": "https://cards.scryfall.io/border_crop/front/4/c/4c139f30-5ecd-48fd-ae7c-ec2cc98889ff.jpg?1783906591",
+     "thumb": "https://cards.scryfall.io/thumb/front/4/c/4c139f30-5ecd-48fd-ae7c-ec2cc98889ff.webp?1783906591",
+     "grid": "https://cards.scryfall.io/grid/front/4/c/4c139f30-5ecd-48fd-ae7c-ec2cc98889ff.webp?1783906591",
+     "display": "https://cards.scryfall.io/display/front/4/c/4c139f30-5ecd-48fd-ae7c-ec2cc98889ff.webp?1783906591",
+     "art": "https://cards.scryfall.io/art/front/4/c/4c139f30-5ecd-48fd-ae7c-ec2cc98889ff.webp?1783906591",
+     "crop": "https://cards.scryfall.io/crop/front/4/c/4c139f30-5ecd-48fd-ae7c-ec2cc98889ff.webp?1783906591",
+     "jpeg": "https://cards.scryfall.io/normal/front/4/c/4c139f30-5ecd-48fd-ae7c-ec2cc98889ff.jpg?1783906591"
+    },
+    "mana_cost": "{5}{G}{G}{G}",
+    "cmc": 8,
+    "type_line": "Creature — Turtle",
+    "oracle_text": "Vigilance, ward {3}\nDamage isn't removed from this creature during cleanup steps.\nAll damage that would be dealt to you and other permanents you control is dealt to this creature instead.\nWhen this creature dies, exile it and create ten tapped Treasure tokens.",
+    "power": "8",
+    "toughness": "20",
+    "colors": [
+     "G"
+    ],
+    "color_identity": [
+     "G"
+    ],
+    "keywords": [
+     "Vigilance",
+     "Treasure",
+     "Ward"
+    ],
+    "all_parts": [
+     {
+      "object": "related_card",
+      "id": "e5f4f810-f95a-41ac-9c3b-47254c03e766",
+      "component": "token",
+      "name": "Treasure",
+      "type_line": "Token Artifact — Treasure",
+      "uri": "https://api.scryfall.com/cards/e5f4f810-f95a-41ac-9c3b-47254c03e766"
+     },
+     {
+      "object": "related_card",
+      "id": "4c139f30-5ecd-48fd-ae7c-ec2cc98889ff",
+      "component": "combo_piece",
+      "name": "Ancient Adamantoise",
+      "type_line": "Creature — Turtle",
+      "uri": "https://api.scryfall.com/cards/4c139f30-5ecd-48fd-ae7c-ec2cc98889ff"
+     }
+    ],
+    "legalities": {
+     "standard": "legal",
+     "future": "legal",
+     "historic": "legal",
+     "timeless": "legal",
+     "gladiator": "legal",
+     "pioneer": "legal",
+     "modern": "legal",
+     "legacy": "legal",
+     "pauper": "not_legal",
+     "vintage": "legal",
+     "penny": "not_legal",
+     "commander": "legal",
+     "oathbreaker": "legal",
+     "standardbrawl": "legal",
+     "brawl": "legal",
+     "competitivebrawl": "legal",
+     "alchemy": "legal",
+     "paupercommander": "not_legal",
+     "duel": "legal",
+     "oldschool": "not_legal",
+     "premodern": "not_legal",
+     "predh": "not_legal",
+     "tlr": "not_legal"
+    },
+    "games": [
+     "paper",
+     "arena",
+     "mtgo"
+    ],
+    "reserved": false,
+    "game_changer": false,
+    "foil": true,
+    "nonfoil": true,
+    "finishes": [
+     "nonfoil",
+     "foil"
+    ],
+    "oversized": false,
+    "promo": false,
+    "reprint": false,
+    "variation": false,
+    "set_id": "d7beb4b7-e1ff-4d35-ab07-5700f17ea1ea",
+    "set": "fin",
+    "set_name": "Final Fantasy",
+    "set_type": "expansion",
+    "set_uri": "https://api.scryfall.com/sets/d7beb4b7-e1ff-4d35-ab07-5700f17ea1ea",
+    "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afin&unique=prints",
+    "scryfall_set_uri": "https://scryfall.com/sets/fin?utm_source=api",
+    "rulings_uri": "https://api.scryfall.com/cards/4c139f30-5ecd-48fd-ae7c-ec2cc98889ff/rulings",
+    "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae6873252-653a-47a8-99b7-b2ef70aa1f7f&unique=prints",
+    "collector_number": "172",
+    "digital": false,
+    "rarity": "mythic",
+    "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+    "artist": "Kevin Glint",
+    "artist_ids": [
+     "1d9ddf35-c50d-4fc7-987c-4e2bf909f75a"
+    ],
+    "illustration_id": "0aa78376-6692-4a02-9502-5573c7fc66ca",
+    "border_color": "black",
+    "frame": "2015",
+    "security_stamp": "triangle",
+    "full_art": false,
+    "textless": false,
+    "booster": true,
+    "story_spotlight": false,
+    "promo_types": [
+     "ffxv",
+     "universesbeyond"
+    ],
+    "edhrec_rank": 4461,
+    "penny_rank": 5778,
+    "preview": {
+     "source": "PC Gamer",
+     "source_uri": "https://www.pcgamer.com/games/card-games/final-fantasy-15s-longest-boss-fight-is-coming-to-magic-the-gathering-hopefully-it-wont-take-30-days-to-defeat/",
+     "previewed_at": "2025-05-21"
+    },
+    "prices": {
+     "usd": "4.39",
+     "usd_foil": "6.15",
+     "usd_etched": null,
+     "eur": "3.02",
+     "eur_foil": "4.31",
+     "tix": "0.02"
+    },
+    "related_uris": {
+     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAncient%2BAdamantoise",
+     "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAncient%2BAdamantoise",
+     "edhrec": "https://edhrec.com/route/?cc=Ancient+Adamantoise"
+    },
+    "purchase_uris": {
+     "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F633190%3Fpage%3D1",
+     "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=826887&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+     "cardhoarder": "https://www.cardhoarder.com/cards/141283?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+    }
+   },
+   {
+    "object": "card",
+    "id": "687d3261-dfbf-4c49-986f-20117b7ab5e7",
+    "oracle_id": "3fe95820-cd7f-4f28-82bf-eb4350ea4179",
+    "multiverse_ids": [
+     607222
+    ],
+    "mtgo_id": 110216,
+    "arena_id": 84458,
+    "tcgplayer_id": 490607,
+    "cardmarket_id": 704041,
+    "name": "Ancient Imperiosaur",
+    "lang": "en",
+    "released_at": "2023-04-21",
+    "uri": "https://api.scryfall.com/cards/687d3261-dfbf-4c49-986f-20117b7ab5e7",
+    "scryfall_uri": "https://scryfall.com/card/mom/174/ancient-imperiosaur?utm_source=api",
+    "layout": "normal",
+    "highres_image": true,
+    "image_status": "highres_scan",
+    "image_updated_at": "2026-07-13T04:29:38Z",
+    "image_uris": {
+     "small": "https://cards.scryfall.io/small/front/6/8/687d3261-dfbf-4c49-986f-20117b7ab5e7.jpg?1783916978",
+     "normal": "https://cards.scryfall.io/normal/front/6/8/687d3261-dfbf-4c49-986f-20117b7ab5e7.jpg?1783916978",
+     "large": "https://cards.scryfall.io/large/front/6/8/687d3261-dfbf-4c49-986f-20117b7ab5e7.jpg?1783916978",
+     "png": "https://cards.scryfall.io/png/front/6/8/687d3261-dfbf-4c49-986f-20117b7ab5e7.png?1783916978",
+     "art_crop": "https://cards.scryfall.io/art_crop/front/6/8/687d3261-dfbf-4c49-986f-20117b7ab5e7.jpg?1783916978",
+     "border_crop": "https://cards.scryfall.io/border_crop/front/6/8/687d3261-dfbf-4c49-986f-20117b7ab5e7.jpg?1783916978",
+     "thumb": "https://cards.scryfall.io/thumb/front/6/8/687d3261-dfbf-4c49-986f-20117b7ab5e7.webp?1783916978",
+     "grid": "https://cards.scryfall.io/grid/front/6/8/687d3261-dfbf-4c49-986f-20117b7ab5e7.webp?1783916978",
+     "display": "https://cards.scryfall.io/display/front/6/8/687d3261-dfbf-4c49-986f-20117b7ab5e7.webp?1783916978",
+     "art": "https://cards.scryfall.io/art/front/6/8/687d3261-dfbf-4c49-986f-20117b7ab5e7.webp?1783916978",
+     "crop": "https://cards.scryfall.io/crop/front/6/8/687d3261-dfbf-4c49-986f-20117b7ab5e7.webp?1783916978",
+     "jpeg": "https://cards.scryfall.io/normal/front/6/8/687d3261-dfbf-4c49-986f-20117b7ab5e7.jpg?1783916978"
+    },
+    "mana_cost": "{5}{G}{G}",
+    "cmc": 7,
+    "type_line": "Creature — Dinosaur",
+    "oracle_text": "Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.)\nTrample, ward {2}\nThis creature enters with two +1/+1 counters on it for each creature that convoked it.",
+    "power": "6",
+    "toughness": "6",
+    "colors": [
+     "G"
+    ],
+    "color_identity": [
+     "G"
+    ],
+    "keywords": [
+     "Trample",
+     "Ward",
+     "Convoke"
+    ],
+    "legalities": {
+     "standard": "not_legal",
+     "future": "not_legal",
+     "historic": "legal",
+     "timeless": "legal",
+     "gladiator": "legal",
+     "pioneer": "legal",
+     "modern": "legal",
+     "legacy": "legal",
+     "pauper": "not_legal",
+     "vintage": "legal",
+     "penny": "legal",
+     "commander": "legal",
+     "oathbreaker": "legal",
+     "standardbrawl": "not_legal",
+     "brawl": "legal",
+     "competitivebrawl": "legal",
+     "alchemy": "not_legal",
+     "paupercommander": "not_legal",
+     "duel": "legal",
+     "oldschool": "not_legal",
+     "premodern": "not_legal",
+     "predh": "not_legal",
+     "tlr": "not_legal"
+    },
+    "games": [
+     "paper",
+     "arena",
+     "mtgo"
+    ],
+    "reserved": false,
+    "game_changer": false,
+    "foil": true,
+    "nonfoil": true,
+    "finishes": [
+     "nonfoil",
+     "foil"
+    ],
+    "oversized": false,
+    "promo": false,
+    "reprint": false,
+    "variation": false,
+    "set_id": "392f7315-dc53-40a3-a2cc-5482dbd498b3",
+    "set": "mom",
+    "set_name": "March of the Machine",
+    "set_type": "expansion",
+    "set_uri": "https://api.scryfall.com/sets/392f7315-dc53-40a3-a2cc-5482dbd498b3",
+    "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amom&unique=prints",
+    "scryfall_set_uri": "https://scryfall.com/sets/mom?utm_source=api",
+    "rulings_uri": "https://api.scryfall.com/cards/687d3261-dfbf-4c49-986f-20117b7ab5e7/rulings",
+    "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A3fe95820-cd7f-4f28-82bf-eb4350ea4179&unique=prints",
+    "collector_number": "174",
+    "digital": false,
+    "rarity": "rare",
+    "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+    "artist": "Piotr Foksowicz",
+    "artist_ids": [
+     "56e839e4-8f89-4fde-895e-61a740af38cb"
+    ],
+    "illustration_id": "25383644-045f-469f-989a-8f6d2fd41719",
+    "border_color": "black",
+    "frame": "2015",
+    "security_stamp": "oval",
+    "full_art": false,
+    "textless": false,
+    "booster": true,
+    "story_spotlight": false,
+    "edhrec_rank": 8604,
+    "penny_rank": 8594,
+    "preview": {
+     "source": "Wizards of the Coast",
+     "source_uri": "https://magic.wizards.com/en/news/card-image-gallery/march-of-the-machine",
+     "previewed_at": "2023-03-31"
+    },
+    "prices": {
+     "usd": "0.32",
+     "usd_foil": "0.44",
+     "usd_etched": null,
+     "eur": "0.35",
+     "eur_foil": "0.74",
+     "tix": "0.02"
+    },
+    "related_uris": {
+     "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=607222&printed=false",
+     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAncient%2BImperiosaur",
+     "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAncient%2BImperiosaur",
+     "edhrec": "https://edhrec.com/route/?cc=Ancient+Imperiosaur"
+    },
+    "purchase_uris": {
+     "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F490607%3Fpage%3D1",
+     "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=704041&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+     "cardhoarder": "https://www.cardhoarder.com/cards/110216?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+    }
+   },
+   {
+    "object": "card",
+    "id": "2979104f-7570-487c-8024-131d7ee3ab91",
+    "oracle_id": "cddbd819-4895-4712-b44b-d6b51f3d8646",
+    "multiverse_ids": [
+     629542
+    ],
+    "mtgo_id": 116378,
+    "arena_id": 86727,
+    "tcgplayer_id": 513975,
+    "cardmarket_id": 729905,
+    "name": "Archive Dragon",
+    "lang": "en",
+    "released_at": "2023-09-08",
+    "uri": "https://api.scryfall.com/cards/2979104f-7570-487c-8024-131d7ee3ab91",
+    "scryfall_uri": "https://scryfall.com/card/woe/41/archive-dragon?utm_source=api",
+    "layout": "normal",
+    "highres_image": true,
+    "image_status": "highres_scan",
+    "image_updated_at": "2026-07-13T03:58:43Z",
+    "image_uris": {
+     "small": "https://cards.scryfall.io/small/front/2/9/2979104f-7570-487c-8024-131d7ee3ab91.jpg?1783915123",
+     "normal": "https://cards.scryfall.io/normal/front/2/9/2979104f-7570-487c-8024-131d7ee3ab91.jpg?1783915123",
+     "large": "https://cards.scryfall.io/large/front/2/9/2979104f-7570-487c-8024-131d7ee3ab91.jpg?1783915123",
+     "png": "https://cards.scryfall.io/png/front/2/9/2979104f-7570-487c-8024-131d7ee3ab91.png?1783915123",
+     "art_crop": "https://cards.scryfall.io/art_crop/front/2/9/2979104f-7570-487c-8024-131d7ee3ab91.jpg?1783915123",
+     "border_crop": "https://cards.scryfall.io/border_crop/front/2/9/2979104f-7570-487c-8024-131d7ee3ab91.jpg?1783915123",
+     "thumb": "https://cards.scryfall.io/thumb/front/2/9/2979104f-7570-487c-8024-131d7ee3ab91.webp?1783915123",
+     "grid": "https://cards.scryfall.io/grid/front/2/9/2979104f-7570-487c-8024-131d7ee3ab91.webp?1783915123",
+     "display": "https://cards.scryfall.io/display/front/2/9/2979104f-7570-487c-8024-131d7ee3ab91.webp?1783915123",
+     "art": "https://cards.scryfall.io/art/front/2/9/2979104f-7570-487c-8024-131d7ee3ab91.webp?1783915123",
+     "crop": "https://cards.scryfall.io/crop/front/2/9/2979104f-7570-487c-8024-131d7ee3ab91.webp?1783915123",
+     "jpeg": "https://cards.scryfall.io/normal/front/2/9/2979104f-7570-487c-8024-131d7ee3ab91.jpg?1783915123"
+    },
+    "mana_cost": "{4}{U}{U}",
+    "cmc": 6,
+    "type_line": "Creature — Dragon Wizard",
+    "oracle_text": "Flying\nWard {2} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}.)\nWhen this creature enters, scry 2.",
+    "power": "4",
+    "toughness": "6",
+    "colors": [
+     "U"
+    ],
+    "color_identity": [
+     "U"
+    ],
+    "keywords": [
+     "Scry",
+     "Flying",
+     "Ward"
+    ],
+    "legalities": {
+     "standard": "legal",
+     "future": "not_legal",
+     "historic": "legal",
+     "timeless": "legal",
+     "gladiator": "legal",
+     "pioneer": "legal",
+     "modern": "legal",
+     "legacy": "legal",
+     "pauper": "not_legal",
+     "vintage": "legal",
+     "penny": "not_legal",
+     "commander": "legal",
+     "oathbreaker": "legal",
+     "standardbrawl": "legal",
+     "brawl": "legal",
+     "competitivebrawl": "legal",
+     "alchemy": "not_legal",
+     "paupercommander": "not_legal",
+     "duel": "legal",
+     "oldschool": "not_legal",
+     "premodern": "not_legal",
+     "predh": "not_legal",
+     "tlr": "not_legal"
+    },
+    "games": [
+     "paper",
+     "arena",
+     "mtgo"
+    ],
+    "reserved": false,
+    "game_changer": false,
+    "foil": true,
+    "nonfoil": true,
+    "finishes": [
+     "nonfoil",
+     "foil"
+    ],
+    "oversized": false,
+    "promo": false,
+    "reprint": false,
+    "variation": false,
+    "set_id": "79139661-13ee-43c4-8bad-a8c069f1a1df",
+    "set": "woe",
+    "set_name": "Wilds of Eldraine",
+    "set_type": "expansion",
+    "set_uri": "https://api.scryfall.com/sets/79139661-13ee-43c4-8bad-a8c069f1a1df",
+    "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Awoe&unique=prints",
+    "scryfall_set_uri": "https://scryfall.com/sets/woe?utm_source=api",
+    "rulings_uri": "https://api.scryfall.com/cards/2979104f-7570-487c-8024-131d7ee3ab91/rulings",
+    "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Acddbd819-4895-4712-b44b-d6b51f3d8646&unique=prints",
+    "collector_number": "41",
+    "digital": false,
+    "rarity": "uncommon",
+    "flavor_text": "\"Fascinating. It says here that dragons cannot read.\"",
+    "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+    "artist": "Tyler Walpole",
+    "artist_ids": [
+     "70c4c8c7-61a8-44e7-8fb1-161b7f943e7e"
+    ],
+    "illustration_id": "4c57c422-31e4-43b4-935e-d1250054324f",
+    "border_color": "black",
+    "frame": "2015",
+    "full_art": false,
+    "textless": false,
+    "booster": true,
+    "story_spotlight": false,
+    "edhrec_rank": 16108,
+    "prices": {
+     "usd": "0.18",
+     "usd_foil": "0.34",
+     "usd_etched": null,
+     "eur": "0.09",
+     "eur_foil": "0.20",
+     "tix": "0.03"
+    },
+    "related_uris": {
+     "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=629542&printed=false",
+     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DArchive%2BDragon",
+     "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DArchive%2BDragon",
+     "edhrec": "https://edhrec.com/route/?cc=Archive+Dragon"
+    },
+    "purchase_uris": {
+     "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F513975%3Fpage%3D1",
+     "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=729905&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+     "cardhoarder": "https://www.cardhoarder.com/cards/116378?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+    }
+   },
+   {
+    "object": "card",
+    "id": "c8a40d37-6bd7-4476-9968-36b1988f36e2",
+    "oracle_id": "f1ecb3d7-5ea0-45b2-b1b0-d7ae304db2a1",
+    "multiverse_ids": [
+     633177
+    ],
+    "mtgo_id": 117274,
+    "tcgplayer_id": 513857,
+    "cardmarket_id": 730051,
+    "name": "Archmage of Echoes",
+    "lang": "en",
+    "released_at": "2023-09-08",
+    "uri": "https://api.scryfall.com/cards/c8a40d37-6bd7-4476-9968-36b1988f36e2",
+    "scryfall_uri": "https://scryfall.com/card/woc/9/archmage-of-echoes?utm_source=api",
+    "layout": "normal",
+    "highres_image": true,
+    "image_status": "highres_scan",
+    "image_updated_at": "2026-07-13T03:56:28Z",
+    "image_uris": {
+     "small": "https://cards.scryfall.io/small/front/c/8/c8a40d37-6bd7-4476-9968-36b1988f36e2.jpg?1783914988",
+     "normal": "https://cards.scryfall.io/normal/front/c/8/c8a40d37-6bd7-4476-9968-36b1988f36e2.jpg?1783914988",
+     "large": "https://cards.scryfall.io/large/front/c/8/c8a40d37-6bd7-4476-9968-36b1988f36e2.jpg?1783914988",
+     "png": "https://cards.scryfall.io/png/front/c/8/c8a40d37-6bd7-4476-9968-36b1988f36e2.png?1783914988",
+     "art_crop": "https://cards.scryfall.io/art_crop/front/c/8/c8a40d37-6bd7-4476-9968-36b1988f36e2.jpg?1783914988",
+     "border_crop": "https://cards.scryfall.io/border_crop/front/c/8/c8a40d37-6bd7-4476-9968-36b1988f36e2.jpg?1783914988",
+     "thumb": "https://cards.scryfall.io/thumb/front/c/8/c8a40d37-6bd7-4476-9968-36b1988f36e2.webp?1783914988",
+     "grid": "https://cards.scryfall.io/grid/front/c/8/c8a40d37-6bd7-4476-9968-36b1988f36e2.webp?1783914988",
+     "display": "https://cards.scryfall.io/display/front/c/8/c8a40d37-6bd7-4476-9968-36b1988f36e2.webp?1783914988",
+     "art": "https://cards.scryfall.io/art/front/c/8/c8a40d37-6bd7-4476-9968-36b1988f36e2.webp?1783914988",
+     "crop": "https://cards.scryfall.io/crop/front/c/8/c8a40d37-6bd7-4476-9968-36b1988f36e2.webp?1783914988",
+     "jpeg": "https://cards.scryfall.io/normal/front/c/8/c8a40d37-6bd7-4476-9968-36b1988f36e2.jpg?1783914988"
+    },
+    "mana_cost": "{4}{U}",
+    "cmc": 5,
+    "type_line": "Creature — Faerie Wizard",
+    "oracle_text": "Flying, ward {2}\nWhenever you cast a Faerie or Wizard permanent spell, copy it. (The copy becomes a token.)",
+    "power": "4",
+    "toughness": "4",
+    "colors": [
+     "U"
+    ],
+    "color_identity": [
+     "U"
+    ],
+    "keywords": [
+     "Flying",
+     "Ward"
+    ],
+    "legalities": {
+     "standard": "not_legal",
+     "future": "not_legal",
+     "historic": "not_legal",
+     "timeless": "not_legal",
+     "gladiator": "not_legal",
+     "pioneer": "not_legal",
+     "modern": "not_legal",
+     "legacy": "legal",
+     "pauper": "not_legal",
+     "vintage": "legal",
+     "penny": "not_legal",
+     "commander": "legal",
+     "oathbreaker": "legal",
+     "standardbrawl": "not_legal",
+     "brawl": "not_legal",
+     "competitivebrawl": "not_legal",
+     "alchemy": "not_legal",
+     "paupercommander": "not_legal",
+     "duel": "legal",
+     "oldschool": "not_legal",
+     "premodern": "not_legal",
+     "predh": "not_legal",
+     "tlr": "not_legal"
+    },
+    "games": [
+     "paper",
+     "mtgo"
+    ],
+    "reserved": false,
+    "game_changer": false,
+    "foil": false,
+    "nonfoil": true,
+    "finishes": [
+     "nonfoil"
+    ],
+    "oversized": false,
+    "promo": false,
+    "reprint": false,
+    "variation": false,
+    "set_id": "51c0814a-2db2-4182-9aac-77340e9a540d",
+    "set": "woc",
+    "set_name": "Wilds of Eldraine Commander",
+    "set_type": "commander",
+    "set_uri": "https://api.scryfall.com/sets/51c0814a-2db2-4182-9aac-77340e9a540d",
+    "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Awoc&unique=prints",
+    "scryfall_set_uri": "https://scryfall.com/sets/woc?utm_source=api",
+    "rulings_uri": "https://api.scryfall.com/cards/c8a40d37-6bd7-4476-9968-36b1988f36e2/rulings",
+    "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Af1ecb3d7-5ea0-45b2-b1b0-d7ae304db2a1&unique=prints",
+    "collector_number": "9",
+    "digital": false,
+    "rarity": "rare",
+    "flavor_text": "\"The High Fae are capable of magics that would make even the great Gadwick himself seem little more than a clumsy apprentice.\"\n—Chulane, Teller of Tales",
+    "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+    "artist": "Olena Richards",
+    "artist_ids": [
+     "fad4282c-49d1-4b5b-be1d-713369fc8bc8"
+    ],
+    "illustration_id": "298bd1ab-735f-4a62-a7c7-20c8cf63939a",
+    "border_color": "black",
+    "frame": "2015",
+    "security_stamp": "oval",
+    "full_art": false,
+    "textless": false,
+    "booster": false,
+    "story_spotlight": false,
+    "edhrec_rank": 4348,
+    "prices": {
+     "usd": "13.78",
+     "usd_foil": null,
+     "usd_etched": null,
+     "eur": "8.82",
+     "eur_foil": null,
+     "tix": "3.54"
+    },
+    "related_uris": {
+     "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=633177&printed=false",
+     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DArchmage%2Bof%2BEchoes",
+     "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DArchmage%2Bof%2BEchoes",
+     "edhrec": "https://edhrec.com/route/?cc=Archmage+of+Echoes"
+    },
+    "purchase_uris": {
+     "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F513857%3Fpage%3D1",
+     "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=730051&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+     "cardhoarder": "https://www.cardhoarder.com/cards/117274?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+    }
+   }
+  ]
+ }
+}

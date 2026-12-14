@@ -36,6 +36,7 @@ export async function importDeck(name, text, status) {
   const deck = { id: Date.now().toString(36), name: name || t('d.default'), created: Date.now(), entries: [] };
   ok.forEach(e => { const x = deck.entries.find(y => y.name === e.en && y.section === e.section); if (x) x.count += e.count; else deck.entries.push({ name: e.en, count: e.count, section: e.section, set: e.set, cn: e.cn }); });
   deck.cmd = (deck.entries.find(e => e.section === 'Commander') || {}).name || '';
+  if (!name && deck.cmd) deck.name = deck.cmd.split(' // ')[0];      // unnamed: call it after its commander, not "Deck"
   addDeck(deck);
   syncDeck(deck);
   return { deck, lost };

@@ -20,7 +20,7 @@ export const rule = {
     const big = /^\d{3}$/.test(par) && nums.length > 40;
     const text = nums.map(x => R.rules[x]).join(' ').toLowerCase();
     const kws = Object.keys(R.keywords).filter(k => !R.keywords[k].sec.startsWith(n.slice(0, 3) + '.') && new RegExp('\\b' + k.toLowerCase() + '\\b').test(text)).slice(0, 16);
-    return `<div class="kicker">${t('rule')} · ${esc(R.titles[n.slice(0, 3)] || '')}</div><h1>${n}</h1>
+    return `<div class="kicker">${t('rule')} · ${esc(R.titles[n.slice(0, 3)] || '')}</div><h1>${n}${ruleName(n) ? ` <span class="h1sub">· ${esc(ruleName(n))}</span>` : ''}</h1>
       <div class="actions"><a class="btn" href="/rules/${n.slice(0, 3)}/${n}">${t('r.inBook')}</a><button class="btn" data-act="share">${t('share')}</button>${copyMenu()}</div>` +
       (big ? `<div class="list" lang="en">${nums.filter(x => /^\d{3}(\.\d+)?$/.test(x)).map(x => `<a class="item" href="/rule/${x}"><span class="main"><span class="t">${x} ${esc(R.rules[x].split('\n')[0].slice(0, 80))}</span></span></a>`).join('')}</div>`
         : nums.map(x => ruleHTML(x, { focus: x === n && n !== par })).join('')) +
@@ -38,6 +38,8 @@ export const glossary = {
 };
 
 const chapters = () => R.order.filter(n => /^\d{3}$/.test(n));
+/** the short name of the rule a subrule belongs to: 702.21a -> Ward */
+const ruleName = n => { const mid = (n.match(/^\d{3}\.\d+/) || [])[0]; return mid && mid !== n && R.rules[mid] && R.rules[mid].length < 45 && !/\.$/.test(R.rules[mid]) ? R.rules[mid] : ''; };
 function bookIndex() {
   return `<div class="kicker">Comprehensive Rules · ${esc(R.effective)}</div><h1>${t('b.title')}</h1><p class="sub">${t('b.sub')}</p>` +
     Object.entries(R.sections).map(([s, name]) => `<details class="box" lang="en"><summary>${s}. ${esc(name)}</summary><div class="list">${chapters().filter(c => c[0] === s).map(c => `<a class="item" href="/rules/${c}"><span class="main"><span class="t">${c}. ${esc(R.rules[c])}</span></span><span class="r">›</span></a>`).join('')}</div></details>`).join('') +

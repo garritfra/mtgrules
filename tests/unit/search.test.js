@@ -63,3 +63,12 @@ test('digital-only cards are marked (no EDHREC link for them)', () => {
   assert.ok(!dig.has(at('Sol Ring')) && !dig.has(at('Questing Beast')));
   assert.ok(dig.size > 300 && dig.size < 3000, String(dig.size));
 });
+
+test('ranking: whole-word matches before prefixes, popular before obscure, Un-cards last', () => {
+  const j = JSON.parse(readFileSync(new URL('../../app/data/cards.json', import.meta.url), 'utf8')), ix = makeCardIndex(j);
+  const top = (q, n = 1) => searchCards(ix, q, n).map(r => j.cards[r.i][0]);
+  assert.equal(top('bolt')[0], 'Lightning Bolt');
+  assert.equal(top('sol')[0], 'Sol Ring');
+  assert.ok(!top('goblin', 10).includes('_____ Goblin'), 'joke card not in the top 10');
+  assert.equal(j.pop.length, j.cards.length, 'one popularity digit per card');
+});

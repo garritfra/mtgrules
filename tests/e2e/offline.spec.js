@@ -10,6 +10,6 @@ test.describe('offline', () => {
     await page.goto('/kw/ward');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ward');
     await page.goto('/rule/702.19b');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('702.19b');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('702.19b · Trample');
   });
 });

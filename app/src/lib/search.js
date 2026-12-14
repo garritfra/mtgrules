@@ -19,9 +19,10 @@ export function normSlow(s) { return String(s || '').normalize('NFD').replace(/[
 function scoreName(nm, q) {   // 0 best; -1 no match
   if (!nm) return -1;
   if (nm === q) return 0;
-  if (nm.indexOf(q) === 0) return 1;
-  const i = nm.indexOf(' ' + q); if (i >= 0) return 2;
-  if (nm.indexOf(q) > 0) return 3;
+  if ((' ' + nm + ' ').indexOf(' ' + q + ' ') >= 0) return 1;   // the whole word(s): "bolt" in "Lightning Bolt"
+  if (nm.indexOf(q) === 0) return 2;                             // start of the name: "bolt" in "Boltfire"
+  if (nm.indexOf(' ' + q) >= 0) return 3;                        // start of a word
+  if (nm.indexOf(q) > 0) return 4;
   return -1;
 }
 /* cards: [[name,type,mana,kwIdx]]; loc: {lang: [names]} -> results [{i, lang, name, s}] */
@@ -43,16 +44,18 @@ export function searchCards(idx, q, limit) {
     }
     if (best < 0 && words.length > 1) {   // all words somewhere in one name
       const all = [idx.n[i]].concat(Object.keys(idx.loc).map(function (L) { return idx.loc[L][i]; }));
-      for (let j = 0; j < all.length; j++) if (all[j] && words.every(function (w) { return all[j].indexOf(w) >= 0; })) { best = 4; name = idx.cards[i][0]; break; }
+      for (let j = 0; j < all.length; j++) if (all[j] && words.every(function (w) { return all[j].indexOf(w) >= 0; })) { best = 5; name = idx.cards[i][0]; break; }
     }
-    if (best >= 0) { hits.push(i); res.push({ i: i, s: best + (idx.cards[i][4] ? 5 : 0), lang: lang, name: name }); }
+    if (best >= 0) { hits.push(i); res.push({ i: i, s: best + (idx.cards[i][5] ? 10 : 0), lang: lang, name: name }); }   // [5]: Un-/playtest card
   }
   idx._last = { nq: nq, sig: sig, hits: hits };
-  res.sort(function (a, b) { return a.s - b.s || idx.n[a.i].length - idx.n[b.i].length; });
+  // same kind of match: the cards people play first (idx.pop: one base-36 digit per card, '0' = most played)
+  const pop = idx.pop ? function (i) { return parseInt(idx.pop[i], 36) || 0; } : function () { return 0; };
+  res.sort(function (a, b) { return a.s - b.s || pop(a.i) - pop(b.i) || idx.n[a.i].length - idx.n[b.i].length; });
   return res.slice(0, limit || 30);
 }
 export function makeCardIndex(json) {
-  return { cards: json.cards, kw: json.kw, slugs: json.slugs || {}, n: json.cards.map(function (c) { return norm(c[0]); }), loc: {}, raw: {} };
+  return { cards: json.cards, kw: json.kw, slugs: json.slugs || {}, pop: json.pop || null, n: json.cards.map(function (c) { return norm(c[0]); }), loc: {}, raw: {} };
 }
 export function addLang(idx, lang, names) { idx.raw[lang] = names; idx.loc[lang] = names.map(function (x) { return x ? norm(x) : 0; }); }
 
