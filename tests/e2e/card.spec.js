@@ -37,7 +37,8 @@ test.describe('card page', () => {
     await expect(v.locator('.ctext')).toContainText('destroy target creature');
     await expect(v.locator('#similar .skel .item')).toHaveCount(6);    // placeholders, nothing fetched yet
     expect(edhrec).toBe(0);
-    await v.locator('#similar').scrollIntoViewIfNeeded();
+    await expect(v.locator('.spin')).toHaveCount(0);                  // rulings in: the page stops re-rendering
+    await expect(async () => { await v.locator('#similar').scrollIntoViewIfNeeded({ timeout: 1000 }); }).toPass();
     const list = v.locator('.list.similar:not(.skel)');
     await expect(list.locator('a.item')).toHaveCount(6);
     await expect(list.locator('a.item img.thumb')).toHaveCount(6);       // the six cards came from Scryfall in one request

@@ -36,6 +36,9 @@ export const test = base.extend({
         writeFileSync(file, JSON.stringify({ request: req.method() + ' ' + req.url(), post: req.postData() || undefined, status: r.status(), body }, null, 1));
         return route.fulfill({ response: r });
       }
+      // EDHREC loads when the similar-cards section scrolls near the viewport – timing-dependent in other tests.
+      // Unrecorded EDHREC pages answer "no list"; the similar-cards test checks its own recording by content.
+      if (req.url().startsWith('https://json.edhrec.com/')) return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' });
       unrecorded.push(req.method() + ' ' + req.url());
       return route.fulfill({ status: 503, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' });
     };
