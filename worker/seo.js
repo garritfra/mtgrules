@@ -120,15 +120,30 @@ export async function describe(env, url) {
   return null;
 }
 
+/* Sitemaps: /sitemap.xml is an index of /sitemaps/pages.xml (keywords, glossary, chapters, topics), rules.xml (every
+   numbered rule) and cards-<a…z,0>.xml (every card, one file per first character – each far below the 50,000 limit). */
+const SHARDS = 'abcdefghijklmnopqrstuvwxyz0'.split('');
+const xml = body => new Response(`<?xml version="1.0" encoding="UTF-8"?>\n${body}\n`, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+const urlset = paths => xml(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(p => `<url><loc>${esc(ORIGIN + p)}</loc></url>`).join('')}</urlset>`);
 export async function sitemap(env, url) {
   const P = await data(env, url.origin, '/data/seo/pages.json'); if (!P) return new Response('unavailable', { status: 503 });
-  const u = p => `<url><loc>${esc(ORIGIN + p)}</loc></url>`;
-  const paths = ['/', '/rules', '/rules/glossary', '/keywords', '/topics']
+  const parts = ['pages', 'rules'].concat(SHARDS.map(c => 'cards-' + c));
+  return xml(`<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${parts.map(p => `<sitemap><loc>${ORIGIN}/sitemaps/${p}.xml</loc></sitemap>`).join('')}</sitemapindex>`);
+}
+export async function sitemapPart(env, url) {
+  const m = /^\/sitemaps\/(pages|rules|cards-([a-z0]))\.xml$/.exec(url.pathname); if (!m) return new Response('not found', { status: 404 });
+  if (m[2]) {
+    const C = await data(env, url.origin, `/data/seo/cards-${m[2]}.json`); if (!C) return new Response('not found', { status: 404 });
+    return urlset(Object.keys(C).sort().map(sl => '/card/' + sl));
+  }
+  const P = await data(env, url.origin, '/data/seo/pages.json'); if (!P) return new Response('unavailable', { status: 503 });
+  if (m[1] === 'rules') {
+    const R = await data(env, url.origin, '/data/seo/rules.json'); if (!R) return new Response('unavailable', { status: 503 });
+    return urlset(Object.keys(R).filter(n => n.includes('.')).map(n => '/rule/' + n));
+  }
+  return urlset(['/', '/rules', '/rules/glossary', '/keywords', '/topics']
     .concat(Object.keys(P.chapters).map(n => '/rules/' + n))
     .concat(Object.keys(P.kw).map(k => '/kw/' + k))
     .concat(Object.keys(P.topics).map(id => '/topic/' + id))
-    .concat(Object.keys(P.gl).map(g => '/gl/' + g));
-  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(u).join('')}</urlset>\n`,
-    { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+    .concat(Object.keys(P.gl).map(g => '/gl/' + g)));
 }
-

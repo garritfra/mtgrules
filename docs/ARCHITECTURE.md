@@ -27,7 +27,9 @@ app/src/                       the app (bundled into app/app.js by build/bundle.
   lib/                         pure logic, no DOM: rules ranking, inline linker, search/slugs, deck lists, concepts, card of the day,
                                rulematch.js + xrank.js (card × card: matching rulings, ranking rules from both card texts)
   workers/cards.js             parses and normalises the 35k card names off the main thread
-worker/                        Cloudflare Worker: titles, descriptions, share images, sitemap (imports app/src/lib for slugs, card of the day)
+worker/                        Cloudflare Worker: titles, descriptions, share images, sitemap index (pages, every rule, every card),
+                               server-rendered body for card pages (Oracle text, keyword rules, official rulings) and rule pages
+                               (full text, subrules) – ssr.js; imports app/src/lib for slugs, card of the day
 tests/unit/                    node:test against the real data (lib/, translations, design tokens, Worker, service worker)
 tests/eval/                    npm run eval: how useful the compare page is, in numbers (docs/spikes/compare.md)
 tests/e2e/                     Playwright: every feature in Chromium, Scryfall answers replayed from tests/e2e/scryfall/
