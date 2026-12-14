@@ -37,6 +37,15 @@ test.describe('interaction', () => {
     await expect(first).toContainText('only stops combat damage from being prevented');
     await expect(first.locator('mark', { hasText: /^prevent/i }).first()).toBeVisible();
     await expect(v.locator('#xgroups .crow').first()).toBeVisible();     // ranked rules still there
+    await expect(v.locator('.spin')).toHaveCount(0);                    // nothing left loading
+  });
+
+  test('card × card without rulings that match: loads completely (Sol Ring × Manalith)', async ({ page }) => {
+    await page.goto('/x/card:sol-ring/card:manalith');
+    const v = view(page);
+    await expect(v.locator('.xcards .xcard')).toHaveCount(2);
+    await expect(v.getByText(en['x.rulingsNone'])).toBeVisible();
+    await expect(v.locator('.spin')).toHaveCount(0);
   });
 
   test('two keywords that interact: the connecting rules side by side (deathtouch × trample)', async ({ page }) => {

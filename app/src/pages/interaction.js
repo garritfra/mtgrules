@@ -180,10 +180,10 @@ function render(route) {
   const ca = A.name && cache[A.name.toLowerCase()], cb = B.name && cache[B.name.toLowerCase()], cards = !!(ca && cb && A.name && B.name);
   const ready = cards && weightsReady();
   if (cards) h += cardTexts(A, B, ca, cb) + (ready ? cardRulings(A, B, ca, cb) : `<h2>${t('x.rulings')}</h2><p class="hint"><span class="spin"></span>${t('loading')}</p>`);
+  else if (A.name && B.name) h += `<p class="hint"><span class="spin"></span>${t('loading')}</p>`;   // the cards themselves
   const kwPair = !A.name && !B.name && A.kws.length === 1 && B.kws.length === 1 && !A.rule && !B.rule && !A.topic && !B.topic;
   const br = kwPair && weightsReady() ? bridges(A.kws[0], B.kws[0], W) : null;
   if (br) h += kwView(A, B, br);
-  else if (A.name && B.name) h += `<p class="hint"><span class="spin"></span>${t('loading')}</p>`;
   const ranked = (ready ? rankCards(Object.assign({}, A, { oracle: oracleOf(ca) }), Object.assign({}, B, { oracle: oracleOf(cb) }), W) : C.merge(interact(A, B), C.rank(A, B, R.rules))).slice(0, 30);
   const bridged = br && br.length ? C.merge(br.slice(0, 2).flatMap(x => [{ n: x.a, s: 40, why: ['bridge\u0001' + A.label + '\u0001' + B.label] }, { n: x.b, s: 40, why: ['bridge\u0001' + A.label + '\u0001' + B.label] }]), ranked) : ranked;
   h += bridged.length ? rankedHTML(bridged.slice(0, 30), A, B, !!br) : `<p class="hint">${t('x.none')}</p>`;
