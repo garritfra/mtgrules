@@ -9,6 +9,7 @@ test.describe('rules, keywords, glossary, topics', () => {
     await expect(v.locator('[id="r-702.21a"]')).toBeVisible();
     const withIt = v.getByRole('heading', { name: new RegExp(en['k.withIt'].replace('{k}', 'Ward')) });
     await withIt.scrollIntoViewIfNeeded();            // the card list loads when it scrolls into view
+    await page.mouse.wheel(0, 300);
     await expect(v.locator('a.item[href^="/card/"]').first()).toBeVisible();
     await expect(v.locator('.kw-names')).toContainText('DE Abwehr');
   });
