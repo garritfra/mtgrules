@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { describe, sitemap } from '../../worker/seo.js';
+import { describe, sitemap, sitemapPart } from '../../worker/seo.js';
 
 const root = new URL('../../app', import.meta.url).pathname;
 const env = { ASSETS: { fetch: async req => { const p = new URL(req.url).pathname; try { return new Response(readFileSync(root + p)); } catch (e) { return new Response('nf', { status: 404 }); } } } };
@@ -48,8 +48,38 @@ test('titles, descriptions, redirects, 404s, links', async () => {
   for (const p of ['/kw/ward', '/card/sol-ring', '/rule/702.21a', '/rules/702', '/gl/commander-tax', '/topic/artifact', '/keywords', '/topics', '/rules', '/rules/glossary', '/x/kw:deathtouch/kw:trample']) {
     const x = await d(p); check(x.title.length <= 70, 'title length ' + p, x.title.length); check(x.description.length <= 160 && x.description.length >= 70, 'description length ' + p, x.description.length);
   }
-  const sm = await (await sitemap(env, new URL('https://mtg.slashdev.space/sitemap.xml'))).text();
-  const n = (sm.match(/<loc>/g) || []).length;
-  check(n > 1000 && sm.includes('/kw/ward</loc>') && sm.includes('/gl/commander-tax</loc>'), 'sitemap', n);
+  const idx = await (await sitemap(env, new URL('https://mtg.slashdev.space/sitemap.xml'))).text();
+  const parts = [...idx.matchAll(/<loc>https:\/\/mtg\.slashdev\.space(\/sitemaps\/[^<]+)<\/loc>/g)].map(x => x[1]);
+  check(idx.includes('<sitemapindex') && parts.length === 29, 'sitemap index', parts);
+  const all = [];
+  for (const p of parts) { const r = await sitemapPart(env, new URL('https://mtg.slashdev.space' + p)); check(r.status === 200, 'sitemap part ' + p, r.status); const x = (await r.text()).match(/<loc>[^<]+/g) || []; check(x.length < 50000, 'sitemap part size ' + p, x.length); all.push(...x.map(l => l.slice(5 + 'https://mtg.slashdev.space'.length))); }
+  check(all.includes('/kw/ward') && all.includes('/gl/commander-tax') && all.includes('/rule/702.21a') && all.includes('/card/sol-ring'), 'sitemap contents');
+  check(all.length > 38000 && new Set(all).size === all.length, 'sitemap: every page once', all.length);
+  for (const p of ['/card/sol-ring', '/rule/702.21a', '/kw/ward', '/gl/commander-tax']) check(!(await d(p)).status && !(await d(p)).redirect, 'sitemap URL is a real page ' + p);
+  for (const p of all.filter((x, i) => i % 997 === 0)) { const x = await d(p); check(x && !x.status && !x.redirect, 'sampled sitemap URL resolves ' + p, x); }
   assert.deepEqual(fails, []);
+});
+
+test('server-rendered body: card text, keyword rules and rulings; a rule in full with its subrules', async () => {
+  const { cardSSR, ruleSSR } = await import('../../worker/ssr.js');
+  globalThis.caches = { default: { match: async () => null, put: async () => {} } };
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async u => {      // Scryfall, offline
+    u = String(u);
+    if (u.includes('/cards/named')) return new Response(JSON.stringify({ id: 'qb', name: 'Questing Beast', mana_cost: '{2}{G}{G}', type_line: 'Legendary Creature — Beast', oracle_text: 'Vigilance, deathtouch, haste\nQuesting Beast can\'t be blocked by creatures with power 2 or less.', power: '4', toughness: '4', scryfall_uri: 'https://scryfall.com/card/x' }));
+    if (u.includes('/rulings')) return new Response(JSON.stringify({ data: [{ published_at: '2019-10-04', comment: 'Questing Beast only stops combat damage from being prevented …', source: 'wotc' }] }));
+    return new Response('{}', { status: 404 });
+  };
+  try {
+    const ctx = { waitUntil: () => {} };
+    const c = await cardSSR(env, 'https://mtg.slashdev.space', ctx, 'questing-beast');
+    assert.ok(c.html.includes('can&#39;t be blocked') || c.html.includes("can't be blocked"), 'oracle text');
+    assert.ok(c.html.includes('href="/kw/deathtouch"') && c.html.includes('702.2b'), 'keyword with its rules');
+    assert.ok(c.html.includes('Official rulings') && c.html.includes('only stops combat damage'), 'rulings');
+    assert.ok(c.description.startsWith('Questing Beast {2}{G}{G} · Legendary Creature') && c.description.length <= 160, c.description);
+    const r = await ruleSSR(env, 'https://mtg.slashdev.space', ctx, '702.26');
+    assert.ok(r.lead === 'Phasing' && r.html.includes('702.26a') && r.html.includes('702.26b'), 'rule with subrules');
+    const r2 = await ruleSSR(env, 'https://mtg.slashdev.space', ctx, '702.6a');
+    assert.ok(r2.lead.startsWith('Equip is an activated ability') && r2.lead.includes('Activate only as a sorcery') && r2.html.includes('Part of rule 702.6'), 'full rule text + parent');
+  } finally { globalThis.fetch = realFetch; }
 });

@@ -8,7 +8,7 @@ import { pageMd, reason } from '../app/src/lib/markdown.js';
 import { ORIGIN } from './seo.js';
 
 let D = null;   // per isolate: rules, reminders, concepts, interface strings, slug maps
-async function load(env, origin) {
+export async function load(env, origin) {
   if (D) return D;
   const get = p => env.ASSETS.fetch(new Request(origin + p)).then(r => { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); });
   const [R, REM, CON, EN] = await Promise.all([get('/data/rules.json'), get('/data/reminders.json'), get('/data/concepts.json'), get('/locales/en.json')]);

@@ -2,7 +2,8 @@
    Runs only for page routes (run_worker_first in wrangler.jsonc). Serves the normal app shell with
    title, description, canonical, robots, Open Graph image (card pages: the card from Scryfall), JSON-LD
    and a small static summary with links inside <main> that the app replaces once its data has loaded. */
-import { describe, sitemap, ORIGIN } from './seo.js';
+import { describe, sitemap, sitemapPart, ORIGIN } from './seo.js';
+import { cardSSR, ruleSSR } from './ssr.js';
 import { cotdIndex } from '../app/src/lib/cotd.js';
 import { pageMarkdown } from './markdown.js';   // the same card of the day as the app
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -88,6 +89,7 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === '/sitemap.xml') return sitemap(env, url);
+    if (url.pathname.startsWith('/sitemaps/')) return sitemapPart(env, url);
     if (url.pathname === '/skill.md') return agentSkill(env, url);
     if (/^\/(card|kw|rule|gl|topic|x)\/.+\.md$/.test(url.pathname)) return pageMarkdown(env, url, ctx);
     if (url.pathname.startsWith('/og/card/')) return cardShareImage(url, env, ctx);
@@ -100,7 +102,11 @@ export default {
     const shell = await env.ASSETS.fetch(new Request(url.origin + '/', { headers: { accept: 'text/html' } }));
     if (!m) return env.ASSETS.fetch(req);
     const status = m.status || 200, path = m.canonical || url.pathname.replace(/\/+$/, '') || '/', canon = ORIGIN + path;
-    const img = m.card ? await cardImage(m.card.name, m.card.lang, ctx, 2500, m.card.print) : null;
+    // full page body for search engines: card text + rulings, a rule's full text + subrules (best effort, never blocks the page)
+    const extraP = status !== 200 ? null : m.card ? cardSSR(env, url.origin, ctx, path.split('/')[2]) : /^\/rule\//.test(path) ? ruleSSR(env, url.origin, ctx, path.split('/')[2]) : null;
+    const [img, extra] = await Promise.all([m.card ? cardImage(m.card.name, m.card.lang, ctx, 2500, m.card.print) : null, extraP ? extraP.catch(() => null) : null]);
+    if (extra && extra.description && !m.card.lang && !m.card.print) m.description = extra.description;
+    if (extra && extra.lead) m.lead = extra.lead;
     const cotd = m.home ? await cardOfDay(env, url, ctx) : null;
     const ogTitle = m.title ? m.title.replace(/ \| Rulebook$/, '').replace(/ \| MTG$/, '') : null;
     let rw = new HTMLRewriter()
@@ -129,6 +135,7 @@ export default {
       (img ? `<img class="ssr-card" src="${esc(img.img)}" alt="${esc(img.name)}" width="${img.w}" height="${img.h}">` : '') +
       (m.lead ? `<p class="lead">${esc(m.lead)}</p>` : '') + (m.description && !m.home && !m.rules ? `<p class="sub">${esc(m.description)}</p>` : '') +
       (m.rules && m.rules.length ? `<h2>Comprehensive Rules</h2>${m.rules.map(([n, tx]) => `<div class="rule" lang="en"><a class="num" href="/rule/${esc(n)}">${esc(n)}</a>${esc(tx).replace(/\n/g, '<br>')}</div>`).join('')}` : '') +
+      (extra && extra.html ? extra.html : '') +
       (m.links && m.links.length ? `<ul class="ssr-links">${m.links.map(([n, p]) => `<li><a href="${esc(p)}">${esc(n)}</a></li>`).join('')}</ul>` : '') +
       `</article>`, { html: true })));
     const out = rw.transform(shell);
