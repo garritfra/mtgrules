@@ -30,8 +30,8 @@ test.describe('interaction', () => {
   test('card × card: both texts, the ruling that speaks to both first', { tag: '@desktop' }, async ({ page }) => {
     await page.goto('/x/card:questing-beast/card:fog');
     const v = view(page);
-    await expect(v.locator('.xcards .xcard')).toHaveCount(2);
-    await expect(v.locator('.xcards .ctext').last()).toContainText('Prevent all combat damage');
+    await expect(v.locator('.xtexts .xtext')).toHaveCount(2);
+    await expect(v.locator('.xtexts .ctext').last()).toContainText('Prevent all combat damage');
     await expect(v.getByRole('heading', { name: en['x.rulings'] })).toBeVisible();
     const first = v.locator('.rulings .ruling').first();                // Wizards' ruling about exactly this
     await expect(first).toContainText('only stops combat damage from being prevented');
@@ -43,18 +43,18 @@ test.describe('interaction', () => {
   test('card × card without rulings that match: loads completely (Sol Ring × Manalith)', async ({ page }) => {
     await page.goto('/x/card:sol-ring/card:manalith');
     const v = view(page);
-    await expect(v.locator('.xcards .xcard')).toHaveCount(2);
+    await expect(v.locator('.xtexts .xtext')).toHaveCount(2);
     await expect(v.getByText(en['x.rulingsNone'])).toBeVisible();
     await expect(v.locator('.spin')).toHaveCount(0);
-    await expect(v.locator('.pair .cside img.cardimg')).toHaveCount(2);              // the cards themselves, side by side
-    for (const col of await v.locator('.xcards.texts .ctext').all()) await expect(col.locator('mark')).toHaveText([/Add/]);   // "{T}: Add" shared, the rest is the difference
+    await expect(v.locator('.ximgs img.cardimg')).toHaveCount(2);              // the cards themselves, side by side
+    for (const col of await v.locator('.xtexts .ctext').all()) await expect(col.locator('mark')).toHaveText([/Add/]);   // "{T}: Add" shared, the rest is the difference
   });
 
   test('card × keyword: the keyword marked in the card text, the card\'s rulings ranked by it', async ({ page }) => {
     await page.goto('/x/card:darksteel-colossus/kw:indestructible');
     const v = view(page);
-    await expect(v.locator('.xcards.texts .ctext').first().locator('mark', { hasText: /indestructible/i }).first()).toBeVisible();
-    await expect(v.locator('.xcards.texts .ctext').last()).toContainText('can’t be destroyed');
+    await expect(v.locator('.xtexts .ctext').first().locator('mark', { hasText: /indestructible/i }).first()).toBeVisible();
+    await expect(v.locator('.xtexts .ctext').last()).toContainText('can’t be destroyed');
     await expect(v.locator('.rulings .ruling').first()).toContainText('deathtouch');
     await expect(v.getByText(en['x.weak'])).toHaveCount(0);
     await expect(v.locator('.spin')).toHaveCount(0);
@@ -64,7 +64,7 @@ test.describe('interaction', () => {
     await page.goto('/x/kw:deathtouch/kw:trample');
     const v = view(page);
     await expect(v.getByRole('heading', { name: en['x.connect'] })).toBeVisible();
-    const pair = v.locator('.xcards').first();
+    const pair = v.locator('.xtexts').first();
     await expect(pair.locator('.ctext').first()).toContainText('lethal damage');   // wording, not rule numbers: survives renumbering
     await expect(pair.locator('.ctext').last()).toContainText('excess damage');
     await expect(pair.locator('mark', { hasText: 'excess damage' }).first()).toBeVisible();
@@ -75,18 +75,18 @@ test.describe('interaction', () => {
     await page.goto('/x/kw:haste/kw:first-strike');
     const v = view(page);
     await expect(v.getByText(en['x.noConnect'])).toBeVisible();
-    await expect(v.locator('.xcards mark')).toHaveCount(0);
+    await expect(v.locator('.xtexts mark')).toHaveCount(0);
   });
 
   test('similar keywords: the shared wording is marked (shroud × hexproof)', async ({ page }) => {
     await page.goto('/x/kw:shroud/kw:hexproof');
     const v = view(page);
-    await expect(v.locator('.xcards mark', { hasText: 'target of spells' }).first()).toBeVisible();
+    await expect(v.locator('.xtexts mark', { hasText: 'target of spells' }).first()).toBeVisible();
   });
 
   test('card × keyword', async ({ page }) => {
     await page.goto('/x/card:questing-beast/kw:indestructible');
-    await expect(view(page).locator('.pair .cside img.cardimg')).toHaveAttribute('alt', 'Questing Beast');
+    await expect(view(page).locator('.ximgs img.cardimg')).toHaveAttribute('alt', 'Questing Beast');
     await expect(view(page).locator('.crow').first()).toBeVisible();
   });
 });

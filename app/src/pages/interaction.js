@@ -71,38 +71,39 @@ function rulingsHTML(sides) {
     connects these two" with both definitions */
 function kwView(A, B, br) {
   const kA = A.kws[0], kB = B.kws[0];
-  const mark = (n, hits) => { let h = '', at = 0; const tx = R.rules[n]; spans(tx, hits).forEach(([a, b]) => { h += esc(tx.slice(at, a)) + `<mark>${esc(tx.slice(a, b))}</mark>`; at = b; }); return h + esc(tx.slice(at)); };
-  const col = (x, k, ns, hits) => `<div class="xcard"><a class="xn" href="${kwHref(k)}">${esc(x.label)}</a><div class="ctext defs" lang="en">${ns.map(n => `<span class="tl">${n}</span>${mark(n, hits)}`).join('<br>')}</div></div>`;
-  if (!br.length) {
-    const def = k => section(R.keywords[k].sec).slice(1, 3).filter(n => R.rules[n]);
-    return `<h2>${t('x.connect')}</h2><p class="hint">${t('x.noConnect')}</p><div class="xcards kwx">${col(A, kA, def(kA), [])}${col(B, kB, def(kB), [])}</div>`;
-  }
+  const mark = (n, hits) => { let h = '', at = 0; const tx = R.rules[n]; spans(tx, hits).forEach(([a, b]) => { h += sym(esc(tx.slice(at, a))) + `<mark>${sym(esc(tx.slice(a, b)))}</mark>`; at = b; }); return h + sym(esc(tx.slice(at))); };
+  const block = (X, k, ns, hits, side) => `<div class="xtext"><div class="xh">${sideBadge(side, A, B)}<a href="${kwHref(k)}">${esc(X.label)}</a><span class="sub">${R.keywords[k].sec}</span></div><div class="ctext" lang="en">${ns.map(n => `<span class="rn">${n}</span> ${mark(n, hits)}`).join('\n')}</div></div>`;
+  if (!br.length) return `<h2>${t('x.connect')}</h2><p class="hint">${t('x.noConnect')}</p><div class="xtexts">${block(A, kA, kwDef(kA), [], 'A')}${block(B, kB, kwDef(kB), [], 'B')}</div>`;
   const top = br.filter((x, i) => i === 0 || (x.s >= br[0].s * 0.8 && x.a !== br[0].a && x.b !== br[0].b)).slice(0, 2);
-  return `<h2>${t('x.connect')}</h2>` + top.map(x => `<div class="xcards kwx">${col(A, kA, [x.a], x.hits)}${col(B, kB, [x.b], x.hits)}</div>`).join('') +
+  return `<h2>${t('x.connect')}</h2>` + top.map(x => `<div class="xtexts">${block(A, kA, [x.a], x.hits, 'A')}${block(B, kB, [x.b], x.hits, 'B')}</div>`).join('') +
     `<p class="note">${t('x.connectWhy')}</p>`;
 }
 /** plain text of a side for comparing: a card's Oracle text, a keyword's definition (its first rules) */
 const kwDef = k => section(R.keywords[k].sec).slice(1, 3).filter(n => R.rules[n]);
 const sideText = (X, c) => c ? oracleOf(c) : kwDef(X.kws[0]).map(n => R.rules[n]).join('\n');
 const merge = sp => { sp.sort((a, b) => a[0] - b[0]); const out = []; sp.forEach(x => { const l = out[out.length - 1]; if (l && x[0] <= l[1]) l[1] = Math.max(l[1], x[1]); else out.push(x.slice()); }); return out; };
-/** text with spans marked; the unmarked rest keeps the usual links and symbols */
+/** text with spans marked; mana symbols as usual, reminder text dimmed, no inline links (they'd compete with the marks) */
 function markText(text, sp) {
+  const plain = x => sym(esc(x)).replace(/\(([^)]*)\)/g, '<span class="xrem">($1)</span>');
   let h = '', at = 0;
-  sp.forEach(([a, b]) => { h += L(text.slice(at, a), { once: false }) + `<mark>${L(text.slice(a, b), { once: false })}</mark>`; at = b; });
-  return h + L(text.slice(at), { once: false });
+  sp.forEach(([a, b]) => { h += plain(text.slice(at, a)) + `<mark>${sym(esc(text.slice(a, b)))}</mark>`; at = b; });
+  return h + plain(text.slice(at));
 }
-/** both sides' texts in two columns, the wording they share marked – what's left unmarked is the difference */
+/** the comparison itself: card images side by side, then both texts with the wording they share marked –
+    what's left unmarked is the difference. Texts stack on phones, two columns on wide screens. */
 function textsHTML(A, B, ca, cb) {
   const ta = sideText(A, ca), tb = sideText(B, cb), self = (X, c) => X.name ? [X.name, ...(c ? c.faces.map(f => f.name) : [])] : [];
-  const col = (X, c, other, otherSelf) => {
-    const head = X.name ? `<a class="xn" href="${cardHref(X.name)}">${esc(X.label)}</a>` : `<a class="xn" href="${kwHref(X.kws[0])}">${esc(X.label)}</a>`;
+  const imgs = [[A, ca], [B, cb]].filter(([, c]) => c).map(([X, c]) => `<a class="ximg" href="${cardHref(X.name)}">${c.faces.filter(f => f.img).slice(0, 1).map(f => `<img class="cardimg" src="${esc(f.img)}" alt="${esc(X.label)}">`).join('')}</a>`);
+  const block = (X, c, other, otherSelf, side) => {
     const kwName = !c || (X === A ? B : A).name ? null : (X === A ? B : A).kws[0];   // card × keyword: the keyword itself, where the card says it
     const sp = text => { const x = sharedSpans(text, other, self(X, c), otherSelf)[0]; if (kwName) { const re = new RegExp('\\b' + kwName + '\\b', 'gi'); let m; while ((m = re.exec(text))) x.push([m.index, m.index + m[0].length]); } return merge(x); };
-    const body = c ? c.faces.map(f => `<span class="tl">${esc(f.type || '')}</span>${markText(f.oracle, sp(f.oracle))}`).join('<hr>')
-      : kwDef(X.kws[0]).map(n => `<span class="tl">${n}</span>${markText(R.rules[n], sharedSpans(R.rules[n], other, [], otherSelf)[0])}`).join('<br>');
-    return `<div class="xcard"><div class="xn-row">${head}</div><div class="ctext${c ? '' : ' defs'}" lang="en">${body}</div></div>`;
+    const body = c ? c.faces.map(f => `${c.faces.length > 1 ? `<span class="fn">${esc(f.name)}</span>` : ''}${markText(f.oracle, sp(f.oracle))}`).join('<hr>')
+      : kwDef(X.kws[0]).map(n => `<span class="rn">${n}</span> ${markText(R.rules[n], sp(R.rules[n]))}`).join('\n');
+    const href = c ? cardHref(X.name) : kwHref(X.kws[0]), sub = c ? c.faces.map(f => f.type).filter(Boolean).join(' // ') : R.keywords[X.kws[0]].sec;
+    return `<div class="xtext"><div class="xh">${sideBadge(side, A, B)}<a href="${href}">${esc(X.label)}</a><span class="sub">${esc(sub)}</span></div><div class="ctext" lang="en">${body}</div></div>`;
   };
-  return `<div class="xcards texts">${col(A, ca, tb, self(B, cb))}${col(B, cb, ta, self(A, ca))}</div>` +
+  return (imgs.length ? `<div class="ximgs n${imgs.length}">${imgs.join('')}</div>` : '') +
+    `<div class="xtexts">${block(A, ca, tb, self(B, cb), 'A')}${block(B, cb, ta, self(A, ca), 'B')}</div>` +
     `<p class="note">${t('x.textsWhy')}</p>`;
 }
 
@@ -110,10 +111,9 @@ function textsHTML(A, B, ca, cb) {
 function sideHTML(id, which) {
   const th = thing(id);
   if (!th) return `<button class="side empty" data-act="pick" data-side="${which}">${t('x.pick')}</button>`;
-  if (th.name) {                          // a card: its image is the main thing to compare
-    const c = cache[th.name.toLowerCase()], img = c && c.faces[0].img;
-    return `<div class="side cside"><a class="cimg" href="${cardHref(th.name)}">${img ? `<img class="cardimg" src="${esc(img)}" alt="${esc(th.label)}">` : `<span class="cardimg" aria-label="${esc(th.label)}"></span>`}</a>` +
-      `<button class="chip sm chg" data-act="pick" data-side="${which}">${t('x.change')}</button></div>`;
+  if (th.name) {                          // a card: thumbnail + name; the big images follow below
+    const c = cache[th.name.toLowerCase()], sm = c && c.faces[0].sm;
+    return `<button class="side cside" data-act="pick" data-side="${which}">${sm ? `<img class="thumb" src="${esc(sm)}" alt="">` : '<span class="thumb" aria-hidden="true"></span>'}<span class="st"><span class="k">${th.kind}</span><b>${esc(th.label)}</b></span></button>`;
   }
   const chips = th.own ? th.own.map(k => `<span class="chip sm">${esc(kwLabel(k))}</span>`).concat(th.ment.map(k => `<span class="chip sm m">${esc(kwLabel(k))}</span>`)).join('') : '';
   return `<button class="side" data-act="pick" data-side="${which}"><span class="k">${th.kind}</span><b>${esc(th.label)}</b>${th.sub ? `<span class="sub side-sub">${esc(th.sub)}</span>` : ''}${chips ? `<span class="chips">${chips}</span>` : ''}</button>`;
@@ -199,8 +199,7 @@ function pickResults(route, q) {
 /* ---------- page ---------- */
 function render(route) {
   const a = route.a, b = route.b, picking = route.pick || (!a ? 'a' : !b ? 'b' : null);
-  const anyCard = [a, b].some(id => id && /^card:/.test(id));
-  let h = `<div class="kicker">${t('crumb.x')}</div><div class="pair${anyCard ? ' cards' : ''}">${sideHTML(a, 'a')}<span class="times">×</span>${sideHTML(b, 'b')}</div>`;
+  let h = `<div class="kicker">${t('crumb.x')}</div><div class="pair">${sideHTML(a, 'a')}<span class="times">×</span>${sideHTML(b, 'b')}</div>`;
   if (picking) {
     const pq = route.pq || '';
     return h + `<input id="pickq" class="field" placeholder="${esc(t(picking === 'a' ? 'x.phA' : 'x.phB'))}" value="${esc(pq)}" autocomplete="off"><div id="pickres">${pickResults(route, pq)}</div>`;

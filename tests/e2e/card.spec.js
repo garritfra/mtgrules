@@ -51,7 +51,7 @@ test.describe('card page', () => {
     expect(edhrec).toBe(1);
     await v.locator('.list.similar a.simx').first().click();             // ⇄ compare with this card
     await expect(page).toHaveURL(/\/x\/card:ravenous-chupacabra\/card:/);
-    await expect(v.locator('.pair .cside img.cardimg')).toHaveCount(2);
+    await expect(v.locator('.ximgs img.cardimg')).toHaveCount(2);
   });
 
   test('the enlarged card image stays open while the page finishes loading', async ({ page }) => {
