@@ -2,10 +2,8 @@
    1. glossary terms in each card's text ("prevent", "sacrifice", "copy" …) point to rule sections (the glossary's
       "See rule …"); together with the cards' keyword sections these are the candidate rules
    2. a candidate scores by how much of BOTH cards' distinctive wording it uses (rulematch weights)
-   3. a keyword's own rules that mention what the other card does (ward / shroud / hexproof say "target",
-      Swords to Plowshares targets) score extra
    Merged with the keyword/concept ranking (rules.js interact, concepts.js rank). Evaluated in tests/eval/compare.mjs. */
-import { rules as getRules, interact, subtree, section } from './rules.js';
+import { rules as getRules, interact, subtree } from './rules.js';
 import * as C from './concepts.js';
 import { words, grams } from './rulematch.js';
 
@@ -47,23 +45,8 @@ export function textRank(A, B, W, P = {}) {
   });
   return out.sort((x, y) => y.s - x.s);
 }
-/** a keyword's own rules that mention what the other card does */
-export function kwConcept(A, B) {
-  const R = prep(), out = [];
-  [[A, B], [B, A]].forEach(([X, Y]) => (X.kws || []).forEach(k => {
-    const kw = R.keywords[k]; if (!kw) return;
-    section(kw.sec).slice(1, 6).forEach(n => {
-      const t = R.rules[n].toLowerCase();
-      (Y.cx || []).forEach(c => {
-        const cc = C.get(c); if (!cc || cc.g === 'type' || !cc.o) return;
-        if (new RegExp(cc.o).test(t)) out.push({ n, s: 7, why: [why('ckw', k, c)] });
-      });
-    });
-  }));
-  return out;
-}
 /** everything together, best first */
 export function rankCards(A, B, W, P) {
   const t = A.oracle != null && B.oracle != null ? textRank(A, B, W, P) : [], m = Math.max(1, ...t.map(x => x.s));
-  return C.merge(C.merge(interact(A, B), kwConcept(A, B)), C.merge(C.rank(A, B, getRules().rules), t.map(x => ({ n: x.n, s: 12 * x.s / m, why: x.why }))));
+  return C.merge(interact(A, B), C.merge(C.rank(A, B, getRules().rules), t.map(x => ({ n: x.n, s: 12 * x.s / m, why: x.why }))));
 }

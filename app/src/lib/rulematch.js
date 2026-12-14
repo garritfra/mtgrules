@@ -85,5 +85,7 @@ export function spans(text, phrases) {
     }
   });
   out.sort((a, b) => a[0] - b[0]);
-  return out.filter((x, i) => !i || x[0] >= out[i - 1][1]);      // no overlaps
+  const merged = [];                                              // overlapping or touching phrases -> one mark
+  out.forEach(x => { const l = merged[merged.length - 1]; if (l && x[0] <= l[1] + 1 && /^\s?$/.test(text.slice(l[1], x[0]))) l[1] = Math.max(l[1], x[1]); else if (!l || x[0] >= l[1]) merged.push(x.slice()); });
+  return merged;
 }

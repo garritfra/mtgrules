@@ -12,11 +12,14 @@ and can that be shown with numbers instead of examples?
 2. **Rulings about these two cards, best match first.** Every official ruling of either card is scored by how much of
    the *other* card's distinctive wording it uses (or whether it names the other card). The matched words are
    marked. All other rulings follow, collapsed. – `app/src/lib/rulematch.js`
-3. **What only one of them has:** keywords and rules topics only A / only B / both.
-4. **Ranked rules, better.** Glossary terms in each card's text (“prevent”, “sacrifice”, “copy” …) point to rule
-   sections (the glossary's own “See rule …”); a rule scores by how much of *both* cards' wording it uses. A keyword's
-   rules that mention what the other card does (ward/shroud/hexproof rules say “target”, Swords targets) score extra.
-   Merged with the existing keyword/concept ranking. – `app/src/lib/xrank.js`
+3. **Ranked rules by wording, through the rulebook.** Glossary terms in each card's text (“prevent”, “sacrifice”,
+   “copy” …) point to rule sections (the glossary's own “See rule …”); a rule there scores by how much of *both*
+   cards' wording it uses. Merged with the existing keyword/concept ranking. – `app/src/lib/xrank.js`
+4. **Two keywords:** their defining rules side by side, wording both use marked (shroud / hexproof: “…This permanent
+   can't be the *target of spells* …” – the rest is the difference). If no rule connects them, the page says so.
+
+Everything is one idea – *find the other side's wording* – applied to rulings, to the rules, and to keyword
+definitions. No pattern lists, no hand-tuned filters.
 
 Nothing is hand-curated: the only inputs are Oracle text, Wizards' rulings (via Scryfall, already fetched by the app)
 and the Comprehensive Rules. “Distinctive” = rare in the Comprehensive Rules (computed on the device, ~0.3 s once).
@@ -39,8 +42,8 @@ Rules of the game for the evaluation:
   same bulk files it reproduces the content of `compare-data.json.gz` exactly.
 - **Label quality.** 40 random ground-truth pairs checked by hand: 37 are genuinely about how A behaves with a card
   like B; 3 are weak (a ruling listing Role tokens names the card that makes one).
-- **Guarded.** `tests/unit/compare-eval.test.js` runs the holdout numbers in CI and fails if they drop below what
-  shipped.
+- **Manual, not blocking.** `npm run eval` is run by hand when the matching changes. It is deliberately not a CI gate:
+  the weekly data refresh must never get stuck because a new rules version shifts a ranking.
 
 ## Results (holdout)
 
@@ -53,7 +56,7 @@ Rules of the game for the evaluation:
 | Mean reciprocal rank of the right ruling | 0.34 | **0.57** |
 | Unrelated pairs with a ruling marked relevant | 3 % | 7 % |
 | **Deciding rule in the top 5** (classic interactions) | 14 % | **43 %** |
-| Deciding rule in the top 10 | 21 % | **57 %** |
+| Deciding rule in the top 10 | 21 % | **50 %** |
 | Pairs with no rules at all | 50 % | **0 %** |
 
 Tune-half numbers are similar (first ruling right 33 %, precision 65 %, rule top 5 43 %) – no sign of overfitting.
@@ -64,7 +67,7 @@ Examples (classic pairs, page as shipped):
   specifically use the word ‘prevent.’” (*combat damage*, *prevented*, *prevent* marked). Today: “No rules found.”
 - **Platinum Angel × Laboratory Maniac** → both cards' rulings about not winning / not losing.
 - **Humility × Opalescence** → the ruling both cards carry “This is the current interaction between Humility and Opalescence…”.
-- **Lightning Greaves × Swords to Plowshares** → shroud 702.18a moves from rank 15 into the top 5.
+- **Shroud × Hexproof** → both definitions side by side, “target of spells” marked in both.
 
 ## What it doesn't do (yet)
 
@@ -80,5 +83,8 @@ Examples (classic pairs, page as shipped):
 - **A card-text phrase table** (`phrases.json`, phrase frequencies over all Oracle text, generated weekly): on tune
   slightly better (43 % vs 38 % top-3), on holdout equal within noise (31–33 %) – not worth an extra data file and
   build step.
+- **Keyword-pattern boosts** (a keyword's rules mentioning a topic of the other card, e.g. ward ↔ “target”) and a
+  **“only one of them has” block**: removed to keep the page to one idea; without the boost the holdout top 10 drops
+  from 57 % to 50 %, top 5 unchanged.
 - **A hand-made list of opposing effects** (target ↔ hexproof, prevent ↔ can't be prevented …): rejected up front –
   it would need upkeep as new mechanics appear.

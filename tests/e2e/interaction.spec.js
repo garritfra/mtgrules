@@ -27,7 +27,7 @@ test.describe('interaction', () => {
     await expect(view(page).getByRole('heading', { name: en['x.ranked'] })).toBeVisible();
   });
 
-  test('card × card: both texts, the ruling that speaks to both first, what only one has', { tag: '@desktop' }, async ({ page }) => {
+  test('card × card: both texts, the ruling that speaks to both first', { tag: '@desktop' }, async ({ page }) => {
     await page.goto('/x/card:questing-beast/card:fog');
     const v = view(page);
     await expect(v.locator('.xcards .xcard')).toHaveCount(2);
@@ -36,9 +36,15 @@ test.describe('interaction', () => {
     const first = v.locator('.rulings .ruling').first();                // Wizards' ruling about exactly this
     await expect(first).toContainText('only stops combat damage from being prevented');
     await expect(first.locator('mark', { hasText: /^prevent/i }).first()).toBeVisible();
-    await expect(v.getByRole('heading', { name: en['x.diff'] })).toBeVisible();
-    await expect(v.locator('.diff .drow').first()).toContainText('Deathtouch');
     await expect(v.locator('#xgroups .crow').first()).toBeVisible();     // ranked rules still there
+  });
+
+  test('two keywords: definitions side by side, shared wording marked', async ({ page }) => {
+    await page.goto('/x/kw:shroud/kw:hexproof');
+    const v = view(page);
+    await expect(v.locator('.xcards .xcard')).toHaveCount(2);
+    await expect(v.locator('.xcards .ctext').first()).toContainText('702.18a');
+    await expect(v.locator('.xcards mark', { hasText: 'target of spells' }).first()).toBeVisible();
   });
 
   test('card × keyword', async ({ page }) => {

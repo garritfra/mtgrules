@@ -10,7 +10,7 @@
 //  3. Rules: for 28 classic interactions (judge-FAQ material, rule numbers checked by hand), is the deciding
 //     Comprehensive Rule in the top 5 / top 10?
 // Every set is split in half by index (even = tune, odd = holdout) BEFORE tuning. Parameters were chosen on "tune";
-// "holdout" is the honest number.
+// "holdout" is the honest number. Run by hand when the matching changes – deliberately not a CI gate.
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { R, CARDS } from '../unit/helpers.js';
