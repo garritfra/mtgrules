@@ -1,0 +1,145 @@
+{
+ "request": "GET https://api.scryfall.com/cards/named?exact=Bucky%20Barnes%2C%20Eager%20Ally",
+ "status": 200,
+ "body": {
+  "object": "card",
+  "id": "58a6ca84-64b8-4137-b3ce-9540b6dfa162",
+  "oracle_id": "55bc5d06-7dd1-4403-af32-0e10d8bbe327",
+  "multiverse_ids": [],
+  "resource_id": "043FEDCB38AB17EF60D9F20C38AD603A896669CB19E12D2A0F1BCFAFA24BDF70",
+  "mtgo_id": 151621,
+  "arena_id": 105596,
+  "tcgplayer_id": 697121,
+  "cardmarket_id": 891907,
+  "name": "Bucky Barnes, Eager Ally",
+  "lang": "en",
+  "released_at": "2026-06-26",
+  "uri": "https://api.scryfall.com/cards/58a6ca84-64b8-4137-b3ce-9540b6dfa162",
+  "scryfall_uri": "https://scryfall.com/card/msc/586/bucky-barnes-eager-ally?utm_source=api",
+  "layout": "normal",
+  "highres_image": true,
+  "image_status": "highres_scan",
+  "image_updated_at": "2026-07-13T00:38:06Z",
+  "image_uris": {
+   "small": "https://cards.scryfall.io/small/front/5/8/58a6ca84-64b8-4137-b3ce-9540b6dfa162.jpg?1783903086",
+   "normal": "https://cards.scryfall.io/normal/front/5/8/58a6ca84-64b8-4137-b3ce-9540b6dfa162.jpg?1783903086",
+   "large": "https://cards.scryfall.io/large/front/5/8/58a6ca84-64b8-4137-b3ce-9540b6dfa162.jpg?1783903086",
+   "png": "https://cards.scryfall.io/png/front/5/8/58a6ca84-64b8-4137-b3ce-9540b6dfa162.png?1783903086",
+   "art_crop": "https://cards.scryfall.io/art_crop/front/5/8/58a6ca84-64b8-4137-b3ce-9540b6dfa162.jpg?1783903086",
+   "border_crop": "https://cards.scryfall.io/border_crop/front/5/8/58a6ca84-64b8-4137-b3ce-9540b6dfa162.jpg?1783903086",
+   "thumb": "https://cards.scryfall.io/thumb/front/5/8/58a6ca84-64b8-4137-b3ce-9540b6dfa162.webp?1783903086",
+   "grid": "https://cards.scryfall.io/grid/front/5/8/58a6ca84-64b8-4137-b3ce-9540b6dfa162.webp?1783903086",
+   "display": "https://cards.scryfall.io/display/front/5/8/58a6ca84-64b8-4137-b3ce-9540b6dfa162.webp?1783903086",
+   "art": "https://cards.scryfall.io/art/front/5/8/58a6ca84-64b8-4137-b3ce-9540b6dfa162.webp?1783903086",
+   "crop": "https://cards.scryfall.io/crop/front/5/8/58a6ca84-64b8-4137-b3ce-9540b6dfa162.webp?1783903086",
+   "jpeg": "https://cards.scryfall.io/normal/front/5/8/58a6ca84-64b8-4137-b3ce-9540b6dfa162.jpg?1783903086"
+  },
+  "mana_cost": "{1}{W}",
+  "cmc": 2,
+  "type_line": "Legendary Creature — Human Soldier Hero",
+  "oracle_text": "Vigilance\nWhen Bucky Barnes dies, look at the top four cards of your library. You may reveal an Equipment, Hero, or Soldier card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.",
+  "power": "2",
+  "toughness": "2",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "keywords": [
+   "Vigilance"
+  ],
+  "legalities": {
+   "standard": "not_legal",
+   "future": "not_legal",
+   "historic": "legal",
+   "timeless": "legal",
+   "gladiator": "legal",
+   "pioneer": "not_legal",
+   "modern": "not_legal",
+   "legacy": "legal",
+   "pauper": "not_legal",
+   "vintage": "legal",
+   "penny": "not_legal",
+   "commander": "legal",
+   "oathbreaker": "legal",
+   "standardbrawl": "not_legal",
+   "brawl": "legal",
+   "competitivebrawl": "legal",
+   "alchemy": "not_legal",
+   "paupercommander": "not_legal",
+   "duel": "legal",
+   "oldschool": "not_legal",
+   "premodern": "not_legal",
+   "predh": "not_legal",
+   "tlr": "legal"
+  },
+  "games": [
+   "paper",
+   "mtgo",
+   "arena"
+  ],
+  "reserved": false,
+  "game_changer": false,
+  "foil": true,
+  "nonfoil": true,
+  "finishes": [
+   "nonfoil",
+   "foil"
+  ],
+  "oversized": false,
+  "promo": false,
+  "reprint": false,
+  "variation": false,
+  "set_id": "9d739461-c5ac-43a1-af41-3d5a585b5c8d",
+  "set": "msc",
+  "set_name": "Marvel Super Heroes Commander",
+  "set_type": "commander",
+  "set_uri": "https://api.scryfall.com/sets/9d739461-c5ac-43a1-af41-3d5a585b5c8d",
+  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amsc&unique=prints",
+  "scryfall_set_uri": "https://scryfall.com/sets/msc?utm_source=api",
+  "rulings_uri": "https://api.scryfall.com/cards/58a6ca84-64b8-4137-b3ce-9540b6dfa162/rulings",
+  "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A55bc5d06-7dd1-4403-af32-0e10d8bbe327&unique=prints",
+  "collector_number": "586",
+  "digital": false,
+  "rarity": "uncommon",
+  "flavor_text": "\"Yes sir, Cap! I won't let you down.\"",
+  "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+  "artist": "Dan Brereton",
+  "artist_ids": [
+   "47956a73-d41a-4b57-ba57-88d2fbcda52a"
+  ],
+  "illustration_id": "227ae08d-8609-47a5-b66c-5ee10eec9e68",
+  "border_color": "black",
+  "frame": "2015",
+  "frame_effects": [
+   "legendary"
+  ],
+  "full_art": false,
+  "textless": false,
+  "booster": false,
+  "story_spotlight": false,
+  "promo_types": [
+   "universesbeyond"
+  ],
+  "edhrec_rank": 21780,
+  "prices": {
+   "usd": "0.40",
+   "usd_foil": "1.06",
+   "usd_etched": null,
+   "eur": "0.20",
+   "eur_foil": "0.28",
+   "tix": "0.23"
+  },
+  "related_uris": {
+   "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DBucky%2BBarnes%252C%2BEager%2BAlly",
+   "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DBucky%2BBarnes%252C%2BEager%2BAlly",
+   "edhrec": "https://edhrec.com/route/?cc=Bucky+Barnes%2C+Eager+Ally"
+  },
+  "purchase_uris": {
+   "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F697121%3Fpage%3D1",
+   "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=891907&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+   "cardhoarder": "https://www.cardhoarder.com/cards/151621?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+  }
+ }
+}
