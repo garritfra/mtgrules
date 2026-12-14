@@ -17,6 +17,7 @@ app/src/                       the app (bundled into app/app.js by build/bundle.
   events.js                    one delegated listener per event type -> the current page's actions
   prefs.js                     changing language / card language / theme
   scryfall.js                  card text, prints and rulings from the Scryfall API (cached)
+  edhrec.js                    similar cards from EDHREC's card JSON (on a tap, kept with the cached card)
   cotd.js, recent.js           card of the day, recently opened pages
   agent.js                     WebMCP tools for AI agents in the browser (search, card, rule, keyword, interaction, open page)
   services/decks.js            importing decks, keeping their cards available offline

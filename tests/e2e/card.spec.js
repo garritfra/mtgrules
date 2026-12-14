@@ -29,6 +29,28 @@ test.describe('card page', () => {
     await expect(view(page).locator('a.ext[href*="edhrec.com"]')).toHaveCount(0);
   });
 
+  test('similar cards from EDHREC load on a tap and link to the cards', async ({ page }) => {
+    await page.goto('/card/ravenous-chupacabra');
+    const v = view(page);
+    await expect(v.locator('.spin')).toHaveCount(0);                  // text + rulings loaded
+    await expect(v.locator('.list.similar')).toHaveCount(0);           // nothing fetched before the tap
+    await v.getByRole('button', { name: en['c.similarShow'] }).click();
+    const list = v.locator('.list.similar');
+    await expect(list.locator('a.item')).toHaveCount(6);
+    await expect(list.locator('a.item[href="/card/shriekmaw"]')).toBeVisible();
+    await expect(v.locator('.note a[href="https://edhrec.com/cards/ravenous-chupacabra"]')).toBeVisible();
+    await list.locator('a.item[href="/card/shriekmaw"]').click();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Shriekmaw');
+    await page.goBack();                                               // kept with the card: no button, no new request
+    await expect(v.locator('.list.similar a.item')).toHaveCount(6);
+  });
+
+  test('no similar cards section for cards that are not on EDHREC', async ({ page }) => {
+    await page.goto('/card/indris-the-hydrostatic-surge');           // Alchemy, digital only
+    await expect(view(page).locator('.spin')).toHaveCount(0);
+    await expect(view(page).getByRole('heading', { name: en['c.similar'] })).toHaveCount(0);
+  });
+
   test('keyword links in the card text open a quick look', async ({ page }) => {
     await page.goto('/card/questing-beast');
     await view(page).locator('.ctext a.lk', { hasText: /^deathtouch$/i }).first().click();

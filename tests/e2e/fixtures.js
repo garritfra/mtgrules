@@ -1,5 +1,5 @@
 // Shared test setup:
-// - Scryfall API calls are answered from recorded files (tests/e2e/scryfall/<hash>.json). A request that has no
+// - Scryfall and EDHREC API calls are answered from recorded files (tests/e2e/scryfall/<hash>.json). A request that has no
 //   recording fails the test; run with RECORD=1 to fetch it once from the real API and save it.
 // - card images get a tiny placeholder, analytics is blocked
 // - the date is fixed (card of the day), and any uncaught page error fails the test
@@ -22,7 +22,7 @@ export const test = base.extend({
     await page.clock.setFixedTime(new Date(TODAY));
     await page.route('https://analytics.slashdev.space/**', r => r.abort());
     await page.route('https://cards.scryfall.io/**', r => r.fulfill({ contentType: 'image/jpeg', body: PIXEL }));
-    await page.route('https://api.scryfall.com/**', async route => {
+    const recorded = async route => {
       const req = route.request(), file = new URL(keyOf(req) + '.json', DIR);
       if (existsSync(file)) {
         const rec = JSON.parse(readFileSync(file, 'utf8'));
@@ -30,14 +30,17 @@ export const test = base.extend({
       }
       if (RECORD) {
         const r = await route.fetch();
-        const body = await r.json().catch(() => null);
+        let body = await r.json().catch(() => null);
         if (body == null) return route.fulfill({ response: r });
+        if (req.url().startsWith('https://json.edhrec.com/')) body = { similar: body.similar, redirect: body.redirect };   // 100 KB page -> the part the app reads
         writeFileSync(file, JSON.stringify({ request: req.method() + ' ' + req.url(), post: req.postData() || undefined, status: r.status(), body }, null, 1));
         return route.fulfill({ response: r });
       }
       unrecorded.push(req.method() + ' ' + req.url());
       return route.fulfill({ status: 503, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' });
-    });
+    };
+    await page.route('https://api.scryfall.com/**', recorded);
+    await page.route('https://json.edhrec.com/**', recorded);      // similar cards
     await use(page);
     if (RECORD) await page.waitForTimeout(2000);           // let background requests finish so they get recorded too
     await page.unrouteAll({ behavior: 'ignoreErrors' });   // background requests still in flight when the test ends

@@ -14,12 +14,29 @@ import { pushRecent } from '../recent.js';
 import { cardKey, cardPath, getPrint, getRulings, needRulings, loadCard, wasTried, isLoading, getPrints, getPrintByKey, printKey } from '../scryfall.js';
 import { mana, L, kwLine, conceptList, rulingHTML, rulingsFoot, notFoundHTML, decksWith, extLink } from '../ui/html.js';
 import { crName } from '../lib/rules.js';
-import { slug } from '../lib/search.js';
 import { copyMenu } from '../ui/copymenu.js';
+import { edhrecSlug, edhrecPage, getSimilar, similarLoading, similarFailed } from '../edhrec.js';
 
-/** EDHREC's card page: the same slug as ours, of the front face (Delver of Secrets, Fire // Ice -> fire). Not for
-    digital-only cards (not on EDHREC), joke cards and names that need a set suffix (not there under a plain name). */
-const edhrec = (i, en) => (i == null || (!IDX.cards[i][5] && !IDX.slugs[i] && !IDX.digital.has(i))) ? 'https://edhrec.com/cards/' + slug(en.split(' // ')[0]) : null;
+/** EDHREC's card page (null if the card isn't on EDHREC) */
+const edhrec = (i, en) => { const s = edhrecSlug(i, en); return s ? edhrecPage(s) : null; };
+
+/* ---------- similar cards (EDHREC's list, loaded on a tap, then kept with the card) ---------- */
+function similarHTML(i, en, c, l) {
+  const s = edhrecSlug(i, en); if (!s || !c) return '';
+  const head = `<h2>${t('c.similar')}</h2>`;
+  if (c.similar) {
+    const items = c.similar.map(n => [n, cardIdx(n)]).filter(x => x[1] != null);
+    if (!items.length) return head + `<p class="hint">${t('c.similarNone')}</p>`;
+    return head + `<div class="list similar">${items.map(([n, j]) => {
+      const loc = locName(j, l);
+      return `<a class="item" href="${cardHref(j)}"><span class="main"><span class="t">${esc(loc)} ${mana(IDX.cards[j][2])}</span><span class="s">${loc !== IDX.cards[j][0] ? esc(IDX.cards[j][0]) + ' · ' : ''}${esc(IDX.cards[j][1])}</span></span></a>`;
+    }).join('')}</div><p class="note">${t('c.similarFoot', { link: `<a href="${esc(edhrecPage(s))}" target="_blank" rel="noopener">EDHREC</a>` })}</p>`;
+  }
+  if (!online()) return '';
+  if (similarLoading(s)) return head + `<p class="hint"><span class="spin"></span>${t('loading')}</p>`;
+  if (similarFailed(s)) return head + `<p class="hint">${t('c.similarNone')}</p>`;
+  return head + `<button class="btn" data-act="similar">${t('c.similarShow')}</button><p class="note">${t('c.similarSrc')}</p>`;
+}
 /* ---------- editions ---------- */
 const year = d => (d || '').slice(0, 4);
 /** the print on screen: the one in the URL, else the newest in the card language (English: Scryfall's default print) */
@@ -103,7 +120,7 @@ function render(route) {
     `<div class="actions"><a class="btn" href="${xHref('card:' + en)}">⇄ ${t('compare')}</a><button class="btn" data-act="share">${t('share')}</button>${copyMenu()}</div>` +
     extLink(scry, t('c.scryfall'), t('c.scryfallHint')) +
     (edhrec(i, en) ? extLink(edhrec(i, en), 'EDHREC', t('c.edhrecHint')) : '') +
-    `<h2>${t('rulings')}</h2>` + rulings + decksWith(en);
+    `<h2>${t('rulings')}</h2>` + rulings + similarHTML(i, en, c, l) + decksWith(en);
 }
 
 export default {
@@ -113,5 +130,10 @@ export default {
     moreprints: (el, e, route) => openPrints(route, true),
     txt: (el, e, route) => { route.oracle = el.dataset.v === '1' ? 1 : 0; renderKeep(); },
     zoom: (el, e) => { e.preventDefault(); el.classList.toggle('big'); },
+    similar: (el, e, route) => {
+      const i = route.ci != null ? route.ci : cardIdx(route.name); if (i == null) return;
+      const c = cache[cardKey(i)], s = edhrecSlug(i, IDX.cards[i][0]);
+      getSimilar(c, s).then(refresh(route.name)); renderKeep();
+    },
   },
 };
