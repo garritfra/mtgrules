@@ -1,6 +1,26 @@
 import { test, expect, en, view, typeSearch } from './fixtures.js';
 
 test.describe('search', () => {
+  test('the famous card comes first among equal matches; jokes and playtest cards last', async ({ page }) => {
+    await typeSearch(page, 'bolt');
+    await expect(view(page).locator('a.item[href^="/card/"]').first()).toHaveAttribute('href', '/card/lightning-bolt');
+  });
+
+  test('two keywords without "+" offer their interaction', async ({ page }) => {
+    await typeSearch(page, 'deathtouch trample');
+    await expect(view(page).locator('a.btn.primary.block[href="/x/kw:deathtouch/kw:trample"]')).toBeVisible();
+  });
+
+  test('a card name in another language is found from a shared search link (search languages load there too)', async ({ page }) => {
+    await page.goto('/search/blitzschlag');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Lightning Bolt|Blitzschlag/);
+  });
+
+  test('a question naming a keyword lists the keyword', async ({ page }) => {
+    await typeSearch(page, 'how does phasing work');
+    await expect(view(page).locator('a.item[href="/kw/phasing"]')).toBeVisible();
+  });
+
   test('typing shows keywords, cards, rules and glossary – and never jumps away', { tag: '@desktop' }, async ({ page }) => {
     await typeSearch(page, 'trample');
     await expect(page).toHaveURL('/search/trample');

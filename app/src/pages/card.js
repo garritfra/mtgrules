@@ -133,7 +133,7 @@ function render(route) {
   return `<div class="cardhead"><div class="cimgs">${printPending ? '<span class="cardimg" aria-hidden="true"></span>' : ''}${image ? `<button class="cimgbtn${route.zoom ? ' big' : ''}" data-act="zoom" aria-label="${esc(t('c.zoom'))}"><img class="cardimg" src="${esc(image)}" alt="">${img2 ? `<img class="cardimg" src="${esc(img2)}" alt="">` : ''}</button>` : ''}</div><div class="chead">
     <div class="kicker">${t('card')}</div><h1>${esc(locN)} ${mana(row ? row[2] : c.faces[0].mana)}</h1>
     <p class="sub">${locN !== en ? esc(en) + ' · ' : ''}${esc(tline)}</p></div><div class="cbody">
-    <div class="langs">${langs.map(x => `<a class="chip${x === l ? ' on' : ''}" href="${cardHref(en, x)}" data-replace="1">${SHORT[x]}</a>`).join('')}${c ? printChip(route, c, l, p) : ''}</div>
+    <div class="langs">${langs.length > 1 ? langs.map(x => `<a class="chip${x === l ? ' on' : ''}" href="${cardHref(en, x)}" data-replace="1">${SHORT[x]}</a>`).join('') : ''}${c ? printChip(route, c, l, p) : ''}</div>
     ${c && route.print && c.byPrint && c.byPrint[route.print + '/' + l] === 0 ? `<p class="hint">${t('c.printMissing', { p: esc(route.print) })}</p>` : ''}
     ${text}
   </div></div>` +

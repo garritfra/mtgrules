@@ -15,7 +15,7 @@ test.describe('rules, keywords, glossary, topics', () => {
 
   test('rule page shows the rule in context and links into the book', async ({ page }) => {
     await page.goto('/rule/702.19b');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('702.19b');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('702.19b · Trample');
     await expect(view(page).locator('.rule.focus')).toContainText('trample');
     await view(page).getByRole('link', { name: en['r.inBook'] }).click();
     await expect(page).toHaveURL('/rules/702/702.19b');
