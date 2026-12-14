@@ -1,0 +1,24 @@
+{
+ "request": "GET https://api.scryfall.com/cards/ed2d62c2-85c9-4fd4-8a7e-0017640606be/rulings",
+ "status": 200,
+ "body": {
+  "object": "list",
+  "has_more": false,
+  "data": [
+   {
+    "object": "ruling",
+    "oracle_id": "717bbb9d-0a5b-4979-a24b-9d54aac7657a",
+    "source": "wotc",
+    "published_at": "2021-03-19",
+    "comment": "To determine the total cost of a spell, start with the mana cost or alternative cost you're paying (such as an evoke cost), add any cost increases, then apply any cost reductions. The mana value of the spell is determined by only its mana cost, no matter what the total cost to cast that spell was."
+   },
+   {
+    "object": "ruling",
+    "oracle_id": "717bbb9d-0a5b-4979-a24b-9d54aac7657a",
+    "source": "wotc",
+    "published_at": "2021-03-19",
+    "comment": "If you pay the evoke cost, you can have Shriekmaw's own triggered ability resolve before the evoke triggered ability. You can cast spells after that ability resolves but before you have to sacrifice Shriekmaw."
+   }
+  ]
+ }
+}

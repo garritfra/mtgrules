@@ -1,0 +1,14 @@
+{
+ "request": "GET https://json.edhrec.com/pages/cards/ravenous-chupacabra.json",
+ "status": 200,
+ "body": {
+  "similar": [
+   "Shriekmaw",
+   "Nekrataal",
+   "Bone Shredder",
+   "Skinrender",
+   "Shadowborn Demon",
+   "Noxious Gearhulk"
+  ]
+ }
+}

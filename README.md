@@ -34,6 +34,8 @@ that are possibly relevant to their interaction. Every keyword, glossary term an
 - **The full Comprehensive Rules and glossary**, readable chapter by chapter, linked throughout.
 - **Interactions:** card × card, card × keyword, keyword × rule or topic, ranked with the reason for each rule.
 - **Topics:** mana, costs, ability types, actions, card types, Commander – rules grouped by what cards do.
+- **Similar cards:** on a card, one tap loads [EDHREC](https://edhrec.com)'s list of cards Commander players see as alternatives; kept for offline use.
+- **Similar cards:** on a card, one tap loads [EDHREC](https://edhrec.com)'s list of cards Commander players see as alternatives; kept for offline use.
 - **Decks:** paste a decklist (Archidekt, Moxfield, Arena, plain names) and get every keyword and topic in the deck.
 - **Works offline** after the first visit (PWA, installable). No account, no backend, no cookies – just cookieless, self-hosted [Plausible](https://plausible.io) page counts, which you can switch off in Settings.
 - **Fast:** the whole card index (35,000 cards) and all 3,000+ rules live on your device; search is instant.
@@ -80,7 +82,7 @@ build/               data pipeline and build
   rebuild.sh           all of the above + every test
 tests/
   unit/                node:test – rules ranking, linker, search, decks, concepts, translations, design tokens, Worker
-  e2e/                 Playwright – every feature in a real browser (Scryfall answers recorded in e2e/scryfall/)
+  e2e/                 Playwright – every feature in a real browser (Scryfall and EDHREC answers recorded in e2e/scryfall/)
 docs/                ARCHITECTURE.md, DESIGN.md, I18N.md, CONCEPTS.md, spikes/
 worker/              Cloudflare Worker: page titles/descriptions for search engines, share images, sitemap
 wrangler.jsonc       Cloudflare config (assets = app/, worker routes, build + checks)
@@ -129,6 +131,7 @@ Rulebook is free, ad-free and open source. If it saves your game night, you can 
 
 - Card data, translations, rulings and mana symbols come from [Scryfall](https://scryfall.com) and are used under Scryfall's API terms.
   Card images are loaded from Scryfall at runtime and are not part of this repository.
+- "Similar cards" lists come from [EDHREC](https://edhrec.com), loaded only when a user asks for them, with a link back to EDHREC.
 - The Comprehensive Rules, Oracle text, reminder text and rulings are © Wizards of the Coast LLC.
 
 Rulebook is unofficial Fan Content permitted under the [Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy).

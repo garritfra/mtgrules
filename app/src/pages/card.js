@@ -14,12 +14,45 @@ import { pushRecent } from '../recent.js';
 import { cardKey, cardPath, getPrint, getRulings, needRulings, loadCard, wasTried, isLoading, getPrints, getPrintByKey, printKey } from '../scryfall.js';
 import { mana, L, kwLine, conceptList, rulingHTML, rulingsFoot, notFoundHTML, decksWith, extLink } from '../ui/html.js';
 import { crName } from '../lib/rules.js';
-import { slug } from '../lib/search.js';
 import { copyMenu } from '../ui/copymenu.js';
+import { edhrecSlug, edhrecPage, getSimilar, similarLoading, similarFailed, similarCards } from '../edhrec.js';
 
-/** EDHREC's card page: the same slug as ours, of the front face (Delver of Secrets, Fire // Ice -> fire). Not for
-    digital-only cards (not on EDHREC), joke cards and names that need a set suffix (not there under a plain name). */
-const edhrec = (i, en) => (i == null || (!IDX.cards[i][5] && !IDX.slugs[i] && !IDX.digital.has(i))) ? 'https://edhrec.com/cards/' + slug(en.split(' // ')[0]) : null;
+/** EDHREC's card page (null if the card isn't on EDHREC) */
+const edhrec = (i, en) => { const s = edhrecSlug(i, en); return s ? edhrecPage(s) : null; };
+
+/* ---------- similar cards: EDHREC's list, loaded when the section scrolls into view, then kept with the card ---------- */
+const simRow = (j, l) => {
+  const loc = locName(j, l), cc = cache[cardKey(j)], sm = cc && cc.faces[0].sm;
+  return `<a class="item" href="${cardHref(j)}">${sm ? `<img class="thumb" src="${esc(sm)}" alt="" loading="lazy">` : '<span class="thumb" aria-hidden="true"></span>'}<span class="main"><span class="t">${esc(loc)} ${mana(IDX.cards[j][2])}</span><span class="s">${loc !== IDX.cards[j][0] ? esc(IDX.cards[j][0]) + ' · ' : ''}${esc(IDX.cards[j][1])}</span></span></a>`;
+};
+/** six placeholder rows while loading: the page doesn't jump when the list arrives */
+const simSkeleton = busy => `<div class="list similar skel" aria-busy="${busy}">${'<div class="item"><span class="thumb"></span><span class="main"><span class="t"></span><span class="s"></span></span></div>'.repeat(6)}</div>`;
+function similarHTML(i, en, c, l) {
+  const s = edhrecSlug(i, en); if (!s || !c) return '';
+  const head = `<h2>${t('c.similar')}</h2>`, foot = `<p class="note">${t('c.similarFoot', { link: `<a href="${esc(edhrecPage(s))}" target="_blank" rel="noopener">EDHREC</a>` })}</p>`;
+  if (c.similar) {
+    const js = similarCards(c);
+    return head + (js.length ? `<div class="list similar">${js.map(j => simRow(j, l)).join('')}</div>` + foot : `<p class="hint">${t('c.similarNone')}</p>`);
+  }
+  if (!online()) return '';
+  if (similarFailed(s)) return head + `<p class="hint">${t('c.similarNone')}</p>`;
+  return `<section id="similar">${head}${simSkeleton(similarLoading(s))}${foot}</section>`;
+}
+let simObs = null;
+/** start loading when the section comes near the viewport (no request for people who never scroll there) */
+function watchSimilar(route) {
+  if (simObs) { simObs.disconnect(); simObs = null; }
+  const el = $('#similar'); if (!el) return;
+  const i = route.ci != null ? route.ci : cardIdx(route.name); if (i == null) return;
+  const go = () => {
+    const c = cache[cardKey(i)], s = edhrecSlug(i, IDX.cards[i][0]);
+    getSimilar(c, s).then(refresh(route.name));
+    if (similarLoading(s)) { const sk = $('#similar .skel'); if (sk) sk.setAttribute('aria-busy', 'true'); }
+  };
+  if (!('IntersectionObserver' in window)) return go();
+  simObs = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { simObs.disconnect(); simObs = null; go(); } }, { rootMargin: '300px 0px' });
+  simObs.observe(el);
+}
 /* ---------- editions ---------- */
 const year = d => (d || '').slice(0, 4);
 /** the print on screen: the one in the URL, else the newest in the card language (English: Scryfall's default print) */
@@ -103,11 +136,12 @@ function render(route) {
     `<div class="actions"><a class="btn" href="${xHref('card:' + en)}">⇄ ${t('compare')}</a><button class="btn" data-act="share">${t('share')}</button>${copyMenu()}</div>` +
     extLink(scry, t('c.scryfall'), t('c.scryfallHint')) +
     (edhrec(i, en) ? extLink(edhrec(i, en), 'EDHREC', t('c.edhrecHint')) : '') +
-    `<h2>${t('rulings')}</h2>` + rulings + decksWith(en);
+    `<h2>${t('rulings')}</h2>` + rulings + similarHTML(i, en, c, l) + decksWith(en);
 }
 
 export default {
   render, needsCards: true, keep: ['oracle'],
+  after: watchSimilar,
   actions: {
     prints: (el, e, route) => openPrints(route),
     moreprints: (el, e, route) => openPrints(route, true),
