@@ -126,8 +126,8 @@ function render(route) {
   const text = !c ? `<p class="hint">${online() ? `<span class="spin"></span>${t('c.textLoading')}` : t('c.textOffline')}</p>`
     : (l !== 'en' && p ? `<div class="seg"><button data-act="txt" data-v="0" class="${!showOracle ? 'on' : ''}">${t('c.printed', { lang: esc(LANGS[l]) })}</button><button data-act="txt" data-v="1" class="${showOracle ? 'on' : ''}">${t('c.oracle')}</button></div>`
       : (l !== 'en' && p === 0 ? `<p class="hint">${t('c.noPrint', { lang: esc(LANGS[l]) })}</p>` : ''))
-    + faces.map((f, j) => `<div class="ctext" lang="${showOracle ? 'en' : l}"><span class="tl">${faces.length > 1 ? esc(f.name) + ' · ' : ''}${esc(f.type || '')}</span>${L(f.text, { once: false, lang: showOracle ? 'en' : l }) || `<i>${t('c.noText')}</i>`}${c.faces[j] && c.faces[j].pt ? `<span class="pt">${esc(c.faces[j].pt)}</span>` : ''}</div>`).join('');
-  const rulings = c && c.rulings ? (c.rulings.length ? `<div class="list rulings">${c.rulings.map(r => rulingHTML(r)).join('')}</div>${rulingsFoot()}` : `<p class="hint">${t('c.noRulings')}</p>`)
+    + faces.map((f, j) => `<div class="ctext" lang="${showOracle ? 'en' : l}">${faces.length > 1 ? `<span class="tl">${esc(f.name)} · ${esc(f.type || '')}</span>` : ''}${L(f.text, { once: false, lang: showOracle ? 'en' : l }) || `<i>${t('c.noText')}</i>`}${c.faces[j] && c.faces[j].pt ? `<span class="pt">${esc(c.faces[j].pt)}</span>` : ''}</div>`).join('');
+  const rulings = c && c.rulings ? (c.rulings.length ? `<div class="list rulings">${c.rulings.map(r => rulingHTML(r)).join('')}</div>${rulingsFoot(c.rulings)}` : `<p class="hint">${t('c.noRulings')}</p>`)
     : `<p class="hint">${online() ? `<span class="spin"></span>${t('loading')}` : t('offlineNA')}</p>`;
 
   return `<div class="cardhead"><div class="cimgs">${printPending ? '<span class="cardimg" aria-hidden="true"></span>' : ''}${image ? `<button class="cimgbtn${route.zoom ? ' big' : ''}" data-act="zoom" aria-label="${esc(t('c.zoom'))}"><img class="cardimg" src="${esc(image)}" alt="">${img2 ? `<img class="cardimg" src="${esc(img2)}" alt="">` : ''}</button>` : ''}</div><div class="chead">
@@ -138,10 +138,9 @@ function render(route) {
     ${text}
   </div></div>` +
     (kws.own.length || kws.ment.length ? `<h2>${t('keywords')}</h2><div class="list">${kws.own.map(k => kwLine(k, false)).join('')}${kws.ment.map(k => kwLine(k, true)).join('')}</div>` : '') +
-    conceptList(cardConcepts(i, c), t('c.rules')) +
-    `<div class="actions"><a class="btn" href="${xHref('card:' + en)}">⇄ ${t('compare')}</a><button class="btn" data-act="share">${t('share')}</button>${copyMenu()}</div>` +
-    extLink(scry, t('c.scryfall'), t('c.scryfallHint')) +
-    (edhrec(i, en) ? extLink(edhrec(i, en), 'EDHREC', t('c.edhrecHint')) : '') +
+    conceptList(cardConcepts(i, c), t('c.rules'), true) +
+    `<div class="actions"><a class="btn" href="${xHref('card:' + en)}">${t('compare')}</a><button class="btn" data-act="share">${t('share')}</button>${copyMenu()}</div>` +
+    `<div class="list">${extLink(scry, t('c.scryfall'), t('c.scryfallHint'))}${edhrec(i, en) ? extLink(edhrec(i, en), 'EDHREC', t('c.edhrecHint')) : ''}</div>` +
     `<h2>${t('rulings')}</h2>` + rulings + similarHTML(i, en, c, l) + decksWith(en);
 }
 

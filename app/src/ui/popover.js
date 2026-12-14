@@ -26,7 +26,7 @@ export function openPop(id) {
     h = `<div class="kicker">${t('rule')}</div>` + ruleHTML(v);
     open = '/rule/' + v;
   } else if (ty === 'card') { return go(cardHref(v)); }
-  show(h + `<div class="actions"><a class="btn primary" href="${open}">${t('open')}</a><a class="btn" href="${xHref(id)}">⇄ ${t('compare')}</a></div>`);
+  show(h + `<div class="actions"><a class="btn primary" href="${open}">${t('open')}</a><a class="btn" href="${xHref(id)}">${t('compare')}</a></div>`);
 }
 /** card language and interface language in one sheet (header button) */
 export function openLangPop() {

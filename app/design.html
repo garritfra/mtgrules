@@ -28,7 +28,7 @@
   <div class="ds-row" id="elev"></div>
 
   <h2>Buttons</h2>
-  <div class="actions"><a class="btn primary" href="#">Primary</a><a class="btn" href="#">⇄ Default</a><a class="btn ghost" href="#">Ghost</a><a class="btn danger" href="#">Danger</a></div>
+  <div class="actions"><a class="btn primary" href="#">Primary</a><a class="btn" href="#">Default</a><a class="btn ghost" href="#">Ghost</a><a class="btn danger" href="#">Danger</a></div>
 
   <h2>Chips</h2>
   <div class="chips"><a class="chip" href="#">Flying</a><a class="chip on" href="#">Selected <b>9</b></a><span class="chip m">Mentioned</span><a class="chip sm" href="#">Small</a></div>
@@ -44,6 +44,12 @@
     <a class="item" href="#"><span class="main"><span class="t">Ward <span class="alt">· Abwehr</span></span><span class="s">702.21 · Keyword ability</span></span><span class="r">›</span></a>
     <button class="more">Show all 40</button>
   </div>
+  <p class="note">Card rows (cardRow in ui/html.js) always carry a thumbnail; similar cards add a compare cell:</p>
+  <div class="list similar"><div class="simrow"><a class="item" href="#"><span class="thumb"></span><span class="main"><span class="t">Shriekmaw</span><span class="s">Creature — Elemental</span></span></a><a class="simx" href="#" aria-label="Compare">⇄</a></div></div>
+
+  <h2>Page actions &amp; names</h2>
+  <div class="actions"><a class="btn" href="#">Compare</a><button class="btn">Share</button><button class="btn">Copy</button></div>
+  <p class="kw-names"><span class="kwn on"><b>DE</b> Abwehr</span><span class="kwn"><b>FR</b> Parade</span><span class="kwn"><b>JA</b> 護法</span></p>
 
   <h2>Rule text</h2>
   <div class="rule"><span class="num">702.21a</span>Ward is a triggered ability. Ward [cost] means “Whenever this permanent becomes the target of a spell or ability an opponent controls, <a class="lk">counter</a> that spell or ability unless that player pays [cost].”</div>
@@ -56,6 +62,8 @@
   <h2>Interaction</h2>
   <div class="pair"><button class="side"><span class="k">Keyword</span><b>Deathtouch</b></button><span class="times">×</span><button class="side empty">+ choose</button></div>
   <p class="legend"><span class="who A">A</span>Deathtouch · <span class="who B">B</span>Trample · <span class="who AB">A+B</span> = both</p>
+
+  <div class="xtexts"><div class="xtext"><div class="xh"><span class="who A">A</span><a href="#">Sol Ring</a><span class="sub">Artifact</span></div><div class="ctext"><mark>{T}: Add</mark> {C}{C}.</div></div><div class="xtext"><div class="xh"><span class="who B">B</span><a href="#">Manalith</a><span class="sub">Artifact</span></div><div class="ctext"><mark>{T}: Add</mark> one mana of any color.</div></div></div>
 
   <h2>Hints &amp; states</h2>
   <p class="hint">Hint text explains the next step.</p>

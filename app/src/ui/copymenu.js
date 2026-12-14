@@ -6,6 +6,7 @@ import { t } from '../i18n.js';
 import { route } from '../router.js';
 import { routeData } from '../pagedata.js';
 import { pageMd } from '../lib/markdown.js';
+import { resumeDeferred } from '../render.js';
 
 const ICON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
 const mdUrl = () => location.origin + location.pathname.replace(/\/+$/, '') + '.md';
@@ -29,6 +30,7 @@ function menuHTML() {
 export function closeCopyMenu() {
   const m = $('.copymenu .menu'); if (!m || m.hidden) return;
   m.hidden = true; $('.copymenu .more-btn').setAttribute('aria-expanded', 'false');
+  setTimeout(resumeDeferred, 0);      // background updates (card list loaded …) waited while the menu was open
 }
 function toggle(btn) {
   const m = btn.parentElement.querySelector('.menu');

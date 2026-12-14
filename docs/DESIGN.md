@@ -31,7 +31,7 @@ Live style guide: [`/design.html`](https://mtg.slashdev.space/design.html) – r
 `--fs-1` 12 meta · `--fs-2` 13 secondary · `--fs-3` 14 notes/dense UI · `--fs-4` 16 UI body · `--fs-5` 17 reading text · `--fs-6` 20 section titles · `--fs-7` 27 page title · `--fs-8` 34 · `--fs-9` 40–60 wordmark.
 Line heights: `--lh-tight` 1.2 (titles), `--lh-ui` 1.4, `--lh-read` 1.55 (rules). Numbers in counts and rule numbers use tabular figures.
 
-**Space** – 4 px grid: `--s-1` 4 · `--s-2` 8 · `--s-3` 12 · `--s-4` 16 · `--s-5` 24 · `--s-6` 32 · `--s-7` 48. Page gutter is `--s-4`, section gap `--s-6`.
+**Space** – 4 px grid: `--s-0` 2 (only inside a control: segment and nav gaps, badge offsets) · `--s-1` 4 · `--s-2` 8 · `--s-3` 12 · `--s-4` 16 · `--s-5` 24 · `--s-6` 32 · `--s-7` 48. Page gutter is `--s-4`, section gap `--s-6`; heading → its list `--s-2`; rows of chips or buttons `--s-2` apart; a row of page actions keeps `--s-4` above and below. Chips come in two heights: 36 px, and 32 px compact (`.chip.sm`, language and filter rows). Form fields are blocks, so their margin collapses like any other block's. `tests/unit/design.test.js` rejects raw px spacing outside the token layer.
 
 **Shape** – `--r-xs` 4 badges/kbd · `--r-sm` 8 controls · `--r-md` 12 surfaces · `--r-lg` 18 sheets and the hero search · `--r-pill` chips and tabs · `--r-card` the corner of a printed Magic card. Nested corners are concentric (`calc(var(--r-sm) - var(--s-1))`).
 

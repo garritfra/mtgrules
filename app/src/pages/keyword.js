@@ -17,13 +17,13 @@ function render(route) {
   pushRecent(kwHref(k));
   const kwi = IDX ? IDX.kw.indexOf(k) : -1, withIt = [], grants = [];
   if (kwi >= 0) IDX.cards.forEach((c, i) => { if (c[3].includes(kwi)) withIt.push(i); else if ((c[4] || []).includes(kwi)) grants.push(i); });
-  const names = Object.keys(LANGS).filter(x => x !== 'en' && kwName(k, x)).map(x => `<span class="chip sm${x === l ? ' on' : ''}">${SHORT[x]} · ${esc(kwName(k, x))}</span>`).join('');
+  const names = Object.keys(LANGS).filter(x => x !== 'en' && kwName(k, x)).map(x => `<span class="kwn${x === l ? ' on' : ''}"><b>${SHORT[x]}</b> ${esc(kwName(k, x))}</span>`).join('');
   const lim = route.more ? 200 : 12, title = esc(kwLabel(k));
   return `<div class="kicker">${kw ? kindLabel(kw) + ' · ' + t('ruleN', { n: kw.sec }) : isAW ? t('kind.aw') : t('kind.kw')}</div><h1>${title}</h1>${kwLabel(k) !== k ? `<p class="sub">${esc(k)}</p>` : ''}` +
-    (names ? `<div class="chips kw-names">${names}</div>` : '') +
+    (names ? `<p class="kw-names" lang="mul">${names}</p>` : '') +
     (rem[l] && l !== 'en' ? remHTML(rem[l], l, 'kw:' + k) : '') + (rem.en ? remHTML(rem.en, 'en', 'kw:' + k) : '') +
-    `<div class="actions"><a class="btn" href="${xHref('kw:' + k)}">⇄ ${t('compare')}</a><button class="btn" data-act="share">${t('share')}</button>${copyMenu()}</div>` +
-    (kw ? `<h2>${t('crTitle')} <span class="binding">· ${t('binding')}</span></h2>${section(kw.sec).map(n => ruleHTML(n, { self: 'kw:' + k })).join('')}`
+    `<div class="actions"><a class="btn" href="${xHref('kw:' + k)}">${t('compare')}</a><button class="btn" data-act="share">${t('share')}</button>${copyMenu()}</div>` +
+    (kw ? `<h2>${t('crTitle')}</h2>${section(kw.sec).map(n => ruleHTML(n, { self: 'kw:' + k })).join('')}`
       : isAW ? `<h2>${t('rule')}</h2><p class="hint">${t('aw.noRuleCard')}</p>${ruleHTML('207.2c')}`
         : `<p class="hint">${t('k.noSection', { date: esc(R.effective) })}</p>`) +
     (!IDX ? `<h2>${t('k.withIt', { k: title })}</h2><p class="hint" data-need-cards><span class="spin"></span>${t('loading')}</p>` : '') +
