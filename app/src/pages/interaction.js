@@ -13,8 +13,8 @@ import { thing, cName, topicSearch, kwSearch, whyText } from '../model.js';
 import { pushRecent, recentLabel } from '../recent.js';
 import { loadCard, needRulings, getRulings } from '../scryfall.js';
 import { sym, L, ruleHTML, rulingHTML, rulingsFoot } from '../ui/html.js';
-import { matchRulings, weights, spans, words, grams } from '../lib/rulematch.js';
-import { rankCards } from '../lib/xrank.js';
+import { matchRulings, weights, spans } from '../lib/rulematch.js';
+import { rankCards, bridges } from '../lib/xrank.js';
 import * as C from '../lib/concepts.js';
 import { interact, section, subtree, parentOf } from '../lib/rules.js';
 import { searchCards } from '../lib/search.js';
@@ -65,13 +65,19 @@ function cardRulings(A, B, ca, cb) {
   if (rest.length) h += `<details class="box"><summary>${t('x.rulingsAll', { n: rest.length })}</summary><div class="list rulings in">${rest.map(x => rulingHTML(x.r, x.who)).join('')}</div></details>`;
   return h + rulingsFoot();
 }
-/** two keywords: their defining rules side by side, wording both use marked (shroud / hexproof: "can't be the target …") */
-function kwDefs(A, B) {
-  const defs = [A, B].map(x => { const sec = section(R.keywords[x.kws[0]].sec); return sec.slice(1, 3).filter(n => R.rules[n]); });
-  const text = ns => ns.map(n => R.rules[n]).join('\n'), ga = grams(words(text(defs[0]))), gb = grams(words(text(defs[1])));
-  const shared = [...ga].filter(g => gb.has(g) && g.includes(' ') && W(g) >= 3.5);   // phrases, not single words ("began", "dealt")
-  const mark = n => { let h = '', at = 0; const tx = R.rules[n]; spans(tx, shared).forEach(([a, b]) => { h += esc(tx.slice(at, a)) + `<mark>${esc(tx.slice(a, b))}</mark>`; at = b; }); return h + esc(tx.slice(at)); };
-  return `<div class="xcards">${[A, B].map((x, i) => `<div class="xcard"><a class="xn" href="${kwHref(x.kws[0])}">${esc(x.label)}</a><div class="ctext defs" lang="en">${defs[i].map(n => `<span class="tl">${n}</span>${mark(n)}`).join('<br>')}</div></div>`).join('')}</div>`;
+/** two keywords: the rules that connect them (lib/xrank.js bridges), shared wording marked – or a plain "no rule
+    connects these two" with both definitions */
+function kwView(A, B, br) {
+  const kA = A.kws[0], kB = B.kws[0];
+  const mark = (n, hits) => { let h = '', at = 0; const tx = R.rules[n]; spans(tx, hits).forEach(([a, b]) => { h += esc(tx.slice(at, a)) + `<mark>${esc(tx.slice(a, b))}</mark>`; at = b; }); return h + esc(tx.slice(at)); };
+  const col = (x, k, ns, hits) => `<div class="xcard"><a class="xn" href="${kwHref(k)}">${esc(x.label)}</a><div class="ctext defs" lang="en">${ns.map(n => `<span class="tl">${n}</span>${mark(n, hits)}`).join('<br>')}</div></div>`;
+  if (!br.length) {
+    const def = k => section(R.keywords[k].sec).slice(1, 3).filter(n => R.rules[n]);
+    return `<h2>${t('x.connect')}</h2><p class="hint">${t('x.noConnect')}</p><div class="xcards">${col(A, kA, def(kA), [])}${col(B, kB, def(kB), [])}</div>`;
+  }
+  const top = br.filter((x, i) => i === 0 || (x.s >= br[0].s * 0.8 && x.a !== br[0].a && x.b !== br[0].b)).slice(0, 2);
+  return `<h2>${t('x.connect')}</h2>` + top.map(x => `<div class="xcards">${col(A, kA, [x.a], x.hits)}${col(B, kB, [x.b], x.hits)}</div>`).join('') +
+    `<p class="note">${t('x.connectWhy')}</p>`;
 }
 const cardTexts = (A, B, ca, cb) => `<div class="xcards">${[[A, ca], [B, cb]].map(([X, c]) => `<div class="xcard"><a class="xn" href="${cardHref(X.name)}">${esc(X.label)}</a><div class="ctext" lang="en">${c.faces.map(f => `<span class="tl">${esc(f.type || '')}</span>${L(f.oracle, { once: false })}`).join('<hr>')}</div></div>`).join('')}</div>`;
 
@@ -87,7 +93,7 @@ function sideHTML(id, which) {
 /** which side a reason belongs to: 'A', 'B' or 'AB' */
 function reasonSide(w, A, B) {
   const [k, a] = w.split('\u0001');
-  if (k === 'cpair' || k === 'bothRef' || k === 'namesBoth' || k === 'cboth' || k === 'names' || k === 'term' || a == null) return 'AB';
+  if (k === 'cpair' || k === 'bothRef' || k === 'namesBoth' || k === 'cboth' || k === 'names' || k === 'term' || k === 'bridge' || k === 'text' || a == null) return 'AB';
   const has = (T, x) => (T.kws || []).includes(x) || (T.cx || []).includes(x) || T.rule === x || T.aw === x;
   const inA = has(A, a), inB = has(B, a);
   return inA && !inB ? 'A' : inB && !inA ? 'B' : 'AB';
@@ -105,8 +111,8 @@ function ruleGroup(n) {
 const groupTitle = g => (g.length > 3 ? R.rules[g] : R.titles[g]) || g;
 const firstSentence = tx => { const s = tx.split('\n')[0]; const m = s.match(/^.{20,}?[.:](\s|$)/); return m ? m[0].trim() : s; };
 const sideBadge = (side, A, B) => `<span class="who ${side}" title="${esc(side === 'A' ? A.label : side === 'B' ? B.label : A.label + ' + ' + B.label)}">${side === 'AB' ? 'A+B' : side}</span>`;
-function rankedHTML(ranked, A, B) {
-  const max = Math.max(...ranked.map(r => r.s)), weak = max < 6;
+function rankedHTML(ranked, A, B, kwPair) {
+  const max = Math.max(...ranked.map(r => r.s)), weak = max < 6 && !kwPair;   // keyword pairs say it above
   const rows = ranked.map(r => {
     const sides = [...new Set(r.why.map(w => reasonSide(w, A, B)))], side = sides.length === 1 ? sides[0] : 'AB';
     return Object.assign({ side, src: [...new Set(r.why.flatMap(reasonSources))] }, r);
@@ -175,10 +181,12 @@ function render(route) {
   const ready = cards && weightsReady();
   if (cards) h += cardTexts(A, B, ca, cb) + (ready ? cardRulings(A, B, ca, cb) : `<h2>${t('x.rulings')}</h2><p class="hint"><span class="spin"></span>${t('loading')}</p>`);
   const kwPair = !A.name && !B.name && A.kws.length === 1 && B.kws.length === 1 && !A.rule && !B.rule && !A.topic && !B.topic;
-  if (kwPair && weightsReady()) h += kwDefs(A, B);
+  const br = kwPair && weightsReady() ? bridges(A.kws[0], B.kws[0], W) : null;
+  if (br) h += kwView(A, B, br);
   else if (A.name && B.name) h += `<p class="hint"><span class="spin"></span>${t('loading')}</p>`;
   const ranked = (ready ? rankCards(Object.assign({}, A, { oracle: oracleOf(ca) }), Object.assign({}, B, { oracle: oracleOf(cb) }), W) : C.merge(interact(A, B), C.rank(A, B, R.rules))).slice(0, 30);
-  h += ranked.length ? rankedHTML(ranked, A, B) : `<p class="hint">${t('x.none')}</p>`;
+  const bridged = br && br.length ? C.merge(br.slice(0, 2).flatMap(x => [{ n: x.a, s: 40, why: ['bridge\u0001' + A.label + '\u0001' + B.label] }, { n: x.b, s: 40, why: ['bridge\u0001' + A.label + '\u0001' + B.label] }]), ranked) : ranked;
+  h += bridged.length ? rankedHTML(bridged.slice(0, 30), A, B, !!br) : `<p class="hint">${t('x.none')}</p>`;
   // rulings that mention the other side
   const rul = [];
   [[A, B], [B, A]].forEach(([x, y]) => {

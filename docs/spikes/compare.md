@@ -15,8 +15,11 @@ and can that be shown with numbers instead of examples?
 3. **Ranked rules by wording, through the rulebook.** Glossary terms in each card's text (“prevent”, “sacrifice”,
    “copy” …) point to rule sections (the glossary's own “See rule …”); a rule there scores by how much of *both*
    cards' wording it uses. Merged with the existing keyword/concept ranking. – `app/src/lib/xrank.js`
-4. **Two keywords:** their defining rules side by side, wording both use marked (shroud / hexproof: “…This permanent
-   can't be the *target of spells* …” – the rest is the difference). If no rule connects them, the page says so.
+4. **Two keywords: how they connect.** A rule of each keyword's section that uses the same distinctive phrase, or names
+   the other keyword, shown side by side with the wording marked (deathtouch 702.2c ⇄ trample 702.19b: “excess
+   damage”; shroud ⇄ hexproof: “target of spells”). Phrases most keyword sections share (“multiple instances … are
+   redundant”) are boilerplate – measured on the rulebook itself (a phrase in more than 1.2 % of keyword sections
+   doesn't count), so there's no list. If nothing connects them, the page says so plainly (haste × first strike).
 
 Everything is one idea – *find the other side's wording* – applied to rulings, to the rules, and to keyword
 definitions. No pattern lists, no hand-tuned filters.
@@ -31,6 +34,7 @@ and the Comprehensive Rules. “Distinctive” = rare in the Comprehensive Rules
 | 1 | Does the page put the ruling about A × B first? | Scryfall rulings of card A that **name** another card B (Wizards' own statement about that pair); only direct mentions, not “for example, B” | 441 pairs (cards with ≥ 5 rulings) |
 | 2 | Noise: how often does it mark a ruling relevant for **unrelated** pairs? | 300 random Commander-legal pairs, no ruling naming each other | 300 |
 | 3 | Is the **deciding Comprehensive Rule** in the top 5 / top 10? | 28 classic interactions (judge-FAQ material), rule numbers checked by hand | 28 |
+| 4 | Two keywords: are the connecting rules shown – and nothing when nothing connects them? | 40 keyword pairs checked by hand against the rule texts: 18 connected, 22 not (`tests/eval/keyword-pairs.json`) | 40 |
 
 Rules of the game for the evaluation:
 - **Name-blind.** For (1) the page must find the ruling *without* B's name – the realistic case: you compare with any
@@ -58,6 +62,12 @@ Rules of the game for the evaluation:
 | **Deciding rule in the top 5** (classic interactions) | 14 % | **43 %** |
 | Deciding rule in the top 10 | 21 % | **50 %** |
 | Pairs with no rules at all | 50 % | **0 %** |
+| **Keyword pairs: connected by the right rules** | – | **67 %** (tune 67 %) |
+| **Keyword pairs: correctly “no rule connects them”** | – | **100 %** (tune 100 %) |
+
+The keyword cutoff was chosen on the tune half (best “connected” with no false links): ≤ 2 sections connects 56 %,
+≤ 3 (1.2 %) 67 %, ≤ 4 sections starts inventing links (holdout 91 % quiet). Deathtouch × trample, shroud × hexproof
+and haste × first strike are also e2e tests (checked by wording, not rule numbers, so renumbering can't break them).
 
 Tune-half numbers are similar (first ruling right 33 %, precision 65 %, rule top 5 43 %) – no sign of overfitting.
 n = 223 pairs per half, so differences of a few points are noise; the gains above are far outside that.
@@ -76,6 +86,10 @@ Examples (classic pairs, page as shipped):
 - Layer questions (Humility, Blood Moon) are found through rulings, not through rule 613.
 - The false-alarm rate is an upper bound: “unrelated” random pairs sometimes really share a mechanic (e.g. both cast
   something “without paying its mana cost”).
+
+- Keyword links that need a single common word (shroud × ward / equip: “target”) or a synonym (phasing × equip:
+  “Equipment”; enchant ↔ “Aura”) aren't found; neither is indestructible × deathtouch (“lethal damage” is in too many
+  sections to count). The page then says no rule connects them – honest, but a miss.
 
 ## Tried and dropped
 

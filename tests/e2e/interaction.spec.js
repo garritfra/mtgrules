@@ -39,11 +39,27 @@ test.describe('interaction', () => {
     await expect(v.locator('#xgroups .crow').first()).toBeVisible();     // ranked rules still there
   });
 
-  test('two keywords: definitions side by side, shared wording marked', async ({ page }) => {
+  test('two keywords that interact: the connecting rules side by side (deathtouch × trample)', async ({ page }) => {
+    await page.goto('/x/kw:deathtouch/kw:trample');
+    const v = view(page);
+    await expect(v.getByRole('heading', { name: en['x.connect'] })).toBeVisible();
+    const pair = v.locator('.xcards').first();
+    await expect(pair.locator('.ctext').first()).toContainText('lethal damage');   // wording, not rule numbers: survives renumbering
+    await expect(pair.locator('.ctext').last()).toContainText('excess damage');
+    await expect(pair.locator('mark', { hasText: 'excess damage' }).first()).toBeVisible();
+    await expect(v.locator('#xgroups .crow').first()).toContainText(/lethal damage|excess damage/);
+  });
+
+  test('two keywords that don\'t interact say so (haste × first strike)', async ({ page }) => {
+    await page.goto('/x/kw:haste/kw:first-strike');
+    const v = view(page);
+    await expect(v.getByText(en['x.noConnect'])).toBeVisible();
+    await expect(v.locator('.xcards mark')).toHaveCount(0);
+  });
+
+  test('similar keywords: the shared wording is marked (shroud × hexproof)', async ({ page }) => {
     await page.goto('/x/kw:shroud/kw:hexproof');
     const v = view(page);
-    await expect(v.locator('.xcards .xcard')).toHaveCount(2);
-    await expect(v.locator('.xcards .ctext').first()).toContainText('702.18a');
     await expect(v.locator('.xcards mark', { hasText: 'target of spells' }).first()).toBeVisible();
   });
 
