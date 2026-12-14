@@ -155,9 +155,11 @@ h3.gap-top{margin-top:var(--s-4)}
 .btn.ghost:hover{color:var(--text);background:var(--surface-2)}
 .btn.danger{background:none;color:var(--bad)}
 .btn.block{display:flex;width:100%;margin-top:var(--s-3)}
-.actions{display:flex;gap:var(--s-2);flex-wrap:wrap;margin:var(--s-4) 0 var(--s-1)}
-.actions .btn{flex:1 1 auto}
-.copymenu{position:relative;display:flex;flex:1 1 auto}
+/* one row of page actions (compare · share · copy), equal widths */
+.actions{display:flex;gap:var(--s-2);margin:var(--s-4) 0 var(--s-1)}
+.actions>.btn,.copymenu{flex:1 1 0;min-width:0}
+.actions .btn{padding-inline:var(--s-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.copymenu{position:relative;display:flex}
 .copymenu>.btn:first-child{flex:1 1 auto;border-top-right-radius:0;border-bottom-right-radius:0}
 .copymenu>.more-btn{flex:0 0 auto;padding:0 var(--s-3);margin-left:calc(-1 * var(--hairline));border-top-left-radius:0;border-bottom-left-radius:0}
 .copymenu .ico{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -183,7 +185,8 @@ a.chip:hover,button.chip:hover{border-color:var(--border-strong);background:var(
 .chip.m{border-style:dashed;color:var(--text-2);background:none}
 .chip.sm{min-height:28px;padding:0 var(--s-2);font-size:var(--fs-2)}
 .chip .x{opacity:.6}
-.kw-names{margin:var(--s-2) 0 var(--s-3)}
+.kw-names{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-3);margin:var(--s-2) 0 var(--s-3);font:var(--fs-2)/var(--lh-ui) var(--font-ui);color:var(--text-2)}
+.kw-names b{font-weight:600;color:var(--text-3);margin-right:2px}.kw-names .on{color:var(--text)}
 
 /* list: the workhorse. A surface with hairline-separated rows */
 .list{background:var(--surface);border:var(--hairline) solid var(--border);border-radius:var(--r-md);overflow:hidden}
@@ -325,12 +328,11 @@ a.lk:hover,a.ref:hover{text-decoration-color:currentColor}
 
 /* page footer */
 .pagefoot{margin-top:var(--s-7);padding-top:var(--s-4);border-top:var(--hairline) solid var(--border);text-align:center}
-.pfbtns{display:flex;flex-wrap:wrap;gap:var(--s-2);justify-content:center;align-items:center}
-.pagefoot .btn{min-height:36px;font-size:var(--fs-3);color:var(--text-2)}
+.pflinks{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-4);justify-content:center;margin:0;font:600 var(--fs-3)/var(--lh-ui) var(--font-ui)}
+.pflinks a{display:inline-flex;align-items:center;min-height:36px;color:var(--text-2)}.pflinks a:hover{color:var(--text)}
 .pagefoot .foot{margin-top:var(--s-3)}
 .coffee{display:inline-flex;align-items:center;gap:var(--s-2);min-height:var(--tap);padding:0 var(--s-4);border-radius:var(--r-sm);background:var(--brand-bmc);color:var(--on-brand-bmc);font:700 var(--fs-4)/1 var(--font-ui);white-space:nowrap}
 .coffee:hover{filter:brightness(1.05)}
-.pfbtns .coffee{min-height:36px;font-size:var(--fs-3)}
 .support{display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);flex-wrap:wrap;margin:var(--s-5) 0 var(--s-1);padding:var(--s-4);background:var(--surface);border:var(--hairline) solid var(--border);border-radius:var(--r-md)}
 .support p{margin:0;flex:1 1 220px;color:var(--text-2);font-size:var(--fs-3);text-wrap:pretty}
 
@@ -466,7 +468,6 @@ body.home main{max-width:var(--measure-wide)}
 .hrecent{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2);margin-top:var(--s-3)}
 .hrecent span{margin-right:var(--s-1);font-size:var(--fs-2);color:var(--hero-ink-2)}
 .hrecent .chip{background:var(--glass)}
-.unoff{margin:var(--s-4) 0 0;font-size:var(--fs-1);color:var(--hero-ink-2)}
 .credit{position:absolute;right:var(--s-4);bottom:var(--s-3);font-size:var(--fs-1);color:var(--hero-ink-2)}
 .credit:hover{color:var(--hero-ink)}
 .hcard{display:none}

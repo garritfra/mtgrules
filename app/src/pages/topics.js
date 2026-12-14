@@ -20,7 +20,7 @@ export const topic = {
     const rel = [...new Set(C.list().filter(o => o.id !== c.id && o.rules.some(n => c.rules.includes(n))).map(o => o.id))];
     return `<div class="kicker">${t('kind.topic')} · ${t('cg.' + c.g)}</div><h1>${esc(cName(c.id))}</h1>
       <div class="actions"><button class="btn" data-act="share">${t('share')}</button>${copyMenu()}</div>
-      <h2>${t('crTitle')} <span class="binding">· ${t('binding')}</span></h2>${body}` +
+      <h2>${t('crTitle')}</h2>${body}` +
       (rel.length ? `<h2>${t('topic.related')}</h2><div class="chips">${rel.map(id => `<a class="chip" href="${topicHref(id)}">${esc(cName(id))}</a>`).join('')}</div>` : '') +
       `<p class="note">${t('topic.note')}</p>`;
   },

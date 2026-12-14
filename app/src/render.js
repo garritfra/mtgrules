@@ -96,7 +96,7 @@ export function render() {
   if (page.after) page.after(route);
   watchThumbs();                                             // card rows: thumbnails as they scroll into view
   const need = !IDX && $('#view [data-need-cards]');      // card list further down: load the index when it comes into view
-  if (need) { if (window.IntersectionObserver) new IntersectionObserver((es, o) => { if (es.some(x => x.isIntersecting)) { o.disconnect(); ensureCards(); } }).observe(need); else ensureCards(); }
+  if (need) { if (window.IntersectionObserver) new IntersectionObserver((es, o) => { if (es.some(x => x.isIntersecting)) { o.disconnect(); ensureCards(); } }, { rootMargin: '400px 0px' }).observe(need); else ensureCards(); }
 }
 /** start-up must go on loading data even if one render throws */
 export const safeRender = () => { try { render(); } catch (e) { console.error('Rulebook: render failed', e); } };

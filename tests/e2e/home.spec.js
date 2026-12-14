@@ -40,7 +40,7 @@ test.describe('home', () => {
     expect(body).toContain('- Keyword: Ward');
     expect(body).toContain('- Link: ' + new URL('/kw/ward', page.url()).href);
     await expect(page.locator('#feedback')).toHaveAttribute('href', /template=feedback\.yml/);
-    await expect(page.locator('.pagefoot .coffee')).toHaveAttribute('href', 'https://buymeacoffee.com/garrit');
+    await expect(page.locator('.pagefoot #support')).toHaveAttribute('href', 'https://buymeacoffee.com/garrit');
     await expect(page.locator('.pagefoot a[href="https://garrit.xyz"]')).toBeVisible();
   });
 

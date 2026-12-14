@@ -37,7 +37,8 @@ export function rulingHTML(r, who) {
   const off = r.s !== 'scryfall';
   return `<div class="ruling"><small>${who ? esc(who) + ' · ' : ''}${esc(r.d)} · <span class="src${off ? '' : ' sf'}">${off ? t('rul.wotc') : t('rul.scryfall')}</span></small><span lang="en">${L(r.t)}</span></div>`;
 }
-export const rulingsFoot = () => `<p class="note">${t('rul.foot')}</p>`;
+/** source line under rulings; the "Scryfall note" explanation only when one is shown */
+export const rulingsFoot = rs => `<p class="note">${t('rul.foot')}${(rs || []).some(r => r.s === 'scryfall') ? ' ' + t('rul.footSf') : ''}</p>`;
 /** a keyword's reminder text in language l */
 export function remHTML(x, l, self) {
   if (!x || !x.text) return '';
@@ -71,9 +72,11 @@ export function topicRow(id) {
   return `<a class="item" href="${topicHref(id)}"><span class="main"><span class="t">${esc(cName(id))}</span><span class="s">${c.rules.slice(0, 5).join(' · ')}</span></span><span class="r">›</span></a>`;
 }
 /** rules topics grouped like on /topics */
-export function conceptList(ids, title) {
+export function conceptList(ids, title, flat) {
   if (!ids.length) return '';
-  return `<h2>${title}</h2>` + CG.map(g => { const xs = ids.filter(id => C.get(id).g === g); return xs.length ? `<div class="list stack">${xs.map(topicRow).join('')}</div>` : ''; }).join('');
+  const groups = CG.map(g => ids.filter(id => C.get(id).g === g)).filter(xs => xs.length);
+  if (flat) return `<h2>${title}</h2><div class="list">${groups.flat().map(topicRow).join('')}</div>`;   // one list, in topic-group order
+  return `<h2>${title}</h2>` + groups.map(xs => `<div class="list stack">${xs.map(topicRow).join('')}</div>`).join('');
 }
 /** empty / error state with a way forward: keywords and cards with a similar name, typos included */
 export function notFoundHTML(q, key) {
@@ -93,7 +96,7 @@ export function decksWith(en) {
 
 /* ---------- footer: report an issue, feedback, support ---------- */
 export const authorLink = () => `<a href="${AUTHOR.url}" target="_blank" rel="noopener">${AUTHOR.name}</a>`;
-export const coffeeBtn = () => `<a class="coffee" href="${COFFEE}" target="_blank" rel="noopener"><span aria-hidden="true">☕</span> ${t('coffee.btn')}</a>`;
+export const coffeeBtn = () => `<a class="coffee" href="${COFFEE}" target="_blank" rel="noopener">${t('coffee.btn')}</a>`;
 /** prefilled GitHub issue with everything needed to reproduce */
 export function issueURL() {
   const r = route, what = { card: () => 'Card: ' + r.name, kw: () => 'Keyword: ' + r.k, rule: () => 'Rule ' + r.n, gl: () => 'Glossary: ' + r.g,
@@ -117,7 +120,7 @@ export function issueURL() {
 /** general feedback (ideas, wishes, praise): GitHub issue form .github/ISSUE_TEMPLATE/feedback.yml, labelled "feedback" */
 export function feedbackURL() { return REPO + '/issues/new?' + new URLSearchParams({ template: 'feedback.yml', title: '[Feedback] ', page: location.href, version: VERSION }).toString(); }
 export function pageFoot() {
-  const withBox = route.p === 'home' || route.p === 'settings';   // those pages already show the support box
-  return `<div class="pagefoot"><div class="pfbtns"><a class="btn ghost" href="${esc(issueURL())}" target="_blank" rel="noopener" id="report">⚑ ${t('report')}</a><a class="btn ghost" href="${esc(feedbackURL())}" target="_blank" rel="noopener" id="feedback">✎ ${t('feedback')}</a>${withBox ? '' : coffeeBtn()}</div>
-    <p class="foot">${t('foot.by', { author: authorLink() })} · ${t('foot.short')} · <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p></div>`;
+  const out = 'target="_blank" rel="noopener"';      // one quiet line; the support box with the button lives on home and settings
+  return `<div class="pagefoot"><p class="pflinks"><a href="${esc(issueURL())}" ${out} id="report">${t('report')}</a><a href="${esc(feedbackURL())}" ${out} id="feedback">${t('feedback')}</a><a href="${COFFEE}" ${out} id="support">${t('coffee.btn')}</a><a href="${REPO}" ${out}>GitHub</a></p>
+    <p class="foot">${t('foot.by', { author: authorLink() })} · ${t('foot.short')}</p></div>`;
 }

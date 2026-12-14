@@ -10,7 +10,7 @@ test.describe('rules, keywords, glossary, topics', () => {
     const withIt = v.getByRole('heading', { name: new RegExp(en['k.withIt'].replace('{k}', 'Ward')) });
     await withIt.scrollIntoViewIfNeeded();            // the card list loads when it scrolls into view
     await expect(v.locator('a.item[href^="/card/"]').first()).toBeVisible();
-    await expect(v.locator('.kw-names')).toContainText('DE · Abwehr');
+    await expect(v.locator('.kw-names')).toContainText('DE Abwehr');
   });
 
   test('rule page shows the rule in context and links into the book', async ({ page }) => {

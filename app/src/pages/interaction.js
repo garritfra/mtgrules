@@ -66,7 +66,7 @@ function rulingsHTML(sides) {
   h += hit.length ? `<div class="list rulings">${hit.map(x => markedRuling(x.r, x.who, x.hits, x.names)).join('')}</div><p class="note">${t('x.rulingsWhy')}</p>`
     : `<p class="hint">${t(sides.length > 1 ? 'x.rulingsNone' : 'x.rulingsNoneKw')}</p>`;
   if (rest.length) h += `<details class="box"><summary>${t('x.rulingsAll', { n: rest.length })}</summary><div class="list rulings in">${rest.map(x => rulingHTML(x.r, x.who)).join('')}</div></details>`;
-  return h + rulingsFoot();
+  return h + rulingsFoot(uniq.map(x => x.r));
 }
 /** two keywords: the rules that connect them (lib/xrank.js bridges), shared wording marked – or a plain "no rule
     connects these two" with both definitions */
@@ -235,7 +235,7 @@ function render(route) {
     const terms = (y.kws || []).concat(y.aw ? [y.aw] : []).map(k => k.toLowerCase()).concat(y.name ? [y.name.toLowerCase()] : []).concat(y.rule ? [y.rule] : []);
     if (!cards && !cardKw) c.rulings.filter(r => terms.some(tt => r.t.toLowerCase().includes(tt))).forEach(r => rul.push([x.label, r]));
   });
-  if (rul.length) h += `<h2>${t('rulings')}</h2><div class="list rulings">${rul.map(([who, r]) => rulingHTML(r, who)).join('')}</div>${rulingsFoot()}`;
+  if (rul.length) h += `<h2>${t('rulings')}</h2><div class="list rulings">${rul.map(([who, r]) => rulingHTML(r, who)).join('')}</div>${rulingsFoot(rul.map(x => x[1]))}`;
   const secs = [...new Set(A.kws.concat(B.kws))];
   if (secs.length || A.rule || B.rule) h += `<h2>${t('x.sections')}</h2>` + secs.map(k => `<details class="box"><summary>${esc(kwLabel(k))} · ${R.keywords[k].sec}</summary><div class="in">${section(R.keywords[k].sec).map(n => ruleHTML(n, { self: 'kw:' + k })).join('')}</div></details>`).join('') +
     [A.rule, B.rule].filter(Boolean).map(n => `<details class="box"><summary>${t('ruleN', { n })}</summary><div class="in">${subtree(/^\d{3}\.\d+[a-z]$/.test(n) ? parentOf(n) : n).slice(0, 60).map(x => ruleHTML(x, { focus: x === n })).join('')}</div></details>`).join('');

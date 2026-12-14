@@ -25,7 +25,6 @@ function hero(cd, cardLink, cardName) {
       <p class="tag">${t('home.tag')}</p>
       <div class="hsearch"><input id="hq" type="search" placeholder="${esc(t('searchPh'))}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${esc(t('searchPh'))}"><kbd class="qkey">/</kbd></div>
       <p class="tries">${t('home.try')} ${tries.map(([q, h]) => `<a href="${h}">${esc(q)}</a>`).join('')}</p>
-      <p class="unoff">${t('home.unofficial')}</p>
       ${recent.length && R ? `<div class="hrecent"><span>${t('home.recent')}</span>${recent.slice(0, 5).map(id => { let lb; try { lb = recentLabel(id).label; } catch (e) { return ''; } return `<a class="chip sm" href="${esc(id)}">${esc(lb)}</a>`; }).join('')}</div>` : ''}
     </div>${cd.img && cardLink ? `<a class="hcard" href="${cardLink}" aria-label="${esc(t('home.cotd'))}: ${esc(cardName)}"><img src="${esc(cd.img)}" alt="" width="488" height="680" loading="eager"><span>${t('home.cotd')}</span></a>` : ''}</div>
     ${cd.art && cardLink ? `<a class="credit" href="${cardLink}">${t('home.art', { artist: esc(cd.artist), card: esc(cardName) })}</a>` : ''}
