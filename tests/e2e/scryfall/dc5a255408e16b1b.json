@@ -1,0 +1,14 @@
+{
+ "request": "GET https://json.edhrec.com/pages/cards/sol-ring.json",
+ "status": 200,
+ "body": {
+  "similar": [
+   "Mana Vault",
+   "Grim Monolith",
+   "Worn Powerstone",
+   "Thran Dynamo",
+   "Basalt Monolith",
+   "Mind Stone"
+  ]
+ }
+}
