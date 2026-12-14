@@ -23,10 +23,12 @@ app/src/                       the app (bundled into app/app.js by build/bundle.
   services/decks.js            importing decks, keeping their cards available offline
   ui/                          html.js (shared HTML blocks), popover.js (quick look), searchbox.js (header search)
   pages/                       one module per page, registered in pages/index.js
-  lib/                         pure logic, no DOM: rules ranking, inline linker, search/slugs, deck lists, concepts, card of the day
+  lib/                         pure logic, no DOM: rules ranking, inline linker, search/slugs, deck lists, concepts, card of the day,
+                               rulematch.js + xrank.js (card × card: matching rulings, ranking rules from both card texts)
   workers/cards.js             parses and normalises the 35k card names off the main thread
 worker/                        Cloudflare Worker: titles, descriptions, share images, sitemap (imports app/src/lib for slugs, card of the day)
 tests/unit/                    node:test against the real data (lib/, translations, design tokens, Worker, service worker)
+tests/eval/                    npm run eval: how useful the compare page is, in numbers (docs/spikes/compare.md)
 tests/e2e/                     Playwright: every feature in Chromium, Scryfall answers replayed from tests/e2e/scryfall/
 ```
 

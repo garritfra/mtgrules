@@ -49,6 +49,9 @@ test.describe('card page', () => {
     await page.goBack();                                               // kept with the card: no new request
     await expect(v.locator('.list.similar a.item')).toHaveCount(6);
     expect(edhrec).toBe(1);
+    await v.locator('.list.similar a.simx').first().click();             // ⇄ compare with this card
+    await expect(page).toHaveURL(/\/x\/card:ravenous-chupacabra\/card:/);
+    await expect(v.locator('.ximgs img.cardimg')).toHaveCount(2);
   });
 
   test('the enlarged card image stays open while the page finishes loading', async ({ page }) => {
