@@ -335,11 +335,15 @@ a.lk:hover,a.ref:hover{text-decoration-color:currentColor}
 .support p{margin:0;flex:1 1 220px;color:var(--text-2);font-size:var(--fs-3);text-wrap:pretty}
 
 /* card page */
-.cardhead{display:grid;grid-template-columns:96px 1fr;grid-template-areas:"img head" "body body";align-items:start;column-gap:var(--s-4)}
+/* phones: the whole card on top (readable without a tap, like Scryfall), name and details below; two faces side by side */
+.cardhead{display:grid;grid-template-columns:1fr;grid-template-areas:"img" "head" "body";align-items:start;column-gap:var(--s-4)}
+.cimgs{justify-self:center;width:min(100%,320px)}.cimgs:has(.cardimg+.cardimg){width:100%}
+.cimgbtn:has(.cardimg+.cardimg){display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}.cimgbtn:has(.cardimg+.cardimg) .cardimg+.cardimg{margin-top:0}
 .cimgs{grid-area:img}.chead{grid-area:head;min-width:0;padding-top:var(--s-1)}.cbody{grid-area:body;min-width:0;margin-top:var(--s-3)}
 .chead h1{margin-top:var(--s-1)}
 .chead .sub{margin-top:var(--s-1)}
-@media (min-width:640px){.cardhead{grid-template-columns:260px 1fr;grid-template-rows:auto 1fr;grid-template-areas:"img head" "img body"}.cbody{margin-top:var(--s-2)}}
+@media (min-width:640px){.cardhead{grid-template-columns:260px 1fr;grid-template-rows:auto 1fr;grid-template-areas:"img head" "img body"}.cbody{margin-top:var(--s-2)}
+  .cimgs,.cimgs:has(.cardimg+.cardimg){width:auto;justify-self:stretch}.cimgbtn:has(.cardimg+.cardimg){display:block}.cimgbtn:has(.cardimg+.cardimg) .cardimg+.cardimg{margin-top:var(--s-2)}}
 .cardimg{display:block;width:100%;max-width:320px;margin:0 auto;aspect-ratio:488/680;border-radius:var(--r-card);background:var(--surface-3);box-shadow:var(--shadow-1)}
 .cimgbtn{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
 .cimgbtn .cardimg{max-width:100%}
