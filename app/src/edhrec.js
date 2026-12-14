@@ -2,11 +2,11 @@
    alternatives. Loaded when the section scrolls into view, kept with the card in the card cache (works offline later).
    The six cards themselves are fetched from Scryfall in one request, so they show thumbnails and open instantly.
    EDHREC's JSON is not a documented API – anything unexpected just means "no list". */
-import { online, enc } from './util.js';
+import { online } from './util.js';
 import { IDX, cardIdx } from './data.js';
 import { slug } from './lib/search.js';
 import { cache, saveCache } from './store.js';
-import { once, wasTried, collection, makeCard, makePrint, cardKey, prefetchImages, sf } from './scryfall.js';
+import { once, wasTried, collection, makeCard, cardKey, prefetchImages } from './scryfall.js';
 
 const BASE = 'https://json.edhrec.com/pages';
 
@@ -41,29 +41,6 @@ async function fetchCards(js) {
   }
   prefetchImages(js.map(j => cache[cardKey(j)] && cache[cardKey(j)].faces[0].sm));
 }
-
-/** the similar cards' newest prints in language l, all in one search (the same print their card page shows, so the
-    thumbnail matches). Resolves true if any print was stored. */
-export async function localizeSimilar(c, l) {
-  const cs = similarCards(c).map(j => cache[cardKey(j)]).filter(x => x && x.oid && x.prints[l] === undefined);
-  if (l === 'en' || !cs.length || !online() || !once('simprints:' + c.oid + ':' + l)) return false;
-  const k = c.oid + ':' + l; localizing.add(k);
-  try {
-    const q = '(' + cs.map(x => 'oracleid:' + x.oid).join(' or ') + ') lang:' + l;
-    const r = await sf(`/cards/search?unique=prints&order=released&dir=desc&q=${enc(q)}`);
-    if (!r.ok && r.status !== 404) return true;           // settled without prints: thumbnails fall back to English
-    const j = r.ok ? await r.json() : { data: [], has_more: false };
-    for (const x of cs) {
-      const hit = j.data.find(p => (p.oracle_id || ((p.card_faces || [])[0] || {}).oracle_id) === x.oid);
-      if (hit) x.prints[l] = makePrint(hit); else if (!j.has_more) x.prints[l] = 0;   // 0: no print in this language
-    }
-    prefetchImages(cs.map(x => x.prints[l] && x.prints[l].faces[0].sm));
-    saveCache(); return true;
-  } catch (e) { return true; } finally { localizing.delete(k); }
-}
-const localizing = new Set();
-/** false while the localized thumbnails may still come (then show an empty thumbnail, not the English one) */
-export const similarPrintsSettled = (c, l) => l === 'en' || !online() || (wasTried('simprints:' + c.oid + ':' + l) && !localizing.has(c.oid + ':' + l));
 
 /** c.similar = EDHREC's names (English); resolves true when something changed */
 export async function getSimilar(c, s) {

@@ -21,7 +21,8 @@ app/src/                       the app (bundled into app/app.js by build/bundle.
   cotd.js, recent.js           card of the day, recently opened pages
   agent.js                     WebMCP tools for AI agents in the browser (search, card, rule, keyword, interaction, open page)
   services/decks.js            importing decks, keeping their cards available offline
-  ui/                          html.js (shared HTML blocks), popover.js (quick look), searchbox.js (header search)
+  ui/                          html.js (shared HTML blocks – cardRow is THE card row of every list), popover.js (quick look), searchbox.js (header search)
+  thumbs.js                    card thumbnails for list rows: loaded in batches as rows scroll into view, swapped in place
   pages/                       one module per page, registered in pages/index.js
   lib/                         pure logic, no DOM: rules ranking, inline linker, search/slugs, deck lists, concepts, card of the day,
                                rulematch.js + xrank.js (card × card: matching rulings, ranking rules from both card texts)
@@ -34,6 +35,9 @@ tests/e2e/                     Playwright: every feature in Chromium, Scryfall a
 
 ## Rules of the road
 
+- **One component per thing.** A card in a list is always `cardRow` (ui/html.js): thumbnail, name in the card
+  language, type, mana cost – options for deck counts and ⇄ compare. A page that needs a card row extends it instead of
+  writing its own; `tests/e2e/thumbs.spec.js` fails if a card row without a thumbnail slot appears.
 - **Dependencies point inward.** `lib/` imports nothing from the app. Pages import from `ui/`, `model`, `data`, `links`,
   `router`, `render`; nothing imports a page except `pages/index.js` (and `render.js` through it).
 - **Modules declare, `main.js` wires.** No module registers listeners or loads data when it's imported (except

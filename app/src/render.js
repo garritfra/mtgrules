@@ -12,6 +12,7 @@ import { pageFoot } from './ui/html.js';
 import { PAGES, CRUMB } from './pages/index.js';
 import { locName, kwLabel } from './data.js';
 import { cName, thingLabel } from './model.js';
+import { watchThumbs } from './thumbs.js';
 
 export const currentPage = () => PAGES[route.p] || PAGES.home;
 let KEEP = null;      // all pages' view-state keys (computed on first use: pages and this module import each other)
@@ -70,6 +71,7 @@ export function render() {
   $('#view').innerHTML = page.render(route) + pageFoot();
   document.documentElement.style.setProperty('--bar-h', $('#bar').offsetHeight + 'px');
   if (page.after) page.after(route);
+  watchThumbs();                                             // card rows: thumbnails as they scroll into view
   const need = !IDX && $('#view [data-need-cards]');      // card list further down: load the index when it comes into view
   if (need) { if (window.IntersectionObserver) new IntersectionObserver((es, o) => { if (es.some(x => x.isIntersecting)) { o.disconnect(); ensureCards(); } }).observe(need); else ensureCards(); }
 }
