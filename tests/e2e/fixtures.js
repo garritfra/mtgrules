@@ -39,6 +39,11 @@ export const test = base.extend({
       // EDHREC loads when the similar-cards section scrolls near the viewport – timing-dependent in other tests.
       // Unrecorded EDHREC pages answer "no list"; the similar-cards test checks its own recording by content.
       if (req.url().startsWith('https://json.edhrec.com/')) return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' });
+      // List thumbnails (app/src/thumbs.js) batch whatever scrolls into view – timing-dependent too. Unrecorded batches
+      // answer "nothing found" (rows keep their placeholder); thumbs.spec.js checks the mechanism with its own answers.
+      const u = decodeURIComponent(req.url());
+      if ((req.method() === 'POST' && u.endsWith('/cards/collection')) || (u.includes('/cards/search?unique=prints') && u.includes(' or oracleid:')))
+        return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"object":"list","data":[],"has_more":false,"not_found":[]}' });
       unrecorded.push(req.method() + ' ' + req.url());
       return route.fulfill({ status: 503, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' });
     };

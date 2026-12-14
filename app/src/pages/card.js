@@ -12,22 +12,15 @@ import { cardHref, xHref, scryfallSearch } from '../links.js';
 import { cardConcepts } from '../model.js';
 import { pushRecent } from '../recent.js';
 import { cardKey, cardPath, getPrint, getRulings, needRulings, loadCard, wasTried, isLoading, getPrints, getPrintByKey, printKey } from '../scryfall.js';
-import { mana, L, kwLine, conceptList, rulingHTML, rulingsFoot, notFoundHTML, decksWith, extLink } from '../ui/html.js';
+import { mana, L, kwLine, conceptList, rulingHTML, rulingsFoot, notFoundHTML, decksWith, extLink, cardRow } from '../ui/html.js';
 import { crName } from '../lib/rules.js';
 import { copyMenu } from '../ui/copymenu.js';
-import { edhrecSlug, edhrecPage, getSimilar, similarLoading, similarFailed, similarCards, localizeSimilar, similarPrintsSettled } from '../edhrec.js';
+import { edhrecSlug, edhrecPage, getSimilar, similarLoading, similarFailed, similarCards } from '../edhrec.js';
 
 /** EDHREC's card page (null if the card isn't on EDHREC) */
 const edhrec = (i, en) => { const s = edhrecSlug(i, en); return s ? edhrecPage(s) : null; };
 
 /* ---------- similar cards: EDHREC's list, loaded when the section scrolls into view, then kept with the card ---------- */
-const simRow = (j, l, settled, en) => {
-  const loc = locName(j, l), cc = cache[cardKey(j)], pr = cc && l !== 'en' ? cc.prints[l] : null;
-  // the thumbnail shows the print the card page will show: the one in the card language, English only if there is none
-  const sm = cc && (pr ? pr.faces[0].sm : (pr === null || pr === 0 || settled) ? cc.faces[0].sm : null);
-  const row = `<a class="item" href="${cardHref(j)}">${sm ? `<img class="thumb" src="${esc(sm)}" alt="" loading="lazy">` : '<span class="thumb" aria-hidden="true"></span>'}<span class="main"><span class="t">${esc(loc)} ${mana(IDX.cards[j][2])}</span><span class="s">${loc !== IDX.cards[j][0] ? esc(IDX.cards[j][0]) + ' · ' : ''}${esc(IDX.cards[j][1])}</span></span></a>`;
-  return en ? `<div class="simrow">${row}<a class="simx" href="${xHref('card:' + en, 'card:' + IDX.cards[j][0])}" aria-label="${esc(t('c.compareWith', { a: en, b: IDX.cards[j][0] }))}" title="${esc(t('c.compareWith', { a: en, b: IDX.cards[j][0] }))}">⇄</a></div>` : row;
-};
 /** six placeholder rows while loading: the page doesn't jump when the list arrives */
 const simSkeleton = busy => `<div class="list similar skel" aria-busy="${busy}">${'<div class="item"><span class="thumb"></span><span class="main"><span class="t"></span><span class="s"></span></span></div>'.repeat(6)}</div>`;
 function similarHTML(i, en, c, l) {
@@ -35,9 +28,7 @@ function similarHTML(i, en, c, l) {
   const head = `<h2>${t('c.similar')}</h2>`, foot = `<p class="note">${t('c.similarFoot', { link: `<a href="${esc(edhrecPage(s))}" target="_blank" rel="noopener">EDHREC</a>` })}</p>`;
   if (c.similar) {
     const js = similarCards(c);
-    if (l !== 'en') localizeSimilar(c, l).then(ch => ch && current.p === 'card' && scheduleRender());
-    const settled = similarPrintsSettled(c, l);
-    return head + (js.length ? `<div class="list similar">${js.map(j => simRow(j, l, settled, en)).join('')}</div>` + foot : `<p class="hint">${t('c.similarNone')}</p>`);
+    return head + (js.length ? `<div class="list similar">${js.map(j => cardRow(j, null, null, { compare: en })).join('')}</div>` + foot : `<p class="hint">${t('c.similarNone')}</p>`);
   }
   if (!online()) return '';
   if (similarFailed(s)) return head + `<p class="hint">${t('c.similarNone')}</p>`;

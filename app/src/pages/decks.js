@@ -5,10 +5,10 @@ import { decks as allDecks, findDeck, removeDeck, renameDeck, settings } from '.
 import { IDX, cardIdx, locName, rowKws, kwLabel } from '../data.js';
 import { go } from '../router.js';
 import { render as renderPage } from '../render.js';
-import { cardHref, kwHref, topicHref } from '../links.js';
+import { kwHref, topicHref } from '../links.js';
 import { CG, cName, cardConcepts } from '../model.js';
 import { importDeck, syncText } from '../services/decks.js';
-import { mana } from '../ui/html.js';
+import { cardRow } from '../ui/html.js';
 import { deckCount, deckText } from '../lib/deck.js';
 import * as C from '../lib/concepts.js';
 
@@ -57,8 +57,7 @@ function cardsTab(ents) {
   ents.forEach(e => { const ty = IDX.cards[e.i][1]; const grp = e.section === 'Commander' ? 'Commander' : e.section === 'Sideboard' ? 'Sideboard' : (TYPES.find(x => ty.includes(x)) || 'Other'); (g[grp] = g[grp] || []).push(e); });
   return ['Commander'].concat(TYPES, ['Other', 'Sideboard']).filter(x => g[x]).map(x =>
     `<h2>${t('grp.' + x)} <span class="n">${g[x].reduce((a, e) => a + e.count, 0)}</span></h2><div class="list">${g[x].sort((a, b) => coll.compare(locName(a.i, settings.lang), locName(b.i, settings.lang))).map(e => {
-      const c = IDX.cards[e.i], ln = locName(e.i, settings.lang);
-      return `<a class="item" href="${cardHref(e.i)}"><span class="main"><span class="t">${e.count > 1 ? e.count + '× ' : ''}${esc(ln)}</span>${ln !== c[0] ? `<span class="s">${esc(c[0])}</span>` : ''}</span><span class="r">${mana(c[2])}</span></a>`;
+      return cardRow(e.i, null, null, { count: e.count });
     }).join('')}</div>`).join('');
 }
 export const deck = {

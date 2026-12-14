@@ -5,7 +5,8 @@ import { settings, decks } from '../store.js';
 import { SHORT, REPO, COFFEE, AUTHOR, VERSION } from '../config.js';
 import { R, REM, IDX, SYM, locName, kwName, kwLabel } from '../data.js';
 import { route } from '../router.js';
-import { cardHref, kwHref, topicHref, scryfallSearch } from '../links.js';
+import { cardHref, kwHref, topicHref, xHref, scryfallSearch } from '../links.js';
+import { thumbHTML } from '../thumbs.js';
 import { cName, CG, kwSearch, fuzzyCards } from '../model.js';
 import * as C from '../lib/concepts.js';
 import { linkify } from '../lib/linker.js';
@@ -44,12 +45,17 @@ export function remHTML(x, l, self) {
 }
 
 /* ---------- list rows ---------- */
-export function cardRow(i, viaLang, viaName) {
+/** THE card row, used by every card list: thumbnail (thumbs.js), name in the card language, type, mana cost.
+    o.count: "2× " prefix (decks); o.compare: English name of a card to offer ⇄ compare with (similar cards) */
+export function cardRow(i, viaLang, viaName, o = {}) {
   const c = IDX.cards[i], l = settings.lang, ln = locName(i, l);
   const foreign = viaLang && viaLang !== 'en' && viaLang !== l;
   const title = foreign ? viaName : ln;
   const sub = (title !== c[0] ? c[0] + ' · ' : '') + c[1];
-  return `<a class="item" href="${cardHref(i)}"><span class="main"><span class="t">${esc(title)}${foreign ? `<span class="badge">${SHORT[viaLang]}</span>` : ''}</span><span class="s">${esc(sub)}</span></span><span class="r">${mana(c[2])}</span></a>`;
+  const row = `<a class="item" href="${cardHref(i)}">${thumbHTML(i)}<span class="main"><span class="t">${o.count > 1 ? o.count + '× ' : ''}${esc(title)}${foreign ? `<span class="badge">${SHORT[viaLang]}</span>` : ''}</span><span class="s">${esc(sub)}</span></span><span class="r">${mana(c[2])}</span></a>`;
+  if (!o.compare) return row;
+  const lbl = esc(t('c.compareWith', { a: o.compare, b: c[0] }));
+  return `<div class="simrow">${row}<a class="simx" href="${xHref('card:' + o.compare, 'card:' + c[0])}" aria-label="${lbl}" title="${lbl}">⇄</a></div>`;
 }
 export function kwRow(k, via) {
   const kw = R.keywords[k], local = kwName(k, via && via !== 'en' ? via : settings.lang);
