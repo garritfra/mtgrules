@@ -15,14 +15,16 @@ import { cardKey, cardPath, getPrint, getRulings, needRulings, loadCard, wasTrie
 import { mana, L, kwLine, conceptList, rulingHTML, rulingsFoot, notFoundHTML, decksWith, extLink } from '../ui/html.js';
 import { crName } from '../lib/rules.js';
 import { copyMenu } from '../ui/copymenu.js';
-import { edhrecSlug, edhrecPage, getSimilar, similarLoading, similarFailed, similarCards } from '../edhrec.js';
+import { edhrecSlug, edhrecPage, getSimilar, similarLoading, similarFailed, similarCards, localizeSimilar, similarPrintsSettled } from '../edhrec.js';
 
 /** EDHREC's card page (null if the card isn't on EDHREC) */
 const edhrec = (i, en) => { const s = edhrecSlug(i, en); return s ? edhrecPage(s) : null; };
 
 /* ---------- similar cards: EDHREC's list, loaded when the section scrolls into view, then kept with the card ---------- */
-const simRow = (j, l) => {
-  const loc = locName(j, l), cc = cache[cardKey(j)], sm = cc && cc.faces[0].sm;
+const simRow = (j, l, settled) => {
+  const loc = locName(j, l), cc = cache[cardKey(j)], pr = cc && l !== 'en' ? cc.prints[l] : null;
+  // the thumbnail shows the print the card page will show: the one in the card language, English only if there is none
+  const sm = cc && (pr ? pr.faces[0].sm : (pr === null || pr === 0 || settled) ? cc.faces[0].sm : null);
   return `<a class="item" href="${cardHref(j)}">${sm ? `<img class="thumb" src="${esc(sm)}" alt="" loading="lazy">` : '<span class="thumb" aria-hidden="true"></span>'}<span class="main"><span class="t">${esc(loc)} ${mana(IDX.cards[j][2])}</span><span class="s">${loc !== IDX.cards[j][0] ? esc(IDX.cards[j][0]) + ' · ' : ''}${esc(IDX.cards[j][1])}</span></span></a>`;
 };
 /** six placeholder rows while loading: the page doesn't jump when the list arrives */
@@ -32,7 +34,9 @@ function similarHTML(i, en, c, l) {
   const head = `<h2>${t('c.similar')}</h2>`, foot = `<p class="note">${t('c.similarFoot', { link: `<a href="${esc(edhrecPage(s))}" target="_blank" rel="noopener">EDHREC</a>` })}</p>`;
   if (c.similar) {
     const js = similarCards(c);
-    return head + (js.length ? `<div class="list similar">${js.map(j => simRow(j, l)).join('')}</div>` + foot : `<p class="hint">${t('c.similarNone')}</p>`);
+    if (l !== 'en') localizeSimilar(c, l).then(ch => ch && current.p === 'card' && scheduleRender());
+    const settled = similarPrintsSettled(c, l);
+    return head + (js.length ? `<div class="list similar">${js.map(j => simRow(j, l, settled)).join('')}</div>` + foot : `<p class="hint">${t('c.similarNone')}</p>`);
   }
   if (!online()) return '';
   if (similarFailed(s)) return head + `<p class="hint">${t('c.similarNone')}</p>`;
@@ -84,6 +88,14 @@ function openPrints(route, more) {
   getPrints(c, l, more).then(ok => { if (ok && $('#pop [data-sheet="prints"]')) { const y = $('.pop-card').scrollTop; draw(); $('.pop-card').scrollTop = y; } });
 }
 
+/* prints being fetched right now (oracle id + ':' + language or print/language) */
+const inflight = new Set();
+/** fetch a print once (same keys as scryfall.js) and re-render when it's done – also when it failed */
+function track(name, k, fetchIt) {
+  if (inflight.has(k) || wasTried('print:' + k) || !online()) return;
+  inflight.add(k);
+  fetchIt().finally(() => { inflight.delete(k); if (stillHere(name)) scheduleRender(); });
+}
 const stillHere = name => current.p === 'card' && current.name === name;
 const refresh = name => changed => changed && stillHere(name) && scheduleRender();
 const loadThenRender = (name, key, path) => loadCard(name, key, path).then(ok => { if (current.p === 'card' || current.p === 'x') scheduleRender(); return ok; });
@@ -101,8 +113,10 @@ function render(route) {
   const chosen = c && route.print ? (c.byPrint || {})[route.print + '/' + l] : undefined;
   const p = c && route.print && chosen ? chosen : c && l !== 'en' ? c.prints[l] : null;
   if (!c) loadThenRender(en, i != null && IDX.slugs[i] ? ck : null, i != null ? cardPath(i) : null);
-  else if (route.print && chosen === undefined) getPrintByKey(c, route.print, l).then(refresh(name));
-  else if (l !== 'en' && (!route.print || chosen === 0) && c.prints[l] === undefined) getPrint(c, l).then(refresh(name));
+  else if (route.print && chosen === undefined) track(name, c.oid + ':' + route.print + '/' + l, () => getPrintByKey(c, route.print, l));
+  else if (l !== 'en' && (!route.print || chosen === 0) && c.prints[l] === undefined) track(name, c.oid + ':' + l, () => getPrint(c, l));
+  // the print for this language is on its way: wait for it (< 1 s) instead of showing the English one and switching
+  const printPending = c && (inflight.has(c.oid + ':' + route.print + '/' + l) || (!route.print && inflight.has(c.oid + ':' + l)));
   if (needRulings(c)) getRulings(c).then(refresh(name));
   pushRecent(cardHref(en));
 
@@ -112,7 +126,7 @@ function render(route) {
   const langs = [...new Set(['en', l].concat(avail))];
   const showOracle = l === 'en' || route.oracle || (c && p === 0);   // English prints: Scryfall has only the Oracle text
   const faces = c ? (showOracle || !p ? c.faces.map(f => ({ name: f.name, type: f.type, text: f.oracle, img: f.img })) : p.faces) : null;
-  const image = c ? ((p && p.faces[0].img) || c.faces[0].img) : null;
+  const image = c && !printPending ? ((p && p.faces[0].img) || c.faces[0].img) : null;
   const scry = (p && p.uri) || (c && c.uri) || scryfallSearch('!"' + en + '"');
   const img2 = c && c.faces.length > 1 && c.faces[1].img && c.faces[1].img !== c.faces[0].img ? ((p && p.faces[1] && p.faces[1].img) || c.faces[1].img) : null;
   const tline = (p && !showOracle && p.faces.map(f => f.type).filter(Boolean).join(' // ')) || (row ? row[1] : c.faces.map(f => f.type).join(' // '));
@@ -124,7 +138,7 @@ function render(route) {
   const rulings = c && c.rulings ? (c.rulings.length ? `<div class="list rulings">${c.rulings.map(r => rulingHTML(r)).join('')}</div>${rulingsFoot()}` : `<p class="hint">${t('c.noRulings')}</p>`)
     : `<p class="hint">${online() ? `<span class="spin"></span>${t('loading')}` : t('offlineNA')}</p>`;
 
-  return `<div class="cardhead"><div class="cimgs">${image ? `<button class="cimgbtn" data-act="zoom" aria-label="${esc(t('c.zoom'))}"><img class="cardimg" src="${esc(image)}" alt="">${img2 ? `<img class="cardimg" src="${esc(img2)}" alt="">` : ''}</button>` : ''}</div><div class="chead">
+  return `<div class="cardhead"><div class="cimgs">${printPending ? '<span class="cardimg" aria-hidden="true"></span>' : ''}${image ? `<button class="cimgbtn${route.zoom ? ' big' : ''}" data-act="zoom" aria-label="${esc(t('c.zoom'))}"><img class="cardimg" src="${esc(image)}" alt="">${img2 ? `<img class="cardimg" src="${esc(img2)}" alt="">` : ''}</button>` : ''}</div><div class="chead">
     <div class="kicker">${t('card')}</div><h1>${esc(locN)} ${mana(row ? row[2] : c.faces[0].mana)}</h1>
     <p class="sub">${locN !== en ? esc(en) + ' · ' : ''}${esc(tline)}</p></div><div class="cbody">
     <div class="langs">${langs.map(x => `<a class="chip${x === l ? ' on' : ''}" href="${cardHref(en, x)}" data-replace="1">${SHORT[x]}</a>`).join('')}${c ? printChip(route, c, l, p) : ''}</div>
@@ -140,12 +154,12 @@ function render(route) {
 }
 
 export default {
-  render, needsCards: true, keep: ['oracle'],
+  render, needsCards: true, keep: ['oracle', 'zoom'],   // zoom: the enlarged image survives background re-renders
   after: watchSimilar,
   actions: {
     prints: (el, e, route) => openPrints(route),
     moreprints: (el, e, route) => openPrints(route, true),
     txt: (el, e, route) => { route.oracle = el.dataset.v === '1' ? 1 : 0; renderKeep(); },
-    zoom: (el, e) => { e.preventDefault(); el.classList.toggle('big'); },
+    zoom: (el, e, route) => { e.preventDefault(); route.zoom = route.zoom ? 0 : 1; el.classList.toggle('big', !!route.zoom); },
   },
 };

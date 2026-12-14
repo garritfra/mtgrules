@@ -51,6 +51,36 @@ test.describe('card page', () => {
     expect(edhrec).toBe(1);
   });
 
+  test('the enlarged card image stays open while the page finishes loading', async ({ page }) => {
+    await page.route('**/rulings', async r => { await new Promise(x => setTimeout(x, 1500)); await r.fallback(); });   // slow network
+    await page.goto('/card/questing-beast');
+    await view(page).locator('.cimgbtn').click();                      // before the rulings are in
+    await expect(view(page).locator('.spin')).toHaveCount(0);          // background re-renders happened
+    await expect(view(page).locator('.cimgbtn.big')).toBeVisible();
+    await view(page).locator('.cimgbtn.big').click();
+    await expect(view(page).locator('.cimgbtn.big')).toHaveCount(0);
+  });
+
+  test('in another card language the image never switches print, and similar-card thumbnails match', async ({ page }) => {
+    await page.addInitScript(() => {                                   // every image URL the page ever shows
+      window.__img = new Set(); window.__thumb = new Set();
+      new MutationObserver(() => {
+        document.querySelectorAll('img.cardimg').forEach(i => window.__img.add(i.src));
+        document.querySelectorAll('.similar img.thumb').forEach(i => window.__thumb.add(i.src));
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await page.goto('/card/sol-ring/de');
+    const v = view(page);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Sonnenring');
+    await expect(v.locator('.spin')).toHaveCount(0);
+    await expect(async () => { await v.locator('#similar').scrollIntoViewIfNeeded({ timeout: 1000 }); }).toPass();
+    await expect(v.locator('.list.similar:not(.skel) a.item img.thumb')).toHaveCount(6);
+    const final = await v.locator('img.cardimg').first().getAttribute('src');
+    const thumbs = await v.locator('.list.similar img.thumb').evaluateAll(is => is.map(i => i.src));
+    expect(await page.evaluate(() => [...window.__img])).toEqual([final]);
+    expect((await page.evaluate(() => [...window.__thumb])).sort()).toEqual(thumbs.sort());
+  });
+
   test('no similar cards section for cards that are not on EDHREC', async ({ page }) => {
     await page.goto('/card/indris-the-hydrostatic-surge');           // Alchemy, digital only
     await expect(view(page).locator('.spin')).toHaveCount(0);
