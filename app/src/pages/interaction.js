@@ -69,7 +69,7 @@ function cardRulings(A, B, ca, cb) {
 function kwDefs(A, B) {
   const defs = [A, B].map(x => { const sec = section(R.keywords[x.kws[0]].sec); return sec.slice(1, 3).filter(n => R.rules[n]); });
   const text = ns => ns.map(n => R.rules[n]).join('\n'), ga = grams(words(text(defs[0]))), gb = grams(words(text(defs[1])));
-  const shared = [...ga].filter(g => gb.has(g) && W(g) >= 3.5);
+  const shared = [...ga].filter(g => gb.has(g) && g.includes(' ') && W(g) >= 3.5);   // phrases, not single words ("began", "dealt")
   const mark = n => { let h = '', at = 0; const tx = R.rules[n]; spans(tx, shared).forEach(([a, b]) => { h += esc(tx.slice(at, a)) + `<mark>${esc(tx.slice(a, b))}</mark>`; at = b; }); return h + esc(tx.slice(at)); };
   return `<div class="xcards">${[A, B].map((x, i) => `<div class="xcard"><a class="xn" href="${kwHref(x.kws[0])}">${esc(x.label)}</a><div class="ctext defs" lang="en">${defs[i].map(n => `<span class="tl">${n}</span>${mark(n)}`).join('<br>')}</div></div>`).join('')}</div>`;
 }
