@@ -89,3 +89,38 @@ export function spans(text, phrases) {
   out.forEach(x => { const l = merged[merged.length - 1]; if (l && x[0] <= l[1] + 1 && /^\s?$/.test(text.slice(l[1], x[0]))) l[1] = Math.max(l[1], x[1]); else if (!l || x[0] >= l[1]) merged.push(x.slice()); });
   return merged;
 }
+
+/** Wording two texts share, for marking: runs of two or more tokens (words and mana symbols) that also occur in the other
+    text and aren't only filler words ("{T}: Add" in Sol Ring and Manalith – the unmarked rest is the difference).
+    Reminder text and the cards' own names are ignored. -> [spansA, spansB], each [[start, end]] */
+export function sharedSpans(ta, tb, selfA, selfB) {
+  const toks = (text, self) => {
+    let s = String(text || '').replace(/\([^)]*\)/g, m => ' '.repeat(m.length));
+    (self || []).forEach(n => { if (n && n.length > 2) s = s.split(n).join(' '.repeat(n.length)); });
+    const out = [], re = /\{[^}]+\}|[A-Za-z][A-Za-z'’-]*/g; let m;
+    while ((m = re.exec(s))) {
+      let w = m[0].toLowerCase().replace(/’/g, "'");
+      if (w[0] !== '{') w = stem(w === "can't" ? 'cannot' : w);
+      out.push({ w, a: m.index, b: m.index + m[0].length });
+    }
+    return out;
+  };
+  const A = toks(ta, selfA), B = toks(tb, selfB), MAX = 8;
+  const set = T => { const g = new Set(); for (let i = 0; i < T.length; i++) for (let n = 2; n <= MAX && i + n <= T.length; n++) g.add(T.slice(i, i + n).map(x => x.w).join(' ')); return g; };
+  const mark = (T, other, text) => {
+    const on = new Array(T.length).fill(false);
+    for (let i = 0; i < T.length; i++) for (let n = 2; n <= MAX && i + n <= T.length; n++) {
+      const g = T.slice(i, i + n);
+      if (!other.has(g.map(x => x.w).join(' '))) break;
+      if (g.some(x => !STOP.has(x.w))) for (let k = i; k < i + n; k++) on[k] = true;
+    }
+    const out = [];
+    T.forEach((x, i) => {
+      if (!on[i]) return;
+      const l = out[out.length - 1];
+      if (l && on[i - 1] && /^[\s:,]*$/.test(text.slice(l[1], x.a))) l[1] = x.b; else out.push([x.a, x.b]);
+    });
+    return out;
+  };
+  return [mark(A, set(B), String(ta || '')), mark(B, set(A), String(tb || ''))];
+}

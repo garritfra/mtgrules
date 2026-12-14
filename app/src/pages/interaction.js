@@ -1,6 +1,7 @@
 /* Interaction: two things (keywords, cards, rules, topics) and the rules that possibly connect them, ranked and
-   grouped by section; filters by side and source. Two cards also get: both texts, the official rulings that speak to
-   both (matched by wording, lib/rulematch.js) and what only one of them has. Quality is measured in tests/eval/compare.mjs. */
+   grouped by section; filters by side and source. Cards are shown side by side (image, then text with the wording both
+   sides share marked); the official rulings that speak to the other side come first (matched by wording,
+   lib/rulematch.js); two keywords show the rules that connect them (lib/xrank.js). Measured in tests/eval/compare.mjs. */
 import { $, $$, esc } from '../util.js';
 import { t } from '../i18n.js';
 import { settings, cache, recent } from '../store.js';
@@ -13,7 +14,7 @@ import { thing, cName, topicSearch, kwSearch, whyText } from '../model.js';
 import { pushRecent, recentLabel } from '../recent.js';
 import { loadCard, needRulings, getRulings } from '../scryfall.js';
 import { sym, L, ruleHTML, rulingHTML, rulingsFoot } from '../ui/html.js';
-import { matchRulings, weights, spans } from '../lib/rulematch.js';
+import { matchRulings, weights, spans, sharedSpans } from '../lib/rulematch.js';
 import { rankCards, bridges } from '../lib/xrank.js';
 import * as C from '../lib/concepts.js';
 import { interact, section, subtree, parentOf } from '../lib/rules.js';
@@ -43,16 +44,17 @@ function markedRuling(r, who, hits, names) {
   const off = r.s !== 'scryfall';
   return `<div class="ruling"><small>${esc(who)} · ${esc(r.d)} · <span class="src${off ? '' : ' sf'}">${off ? t('rul.wotc') : t('rul.scryfall')}</span></small><span lang="en">${h}</span></div>`;
 }
-/** both cards' rulings: the ones that use the other card's wording (or name it) first, then the rest */
-function cardRulings(A, B, ca, cb) {
-  if (!ca.rulings || !cb.rulings) return `<h2>${t('x.rulings')}</h2><p class="hint"><span class="spin"></span>${t('loading')}</p>`;
+/** the rulings of the card side(s): the ones that use the other side's wording (or name it) first, then the rest.
+    sides: [{X, c, other: {text, name}}] – c = the card (cache entry) whose rulings are listed */
+function rulingsHTML(sides) {
+  if (sides.some(x => !x.c.rulings)) return `<h2>${t('x.rulings')}</h2><p class="hint"><span class="spin"></span>${t('loading')}</p>`;
   const rows = [];
-  [[A, ca, B, cb], [B, cb, A, ca]].forEach(([X, cx, Y, cy]) => {
-    const sc = matchRulings(cx.rulings, { oracle: oracleOf(cy), name: Y.name }, { oracle: oracleOf(cx), name: X.name }, W, { all: true });
-    const by = new Map(sc.map(m => [m.i, m]));
-    cx.rulings.forEach((r, i) => {
-      const m = by.get(i) || { s: 0, hits: [], match: false }, named = r.t.includes(shortName(Y.name));
-      rows.push({ r, who: X.label, s: m.s + (named ? 100 : 0), match: m.match || named, hits: m.hits, names: named ? [shortName(Y.name)] : [] });
+  sides.forEach(({ X, c, other }) => {
+    const sc = matchRulings(c.rulings, { oracle: other.text, name: other.name }, { oracle: oracleOf(c), name: X.name }, W, { all: true });
+    const by = new Map(sc.map(m => [m.i, m])), nm = shortName(other.name), re = new RegExp('\\b' + nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', other.kw ? 'i' : '');
+    c.rulings.forEach((r, i) => {
+      const m = by.get(i) || { s: 0, hits: [], match: false }, hit = r.t.match(re);
+      rows.push({ r, who: X.label, s: m.s + (hit ? 100 : 0), match: m.match || !!hit, hits: m.hits, names: hit ? [hit[0]] : [] });
     });
   });
   rows.sort((x, y) => y.s - x.s);
@@ -61,7 +63,7 @@ function cardRulings(A, B, ca, cb) {
   const hit = uniq.filter(x => x.match), rest = uniq.filter(x => !x.match);
   let h = `<h2>${t('x.rulings')}</h2>`;
   h += hit.length ? `<div class="list rulings">${hit.map(x => markedRuling(x.r, x.who, x.hits, x.names)).join('')}</div><p class="note">${t('x.rulingsWhy')}</p>`
-    : `<p class="hint">${t('x.rulingsNone')}</p>`;
+    : `<p class="hint">${t(sides.length > 1 ? 'x.rulingsNone' : 'x.rulingsNoneKw')}</p>`;
   if (rest.length) h += `<details class="box"><summary>${t('x.rulingsAll', { n: rest.length })}</summary><div class="list rulings in">${rest.map(x => rulingHTML(x.r, x.who)).join('')}</div></details>`;
   return h + rulingsFoot();
 }
@@ -73,18 +75,46 @@ function kwView(A, B, br) {
   const col = (x, k, ns, hits) => `<div class="xcard"><a class="xn" href="${kwHref(k)}">${esc(x.label)}</a><div class="ctext defs" lang="en">${ns.map(n => `<span class="tl">${n}</span>${mark(n, hits)}`).join('<br>')}</div></div>`;
   if (!br.length) {
     const def = k => section(R.keywords[k].sec).slice(1, 3).filter(n => R.rules[n]);
-    return `<h2>${t('x.connect')}</h2><p class="hint">${t('x.noConnect')}</p><div class="xcards">${col(A, kA, def(kA), [])}${col(B, kB, def(kB), [])}</div>`;
+    return `<h2>${t('x.connect')}</h2><p class="hint">${t('x.noConnect')}</p><div class="xcards kwx">${col(A, kA, def(kA), [])}${col(B, kB, def(kB), [])}</div>`;
   }
   const top = br.filter((x, i) => i === 0 || (x.s >= br[0].s * 0.8 && x.a !== br[0].a && x.b !== br[0].b)).slice(0, 2);
-  return `<h2>${t('x.connect')}</h2>` + top.map(x => `<div class="xcards">${col(A, kA, [x.a], x.hits)}${col(B, kB, [x.b], x.hits)}</div>`).join('') +
+  return `<h2>${t('x.connect')}</h2>` + top.map(x => `<div class="xcards kwx">${col(A, kA, [x.a], x.hits)}${col(B, kB, [x.b], x.hits)}</div>`).join('') +
     `<p class="note">${t('x.connectWhy')}</p>`;
 }
-const cardTexts = (A, B, ca, cb) => `<div class="xcards">${[[A, ca], [B, cb]].map(([X, c]) => `<div class="xcard"><a class="xn" href="${cardHref(X.name)}">${esc(X.label)}</a><div class="ctext" lang="en">${c.faces.map(f => `<span class="tl">${esc(f.type || '')}</span>${L(f.oracle, { once: false })}`).join('<hr>')}</div></div>`).join('')}</div>`;
+/** plain text of a side for comparing: a card's Oracle text, a keyword's definition (its first rules) */
+const kwDef = k => section(R.keywords[k].sec).slice(1, 3).filter(n => R.rules[n]);
+const sideText = (X, c) => c ? oracleOf(c) : kwDef(X.kws[0]).map(n => R.rules[n]).join('\n');
+const merge = sp => { sp.sort((a, b) => a[0] - b[0]); const out = []; sp.forEach(x => { const l = out[out.length - 1]; if (l && x[0] <= l[1]) l[1] = Math.max(l[1], x[1]); else out.push(x.slice()); }); return out; };
+/** text with spans marked; the unmarked rest keeps the usual links and symbols */
+function markText(text, sp) {
+  let h = '', at = 0;
+  sp.forEach(([a, b]) => { h += L(text.slice(at, a), { once: false }) + `<mark>${L(text.slice(a, b), { once: false })}</mark>`; at = b; });
+  return h + L(text.slice(at), { once: false });
+}
+/** both sides' texts in two columns, the wording they share marked – what's left unmarked is the difference */
+function textsHTML(A, B, ca, cb) {
+  const ta = sideText(A, ca), tb = sideText(B, cb), self = (X, c) => X.name ? [X.name, ...(c ? c.faces.map(f => f.name) : [])] : [];
+  const col = (X, c, other, otherSelf) => {
+    const head = X.name ? `<a class="xn" href="${cardHref(X.name)}">${esc(X.label)}</a>` : `<a class="xn" href="${kwHref(X.kws[0])}">${esc(X.label)}</a>`;
+    const kwName = !c || (X === A ? B : A).name ? null : (X === A ? B : A).kws[0];   // card × keyword: the keyword itself, where the card says it
+    const sp = text => { const x = sharedSpans(text, other, self(X, c), otherSelf)[0]; if (kwName) { const re = new RegExp('\\b' + kwName + '\\b', 'gi'); let m; while ((m = re.exec(text))) x.push([m.index, m.index + m[0].length]); } return merge(x); };
+    const body = c ? c.faces.map(f => `<span class="tl">${esc(f.type || '')}</span>${markText(f.oracle, sp(f.oracle))}`).join('<hr>')
+      : kwDef(X.kws[0]).map(n => `<span class="tl">${n}</span>${markText(R.rules[n], sharedSpans(R.rules[n], other, [], otherSelf)[0])}`).join('<br>');
+    return `<div class="xcard"><div class="xn-row">${head}</div><div class="ctext${c ? '' : ' defs'}" lang="en">${body}</div></div>`;
+  };
+  return `<div class="xcards texts">${col(A, ca, tb, self(B, cb))}${col(B, cb, ta, self(A, ca))}</div>` +
+    `<p class="note">${t('x.textsWhy')}</p>`;
+}
 
 /* ---------- the two sides ---------- */
 function sideHTML(id, which) {
   const th = thing(id);
   if (!th) return `<button class="side empty" data-act="pick" data-side="${which}">${t('x.pick')}</button>`;
+  if (th.name) {                          // a card: its image is the main thing to compare
+    const c = cache[th.name.toLowerCase()], img = c && c.faces[0].img;
+    return `<div class="side cside"><a class="cimg" href="${cardHref(th.name)}">${img ? `<img class="cardimg" src="${esc(img)}" alt="${esc(th.label)}">` : `<span class="cardimg" aria-label="${esc(th.label)}"></span>`}</a>` +
+      `<button class="chip sm chg" data-act="pick" data-side="${which}">${t('x.change')}</button></div>`;
+  }
   const chips = th.own ? th.own.map(k => `<span class="chip sm">${esc(kwLabel(k))}</span>`).concat(th.ment.map(k => `<span class="chip sm m">${esc(kwLabel(k))}</span>`)).join('') : '';
   return `<button class="side" data-act="pick" data-side="${which}"><span class="k">${th.kind}</span><b>${esc(th.label)}</b>${th.sub ? `<span class="sub side-sub">${esc(th.sub)}</span>` : ''}${chips ? `<span class="chips">${chips}</span>` : ''}</button>`;
 }
@@ -169,7 +199,8 @@ function pickResults(route, q) {
 /* ---------- page ---------- */
 function render(route) {
   const a = route.a, b = route.b, picking = route.pick || (!a ? 'a' : !b ? 'b' : null);
-  let h = `<div class="kicker">${t('crumb.x')}</div><div class="pair">${sideHTML(a, 'a')}<span class="times">×</span>${sideHTML(b, 'b')}</div>`;
+  const anyCard = [a, b].some(id => id && /^card:/.test(id));
+  let h = `<div class="kicker">${t('crumb.x')}</div><div class="pair${anyCard ? ' cards' : ''}">${sideHTML(a, 'a')}<span class="times">×</span>${sideHTML(b, 'b')}</div>`;
   if (picking) {
     const pq = route.pq || '';
     return h + `<input id="pickq" class="field" placeholder="${esc(t(picking === 'a' ? 'x.phA' : 'x.phB'))}" value="${esc(pq)}" autocomplete="off"><div id="pickres">${pickResults(route, pq)}</div>`;
@@ -179,14 +210,21 @@ function render(route) {
   [A, B].forEach(th => { if (th.name && !cache[th.name.toLowerCase()]) loadCard(th.name).then(ok => ok && current.p === 'x' && scheduleRender()); });
   const ca = A.name && cache[A.name.toLowerCase()], cb = B.name && cache[B.name.toLowerCase()], cards = !!(ca && cb && A.name && B.name);
   const ready = cards && weightsReady();
-  if (cards) h += cardTexts(A, B, ca, cb) + (ready ? cardRulings(A, B, ca, cb) : `<h2>${t('x.rulings')}</h2><p class="hint"><span class="spin"></span>${t('loading')}</p>`);
-  else if (A.name && B.name) h += `<p class="hint"><span class="spin"></span>${t('loading')}</p>`;   // the cards themselves
+  const onlyKw = X => !X.name && X.kws.length === 1 && !X.rule && !X.topic && !X.aw;
+  const cardKw = !cards && ((A.name && ca && onlyKw(B)) || (B.name && cb && onlyKw(A)));
+  const waiting = `<h2>${t('x.rulings')}</h2><p class="hint"><span class="spin"></span>${t('loading')}</p>`;
+  if (cards) h += textsHTML(A, B, ca, cb) + (ready ? rulingsHTML([{ X: A, c: ca, other: { text: oracleOf(cb), name: B.name } }, { X: B, c: cb, other: { text: oracleOf(ca), name: A.name } }]) : waiting);
+  else if (cardKw) {
+    const [Cd, cc, K] = A.name ? [A, ca, B] : [B, cb, A], secText = sideText(K, null);   // the definition: the whole section says "damage" a lot
+    h += textsHTML(A, B, A.name ? ca : null, B.name ? cb : null) + (weightsReady() ? rulingsHTML([{ X: Cd, c: cc, other: { text: secText, name: K.kws[0], kw: true } }]) : waiting);
+  } else if ((A.name && !ca) || (B.name && !cb)) h += `<p class="hint"><span class="spin"></span>${t('loading')}</p>`;   // the cards themselves
   const kwPair = !A.name && !B.name && A.kws.length === 1 && B.kws.length === 1 && !A.rule && !B.rule && !A.topic && !B.topic;
   const br = kwPair && weightsReady() ? bridges(A.kws[0], B.kws[0], W) : null;
   if (br) h += kwView(A, B, br);
   const ranked = (ready ? rankCards(Object.assign({}, A, { oracle: oracleOf(ca) }), Object.assign({}, B, { oracle: oracleOf(cb) }), W) : C.merge(interact(A, B), C.rank(A, B, R.rules))).slice(0, 30);
   const bridged = br && br.length ? C.merge(br.slice(0, 2).flatMap(x => [{ n: x.a, s: 40, why: ['bridge\u0001' + A.label + '\u0001' + B.label] }, { n: x.b, s: 40, why: ['bridge\u0001' + A.label + '\u0001' + B.label] }]), ranked) : ranked;
-  h += bridged.length ? rankedHTML(bridged.slice(0, 30), A, B, !!br) : `<p class="hint">${t('x.none')}</p>`;
+  const hasKw = cardKw && (A.name ? A : B).kws.includes((A.name ? B : A).kws[0]);   // the card has the keyword: not "nothing connects them"
+  h += bridged.length ? rankedHTML(bridged.slice(0, 30), A, B, !!br || hasKw) : `<p class="hint">${t('x.none')}</p>`;
   // rulings that mention the other side
   const rul = [];
   [[A, B], [B, A]].forEach(([x, y]) => {
@@ -194,7 +232,7 @@ function render(route) {
     if (needRulings(c)) getRulings(c).then(ch => ch && current.p === 'x' && scheduleRender());
     if (!c.rulings) return;
     const terms = (y.kws || []).concat(y.aw ? [y.aw] : []).map(k => k.toLowerCase()).concat(y.name ? [y.name.toLowerCase()] : []).concat(y.rule ? [y.rule] : []);
-    if (!cards) c.rulings.filter(r => terms.some(tt => r.t.toLowerCase().includes(tt))).forEach(r => rul.push([x.label, r]));
+    if (!cards && !cardKw) c.rulings.filter(r => terms.some(tt => r.t.toLowerCase().includes(tt))).forEach(r => rul.push([x.label, r]));
   });
   if (rul.length) h += `<h2>${t('rulings')}</h2><div class="list rulings">${rul.map(([who, r]) => rulingHTML(r, who)).join('')}</div>${rulingsFoot()}`;
   const secs = [...new Set(A.kws.concat(B.kws))];

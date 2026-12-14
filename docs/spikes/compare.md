@@ -8,8 +8,11 @@ and can that be shown with numbers instead of examples?
 
 ## What changed on the page (card × card)
 
-1. **Both card texts side by side.**
-2. **Rulings about these two cards, best match first.** Every official ruling of either card is scored by how much of
+1. **The cards side by side** – images first, then both texts with the wording they share marked (Sol Ring ×
+   Manalith: “{T}: Add” – the unmarked rest is the difference). Same for card × keyword (the keyword's definition as
+   the second column, the keyword marked where the card says it). Similar cards on a card page get a ⇄ button that
+   opens exactly this. – `sharedSpans` in `app/src/lib/rulematch.js`
+2. **Rulings about these two cards (or the card and the keyword), best match first.** Every official ruling of either card is scored by how much of
    the *other* card's distinctive wording it uses (or whether it names the other card). The matched words are
    marked. All other rulings follow, collapsed. – `app/src/lib/rulematch.js`
 3. **Ranked rules by wording, through the rulebook.** Glossary terms in each card's text (“prevent”, “sacrifice”,

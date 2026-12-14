@@ -376,6 +376,16 @@ a.lk:hover,a.ref:hover{text-decoration-color:currentColor}
 .side.empty{display:flex;align-items:center;justify-content:center;border-style:dashed;color:var(--text-2);text-align:center;padding:var(--s-3)}
 /* compare: both card texts / keyword definitions side by side, rulings and shared wording marked */
 .xcards{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin:var(--s-2) 0}
+.pair.cards{align-items:start}
+.cside{display:flex;flex-direction:column;align-items:center;gap:var(--s-2);min-width:0}
+.cside .cimg{display:block;width:100%}.cside .cardimg{max-width:100%}
+.xcards.texts .ctext{font-size:var(--fs-3)}
+.xn-row{display:flex;align-items:baseline;gap:var(--s-2);min-width:0}
+@media (max-width:560px){.xcards.kwx{grid-template-columns:1fr}}
+.similar .simrow{display:flex;border-bottom:var(--hairline) solid var(--border)}.similar .simrow:last-child{border-bottom:0}
+.similar .simrow .item{border-bottom:0;flex:1;min-width:0}
+.simx{flex:0 0 48px;display:flex;align-items:center;justify-content:center;border-left:var(--hairline) solid var(--border);color:var(--text-2);font-size:var(--fs-5);transition:background var(--t-fast) var(--ease)}
+.simx:hover{background:var(--surface-2);color:var(--text)}
 .xcard{min-width:0}.xcard .xn{display:block;margin-bottom:var(--s-1);font:600 var(--fs-3)/var(--lh-tight) var(--font-ui);color:var(--text)}
 .xcard .ctext{padding:var(--s-2) var(--s-3);font-size:var(--fs-3)}
 .xcard .ctext hr{border:0;border-top:var(--hairline) solid var(--border);margin:var(--s-2) 0}

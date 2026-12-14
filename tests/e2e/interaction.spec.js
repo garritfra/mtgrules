@@ -46,6 +46,18 @@ test.describe('interaction', () => {
     await expect(v.locator('.xcards .xcard')).toHaveCount(2);
     await expect(v.getByText(en['x.rulingsNone'])).toBeVisible();
     await expect(v.locator('.spin')).toHaveCount(0);
+    await expect(v.locator('.pair .cside img.cardimg')).toHaveCount(2);              // the cards themselves, side by side
+    for (const col of await v.locator('.xcards.texts .ctext').all()) await expect(col.locator('mark')).toHaveText([/Add/]);   // "{T}: Add" shared, the rest is the difference
+  });
+
+  test('card × keyword: the keyword marked in the card text, the card\'s rulings ranked by it', async ({ page }) => {
+    await page.goto('/x/card:darksteel-colossus/kw:indestructible');
+    const v = view(page);
+    await expect(v.locator('.xcards.texts .ctext').first().locator('mark', { hasText: /indestructible/i }).first()).toBeVisible();
+    await expect(v.locator('.xcards.texts .ctext').last()).toContainText('can’t be destroyed');
+    await expect(v.locator('.rulings .ruling').first()).toContainText('deathtouch');
+    await expect(v.getByText(en['x.weak'])).toHaveCount(0);
+    await expect(v.locator('.spin')).toHaveCount(0);
   });
 
   test('two keywords that interact: the connecting rules side by side (deathtouch × trample)', async ({ page }) => {
@@ -74,7 +86,7 @@ test.describe('interaction', () => {
 
   test('card × keyword', async ({ page }) => {
     await page.goto('/x/card:questing-beast/kw:indestructible');
-    await expect(view(page).locator('.side b').first()).toHaveText('Questing Beast');
+    await expect(view(page).locator('.pair .cside img.cardimg')).toHaveAttribute('alt', 'Questing Beast');
     await expect(view(page).locator('.crow').first()).toBeVisible();
   });
 });
