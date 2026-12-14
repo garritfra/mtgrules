@@ -1,11 +1,12 @@
 /* Similar cards from EDHREC: its card pages carry a hand-picked list of six cards Commander players see as
-   alternatives. Fetched only when asked for (a tap), kept with the card in the card cache, so it works offline later.
+   alternatives. Loaded when the section scrolls into view, kept with the card in the card cache (works offline later).
+   The six cards themselves are fetched from Scryfall in one request, so they show thumbnails and open instantly.
    EDHREC's JSON is not a documented API – anything unexpected just means "no list". */
 import { online } from './util.js';
-import { IDX } from './data.js';
+import { IDX, cardIdx } from './data.js';
 import { slug } from './lib/search.js';
-import { saveCache } from './store.js';
-import { once, wasTried } from './scryfall.js';
+import { cache, saveCache } from './store.js';
+import { once, wasTried, collection, makeCard, cardKey, prefetchImages } from './scryfall.js';
 
 const BASE = 'https://json.edhrec.com/pages';
 
@@ -26,7 +27,22 @@ async function page(path, hops = 0) {
   return j;
 }
 
-/** c.similar = EDHREC's names (English); resolves true if it changed */
+/** the similar cards as indexes into the card index (names we don't know are left out) */
+export const similarCards = c => (c && c.similar ? c.similar.map(n => cardIdx(n)).filter(j => j != null && !IDX.slugs[j]) : []);
+
+/** text + images of the similar cards in one Scryfall request, into the card cache (best effort) */
+async function fetchCards(js) {
+  const missing = js.filter(j => !cache[cardKey(j)]);
+  if (missing.length) {
+    try {
+      const r = await collection(missing.map(j => ({ name: IDX.cards[j][0] })));
+      if (r.ok) (await r.json()).data.forEach(x => { const c = makeCard(x); cache[c.name.toLowerCase()] = c; });
+    } catch (e) { }
+  }
+  prefetchImages(js.map(j => cache[cardKey(j)] && cache[cardKey(j)].faces[0].sm));
+}
+
+/** c.similar = EDHREC's names (English); resolves true when something changed */
 export async function getSimilar(c, s) {
   if (!c || !s || c.similar || !online() || !once('sim:' + s)) return false;
   loading.add(s);
@@ -34,6 +50,8 @@ export async function getSimilar(c, s) {
     const j = await page('/cards/' + s);
     const names = j && Array.isArray(j.similar) ? j.similar.filter(n => typeof n === 'string') : null;
     if (!names) return true;                       // nothing usable: show "none", try again next session
-    c.similar = names; saveCache(); return true;
+    c.similar = names;
+    await fetchCards(similarCards(c));
+    saveCache(); return true;
   } catch (e) { return true; } finally { loading.delete(s); }
 }

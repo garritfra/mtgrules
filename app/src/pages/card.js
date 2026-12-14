@@ -15,27 +15,43 @@ import { cardKey, cardPath, getPrint, getRulings, needRulings, loadCard, wasTrie
 import { mana, L, kwLine, conceptList, rulingHTML, rulingsFoot, notFoundHTML, decksWith, extLink } from '../ui/html.js';
 import { crName } from '../lib/rules.js';
 import { copyMenu } from '../ui/copymenu.js';
-import { edhrecSlug, edhrecPage, getSimilar, similarLoading, similarFailed } from '../edhrec.js';
+import { edhrecSlug, edhrecPage, getSimilar, similarLoading, similarFailed, similarCards } from '../edhrec.js';
 
 /** EDHREC's card page (null if the card isn't on EDHREC) */
 const edhrec = (i, en) => { const s = edhrecSlug(i, en); return s ? edhrecPage(s) : null; };
 
-/* ---------- similar cards (EDHREC's list, loaded on a tap, then kept with the card) ---------- */
+/* ---------- similar cards: EDHREC's list, loaded when the section scrolls into view, then kept with the card ---------- */
+const simRow = (j, l) => {
+  const loc = locName(j, l), cc = cache[cardKey(j)], sm = cc && cc.faces[0].sm;
+  return `<a class="item" href="${cardHref(j)}">${sm ? `<img class="thumb" src="${esc(sm)}" alt="" loading="lazy">` : '<span class="thumb" aria-hidden="true"></span>'}<span class="main"><span class="t">${esc(loc)} ${mana(IDX.cards[j][2])}</span><span class="s">${loc !== IDX.cards[j][0] ? esc(IDX.cards[j][0]) + ' · ' : ''}${esc(IDX.cards[j][1])}</span></span></a>`;
+};
+/** six placeholder rows while loading: the page doesn't jump when the list arrives */
+const simSkeleton = busy => `<div class="list similar skel" aria-busy="${busy}">${'<div class="item"><span class="thumb"></span><span class="main"><span class="t"></span><span class="s"></span></span></div>'.repeat(6)}</div>`;
 function similarHTML(i, en, c, l) {
   const s = edhrecSlug(i, en); if (!s || !c) return '';
-  const head = `<h2>${t('c.similar')}</h2>`;
+  const head = `<h2>${t('c.similar')}</h2>`, foot = `<p class="note">${t('c.similarFoot', { link: `<a href="${esc(edhrecPage(s))}" target="_blank" rel="noopener">EDHREC</a>` })}</p>`;
   if (c.similar) {
-    const items = c.similar.map(n => [n, cardIdx(n)]).filter(x => x[1] != null);
-    if (!items.length) return head + `<p class="hint">${t('c.similarNone')}</p>`;
-    return head + `<div class="list similar">${items.map(([n, j]) => {
-      const loc = locName(j, l);
-      return `<a class="item" href="${cardHref(j)}"><span class="main"><span class="t">${esc(loc)} ${mana(IDX.cards[j][2])}</span><span class="s">${loc !== IDX.cards[j][0] ? esc(IDX.cards[j][0]) + ' · ' : ''}${esc(IDX.cards[j][1])}</span></span></a>`;
-    }).join('')}</div><p class="note">${t('c.similarFoot', { link: `<a href="${esc(edhrecPage(s))}" target="_blank" rel="noopener">EDHREC</a>` })}</p>`;
+    const js = similarCards(c);
+    return head + (js.length ? `<div class="list similar">${js.map(j => simRow(j, l)).join('')}</div>` + foot : `<p class="hint">${t('c.similarNone')}</p>`);
   }
   if (!online()) return '';
-  if (similarLoading(s)) return head + `<p class="hint"><span class="spin"></span>${t('loading')}</p>`;
   if (similarFailed(s)) return head + `<p class="hint">${t('c.similarNone')}</p>`;
-  return head + `<button class="btn" data-act="similar">${t('c.similarShow')}</button><p class="note">${t('c.similarSrc')}</p>`;
+  return `<section id="similar">${head}${simSkeleton(similarLoading(s))}${foot}</section>`;
+}
+let simObs = null;
+/** start loading when the section comes near the viewport (no request for people who never scroll there) */
+function watchSimilar(route) {
+  if (simObs) { simObs.disconnect(); simObs = null; }
+  const el = $('#similar'); if (!el) return;
+  const i = route.ci != null ? route.ci : cardIdx(route.name); if (i == null) return;
+  const go = () => {
+    const c = cache[cardKey(i)], s = edhrecSlug(i, IDX.cards[i][0]);
+    getSimilar(c, s).then(refresh(route.name));
+    if (similarLoading(s)) { const sk = $('#similar .skel'); if (sk) sk.setAttribute('aria-busy', 'true'); }
+  };
+  if (!('IntersectionObserver' in window)) return go();
+  simObs = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { simObs.disconnect(); simObs = null; go(); } }, { rootMargin: '300px 0px' });
+  simObs.observe(el);
 }
 /* ---------- editions ---------- */
 const year = d => (d || '').slice(0, 4);
@@ -125,15 +141,11 @@ function render(route) {
 
 export default {
   render, needsCards: true, keep: ['oracle'],
+  after: watchSimilar,
   actions: {
     prints: (el, e, route) => openPrints(route),
     moreprints: (el, e, route) => openPrints(route, true),
     txt: (el, e, route) => { route.oracle = el.dataset.v === '1' ? 1 : 0; renderKeep(); },
     zoom: (el, e) => { e.preventDefault(); el.classList.toggle('big'); },
-    similar: (el, e, route) => {
-      const i = route.ci != null ? route.ci : cardIdx(route.name); if (i == null) return;
-      const c = cache[cardKey(i)], s = edhrecSlug(i, IDX.cards[i][0]);
-      getSimilar(c, s).then(refresh(route.name)); renderKeep();
-    },
   },
 };

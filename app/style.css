@@ -205,6 +205,12 @@ a.chip:hover,button.chip:hover{border-color:var(--border-strong);background:var(
 .item,.btn.block,.more{scroll-margin-top:calc(var(--bar-h) + var(--s-4));scroll-margin-bottom:calc(var(--nav-h) + var(--s-4))}
 .more{display:block;width:100%;min-height:var(--tap);background:none;border:0;border-top:var(--hairline) solid var(--border);color:var(--link);font-weight:600}
 .thumb{width:36px;height:50px;border-radius:var(--r-xs);object-fit:cover;background:var(--surface-3);flex:0 0 auto}
+/* similar cards: placeholder rows while EDHREC's list loads (same height as the real rows) */
+.skel .item .t,.skel .item .s{height:.8em;border-radius:var(--r-xs);background:var(--surface-3)}
+.skel .item .t{width:55%}.skel .item .s{width:80%;height:.6em}
+.skel[aria-busy=true] .item>*{animation:skel 1.2s ease-in-out infinite alternate}
+@keyframes skel{from{opacity:.45}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.skel[aria-busy=true] .item>*{animation:none}}
 
 /* field */
 input.field,select.field,textarea{width:100%;background:var(--surface);color:var(--text);border:var(--hairline) solid var(--border-strong);border-radius:var(--r-sm);

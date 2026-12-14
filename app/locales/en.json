@@ -237,8 +237,6 @@
  "d.copyFail": "Couldn’t copy – your browser blocked the clipboard",
  "c.edhrecHint": "Commander decks that play it, synergies",
  "c.similar": "Similar cards",
- "c.similarShow": "Show similar cards",
- "c.similarSrc": "Loads EDHREC’s list for this card.",
  "c.similarFoot": "Picked by {link}: cards Commander players consider as alternatives.",
  "c.similarNone": "EDHREC has no similar cards for this card.",
  "copy.btn": "Copy",

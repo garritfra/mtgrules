@@ -237,8 +237,6 @@
  "d.copyFail": "Kopieren nicht möglich – dein Browser hat die Zwischenablage blockiert",
  "c.edhrecHint": "Commander-Decks mit dieser Karte, Synergien",
  "c.similar": "Ähnliche Karten",
- "c.similarShow": "Ähnliche Karten anzeigen",
- "c.similarSrc": "Lädt die Liste von EDHREC für diese Karte.",
  "c.similarFoot": "Ausgewählt von {link}: Karten, die Commander-Spieler als Alternativen sehen.",
  "c.similarNone": "EDHREC hat keine ähnlichen Karten zu dieser Karte.",
  "copy.btn": "Kopieren",

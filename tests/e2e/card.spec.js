@@ -29,20 +29,25 @@ test.describe('card page', () => {
     await expect(view(page).locator('a.ext[href*="edhrec.com"]')).toHaveCount(0);
   });
 
-  test('similar cards from EDHREC load on a tap and link to the cards', async ({ page }) => {
+  test('similar cards from EDHREC load when scrolled to, with thumbnails, and open instantly', async ({ page }) => {
+    let edhrec = 0;
+    page.on('request', r => { if (r.url().startsWith('https://json.edhrec.com/')) edhrec++; });
     await page.goto('/card/ravenous-chupacabra');
     const v = view(page);
-    await expect(v.locator('.spin')).toHaveCount(0);                  // text + rulings loaded
-    await expect(v.locator('.list.similar')).toHaveCount(0);           // nothing fetched before the tap
-    await v.getByRole('button', { name: en['c.similarShow'] }).click();
-    const list = v.locator('.list.similar');
+    await expect(v.locator('.ctext')).toContainText('destroy target creature');
+    await expect(v.locator('#similar .skel .item')).toHaveCount(6);    // placeholders, nothing fetched yet
+    expect(edhrec).toBe(0);
+    await v.locator('#similar').scrollIntoViewIfNeeded();
+    const list = v.locator('.list.similar:not(.skel)');
     await expect(list.locator('a.item')).toHaveCount(6);
-    await expect(list.locator('a.item[href="/card/shriekmaw"]')).toBeVisible();
+    await expect(list.locator('a.item img.thumb')).toHaveCount(6);       // the six cards came from Scryfall in one request
     await expect(v.locator('.note a[href="https://edhrec.com/cards/ravenous-chupacabra"]')).toBeVisible();
     await list.locator('a.item[href="/card/shriekmaw"]').click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Shriekmaw');
-    await page.goBack();                                               // kept with the card: no button, no new request
+    await expect(v.locator('.ctext')).toContainText('Evoke');            // already cached: no loading state
+    await page.goBack();                                               // kept with the card: no new request
     await expect(v.locator('.list.similar a.item')).toHaveCount(6);
+    expect(edhrec).toBe(1);
   });
 
   test('no similar cards section for cards that are not on EDHREC', async ({ page }) => {
