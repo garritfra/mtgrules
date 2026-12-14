@@ -44,7 +44,13 @@ export function resumeDeferred() { if (deferred) { deferred = false; scheduleRen
 export function resetLoopGuard() { stopped = false; times = []; }
 
 /** re-render the current page keeping the scroll position (view-state changes: show more, filters …) */
-export function renderKeep() { const y = window.scrollY; $('#view').innerHTML = currentPage().render(route) + pageFoot(); window.scrollTo(0, y); }
+/** re-render in place (keeps the scroll position) – new DOM, so the same after-render hooks as render() */
+export function renderKeep() {
+  const y = window.scrollY, page = currentPage();
+  $('#view').innerHTML = page.render(route) + pageFoot(); window.scrollTo(0, y);
+  if (page.after) page.after(route);
+  watchThumbs();
+}
 
 export function render() {
   updateRoute(KEEP || (KEEP = [...new Set(Object.values(PAGES).flatMap(p => p.keep || []))]));
