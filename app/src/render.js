@@ -22,9 +22,9 @@ const needsCards = r => { const p = PAGES[r.p]; return !!p && (typeof p.needsCar
 
 /* Async updates go through scheduleRender: coalesced and always on a new task, so a bug can never chain renders in
    microtasks and freeze the tab. More than 30 renders in 2 s = a loop: stop and log it. While the user is typing
-   into a field on the page (deck name, filters …), background updates wait until the field is left. */
+   into a field on the page (deck name, filters …) or has a menu open, background updates wait until it's done. */
 let timer = 0, times = [], stopped = false, deferred = false;
-const editing = () => { const a = document.activeElement; return !!a && a.closest('#view') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox' && a.type !== 'radio'; };
+const editing = () => { const a = document.activeElement; return !!document.querySelector('#view .copymenu .menu:not([hidden])') || (!!a && a.closest('#view') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox' && a.type !== 'radio'); };
 export function scheduleRender() {
   if (timer || stopped) return;
   timer = setTimeout(() => {

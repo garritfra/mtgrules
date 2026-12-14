@@ -40,6 +40,19 @@ test.describe('copy for AI', () => {
     expect(await clip(page)).toMatch(/^# Ward\n[\s\S]*\*\*702\.21a\*\* Ward is a triggered ability/);
   });
 
+  test('a background update (card list loaded) waits while the menu is open', async ({ page }) => {
+    await page.goto('/kw/ward');
+    const more = view(page).getByRole('button', { name: 'More ways to use this page with AI' });
+    await more.click();
+    const cardsLoaded = page.waitForResponse(r => r.url().includes('/data/cards.json'));
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));   // the list scrolls into view -> index loads
+    await cardsLoaded; await page.waitForTimeout(3000);      // the index is built off-thread; the re-render came ~1.5 s later
+    await expect(view(page).getByRole('menu')).toBeVisible();
+    await expect(view(page).locator('a.item[href^="/card/"]')).toHaveCount(0);         // waited, not drawn under the menu
+    await page.keyboard.press('Escape');
+    await expect(view(page).locator('a.item[href^="/card/"]').first()).toBeAttached();
+  });
+
   test('rules, glossary, topics and interactions have it too', async ({ page }) => {
     for (const [path, head] of [['/rule/702.19b', '# Rule 702.19b'], ['/gl/mana-value', '# Mana Value'], ['/topic/artifact', '# Artifacts'], ['/x/kw:deathtouch/kw:trample', '# Deathtouch × Trample']]) {
       await page.goto(path);

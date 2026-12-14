@@ -15,7 +15,12 @@ test('no raw colours, px font sizes or px radii outside the token layers', () =>
     ...scan(/#[0-9a-fA-F]{3,8}\b(?![^{]*\{)/g, 'raw colour'), ...scan(/rgba?\([^)]*\)/g, 'raw colour'),
     ...scan(/font-size:\s*[\d.]+px/g, 'px font size (use --fs-*)'), ...scan(/font:\s*(?:[a-z0-9]+\s+)*?[\d.]+px/g, 'px font size (use --fs-*)'),
     ...scan(/border-radius:\s*(?:[^;}]*\s)?(?:[3-9]|\d{2,})px/g, 'px radius (use --r-*)'),
+    ...scan(/(?:margin|padding|gap|row-gap|column-gap)(?:-[a-z]+)*:[^;}]*?(?<![\w.-])(?:[2-9]|\d{2,})(?:\.\d+)?px/g, 'px spacing (use --s-*)'),
   ], []);
+});
+test('chips come in two heights: 36 px default, 32 px compact', () => {
+  const bad = [...body.matchAll(/([^{}]*\.chip[^{}]*)\{[^}]*min-height:\s*(\d+)px/g)].filter(m => !['36', '32'].includes(m[2])).map(m => `${m[1].trim()}: ${m[2]}px`);
+  assert.deepEqual(bad, []);
 });
 test('every var(--token) is defined', () => {
   const tokens = new Set([...head.matchAll(/(--[a-z0-9-]+)\s*:/g)].map(m => m[1]));
