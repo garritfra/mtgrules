@@ -34,9 +34,11 @@ async function cardImage(name, lang, ctx, timeout = 2500, print = null) {
   return out;
 }
 
-/* Share image for a card: the printed card itself, uncropped (like Scryfall) – messengers and Mastodon show a portrait
-   image whole, while a 1200×630 composition got cut down to a thumbnail. Served from our URL (not Scryfall's) so the
-   preview URL is known from the slug alone and cached here; on a miss it redirects to the generic image. */
+/* Share image for a card. Default: the printed card itself, uncropped (like Scryfall) – Telegram, Discord, Mastodon,
+   Slack, iMessage show a portrait image whole. ?w=1: a 1200×630 composition (the art blurred and darkened, the Rulebook
+   badge left, the card right) for the services that crop everything to a wide strip (see WIDE_BOTS). The wide one is
+   composed by Cloudflare Image Transformations (sources cards.scryfall.io + this site); if that fails it falls back to
+   the plain card. Served from our URL so the preview URL is known from the slug alone, and cached here. */
 async function cardShareImage(url, env, ctx) {
   const m = /^\/og\/card\/([a-z0-9-]+)(?:\/([a-z]{2,3}))?(?:\/([a-z0-9]+-[^/]+))?\.jpg$/i.exec(url.pathname); if (!m) return new Response('not found', { status: 404 });
   const cache = caches.default, key = new Request(ORIGIN + url.pathname + url.search);
@@ -45,16 +47,17 @@ async function cardShareImage(url, env, ctx) {
   if (!d || !d.card) return new Response('not found', { status: 404 });
   const img = await cardImage(d.card.name, m[2] && m[2] !== 'en' ? m[2] : null, ctx, 6000, m[3] ? decodeURIComponent(m[3]) : null);
   if (!img) return new Response(null, { status: 302, headers: { location: ORIGIN + '/og.jpg', 'cache-control': 'no-store' } });
-  try {
-    const r = await fetch(img.img);
-    if (r.ok) {
-      const out = new Response(r.body, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=604800' } });
-      ctx.waitUntil(cache.put(key, out.clone()).catch(() => { }));
-      return out;
-    }
+  const keep = r => { const out = new Response(r.body, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=604800' } }); ctx.waitUntil(cache.put(key, out.clone()).catch(() => { })); return out; };
+  if (url.searchParams.get('w') === '1') try {      // card as PNG: transparent rounded corners
+    const r = await fetch(img.art || img.img, { cf: { image: { width: 1200, height: 630, fit: 'cover', blur: 45, brightness: 0.45, format: 'jpeg', quality: 84,
+      draw: [{ url: ORIGIN + '/og-badge.png', left: 64, top: 165 }, { url: img.png || img.img, height: 574, right: 80, top: 28 }] } } });
+    if (r.ok && r.headers.get('cf-resized') && !/err=/.test(r.headers.get('cf-resized'))) return keep(r);
   } catch (e) { }
+  try { const r = await fetch(img.img); if (r.ok) return keep(r); } catch (e) { }
   return new Response(null, { status: 302, headers: { location: img.img, 'cache-control': 'no-store' } });
 }
+/** link-preview bots of services that crop previews to ~1.91:1 or shrink portrait images to a thumbnail */
+export const WIDE_BOTS = /^(?!.*telegrambot).*(?:facebookexternalhit|facebookcatalog|meta-externalagent|linkedinbot|twitterbot|whatsapp)/i;   // Telegram's bot says "like TwitterBot"
 
 /* Card of the day for the home page: same pool (data/seo/cotd.json) and date hash as the app (app/src/lib/cotd.js). The Worker
    resolves it once per day (cached), so the hero art can be preloaded and drawn before the app's data arrives. */
@@ -115,11 +118,15 @@ export default {
     if (m.card) {   // the whole printed card (see cardShareImage). Always set, even when Scryfall was slow just now: the image
                     // URL only needs the slug, and the image route retries. (Mastodon: every instance fetches at once; one
                     // miss = generic preview, cached for weeks.)
-      const share = `${ORIGIN}/og/card/${path.split('/')[2]}${m.card.lang || m.card.print ? '/' + (m.card.lang || 'en') : ''}${m.card.print ? '/' + encodeURIComponent(m.card.print) : ''}.jpg?v=4`;
+      // wide composition for the bots of services that crop to a strip, else the whole card (no size declared when the
+      // card image is unknown right now: the route may fall back to the 1200×630 site banner)
+      const wide = WIDE_BOTS.test(req.headers.get('user-agent') || '');
+      const share = `${ORIGIN}/og/card/${path.split('/')[2]}${m.card.lang || m.card.print ? '/' + (m.card.lang || 'en') : ''}${m.card.print ? '/' + encodeURIComponent(m.card.print) : ''}.jpg?v=4${wide ? '&w=1' : ''}`;
+      const [w, h] = wide ? [1200, 630] : img ? [img.w, img.h] : [null, null];
       rw = rw.on('meta[property="og:image"]', new Set_(e => e.setAttribute('content', share)))
-        .on('meta[property="og:image:width"]', new Set_(e => e.setAttribute('content', String(img ? img.w : 672))))
-        .on('meta[property="og:image:height"]', new Set_(e => e.setAttribute('content', String(img ? img.h : 936))))
-        .on('meta[name="twitter:card"]', new Set_(e => e.setAttribute('content', 'summary')))      // X: a large portrait would be cropped to 2:1
+        .on('meta[property="og:image:width"]', new Set_(e => w ? e.setAttribute('content', String(w)) : e.remove()))
+        .on('meta[property="og:image:height"]', new Set_(e => h ? e.setAttribute('content', String(h)) : e.remove()))
+        .on('meta[name="twitter:card"]', new Set_(e => e.setAttribute('content', wide ? 'summary_large_image' : 'summary')))
         .on('meta[property="og:image:alt"]', new Set_(e => e.setAttribute('content', `${(img && img.name) || m.card.name} – Magic: The Gathering card${img && img.artist ? ', art by ' + img.artist : ''}`)));
     }
     rw = rw.on('link[rel="canonical"]', new Set_(e => e.setAttribute('href', canon)))

@@ -83,3 +83,9 @@ test('server-rendered body: card text, keyword rules and rulings; a rule in full
     assert.ok(r2.lead.startsWith('Equip is an activated ability') && r2.lead.includes('Activate only as a sorcery') && r2.html.includes('Part of rule 702.6'), 'full rule text + parent');
   } finally { globalThis.fetch = realFetch; }
 });
+
+test('wide share image only for the bots of services that crop previews', async () => {
+  const { WIDE_BOTS } = await import('../../worker/index.js');
+  for (const ua of ['facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)', 'LinkedInBot/1.0 (compatible; Mozilla/5.0)', 'Twitterbot/1.0', 'WhatsApp/2.23.20.0 A']) assert.ok(WIDE_BOTS.test(ua), ua);
+  for (const ua of ['TelegramBot (like TwitterBot)', 'Mozilla/5.0 (compatible; Discordbot/2.0)', 'Slackbot-LinkExpanding 1.0', 'Mastodon/4.3 (http.rb/5.2; +https://mastodon.social/)', 'Mozilla/5.0 (iPhone) Safari']) assert.equal(WIDE_BOTS.test(ua), false, ua);
+});
