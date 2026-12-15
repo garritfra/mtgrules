@@ -68,7 +68,7 @@ for i, line in enumerate(['Free · offline · 11 languages', 'mtg.slashdev.space
 img.save(OUT, quality=86, optimize=True, progressive=True)
 print(OUT, img.size, os.path.getsize(OUT) // 1024, 'KB')
 
-# badge for per-card share images (worker/index.js draws it over the blurred card art, the card on the right)
+# badge for the wide per-card share image (worker/index.js, ?w=1 for Facebook/LinkedIn/X/WhatsApp: drawn over the blurred card art, the card on the right)
 b = Image.new('RGBA', (560, 300), (0, 0, 0, 0)); bd = ImageDraw.Draw(b)
 bd.text((2, 0), 'MAGIC: THE GATHERING', font=ImageFont.truetype(SANSB, 22), fill='#e8af4f')
 f_word2 = ImageFont.truetype(SERIF, 68); _l, _t, _r, _b = bd.textbbox((0, 0), 'R', font=f_word2)
