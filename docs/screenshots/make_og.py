@@ -68,16 +68,3 @@ for i, line in enumerate(['Free · offline · 11 languages', 'mtg.slashdev.space
 img.save(OUT, quality=86, optimize=True, progressive=True)
 print(OUT, img.size, os.path.getsize(OUT) // 1024, 'KB')
 
-# badge for per-card share images (worker/index.js draws it over the blurred card art, the card on the right)
-b = Image.new('RGBA', (560, 300), (0, 0, 0, 0)); bd = ImageDraw.Draw(b)
-bd.text((2, 0), 'MAGIC: THE GATHERING', font=ImageFont.truetype(SANSB, 22), fill='#e8af4f')
-f_word2 = ImageFont.truetype(SERIF, 68); _l, _t, _r, _b = bd.textbbox((0, 0), 'R', font=f_word2)
-brand_mark(bd, 0, 62, 62 + (_b - _t), 70, f_word2, 'Rulebook', '#f5f1e8', '#291906')
-for i, line in enumerate(['Rules, keywords and', 'rulings for this card']):
-    bd.text((2, 140 + i * 42), line, font=ImageFont.truetype(SERIF, 34), fill='#f5f1e8')
-bd.text((2, 246), 'mtg.slashdev.space', font=ImageFont.truetype(SANSB, 24), fill='#e8af4f')
-# soft shadow so the text holds on bright art
-sh = Image.new('RGBA', b.size, (0, 0, 0, 0)); sh.putalpha(b.getchannel('A').filter(ImageFilter.GaussianBlur(6)).point(lambda a: int(a * .75)))
-badge = Image.alpha_composite(sh, b)
-BADGE = os.path.join(D, '..', '..', 'app', 'og-badge.png'); badge.save(BADGE, optimize=True)
-print(BADGE, badge.size, os.path.getsize(BADGE) // 1024, 'KB')

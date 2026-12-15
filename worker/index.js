@@ -34,9 +34,9 @@ async function cardImage(name, lang, ctx, timeout = 2500, print = null) {
   return out;
 }
 
-/* 1200×630 share image for a card: its art blurred and darkened as background, the Rulebook badge on the left,
-   the card on the right. Composed by Cloudflare Image Transformations (must be enabled for the zone, sources
-   cards.scryfall.io + this site). Without it, or over the free quota, it redirects to the plain card image. */
+/* Share image for a card: the printed card itself, uncropped (like Scryfall) – messengers and Mastodon show a portrait
+   image whole, while a 1200×630 composition got cut down to a thumbnail. Served from our URL (not Scryfall's) so the
+   preview URL is known from the slug alone and cached here; on a miss it redirects to the generic image. */
 async function cardShareImage(url, env, ctx) {
   const m = /^\/og\/card\/([a-z0-9-]+)(?:\/([a-z]{2,3}))?(?:\/([a-z0-9]+-[^/]+))?\.jpg$/i.exec(url.pathname); if (!m) return new Response('not found', { status: 404 });
   const cache = caches.default, key = new Request(ORIGIN + url.pathname + url.search);
@@ -45,10 +45,9 @@ async function cardShareImage(url, env, ctx) {
   if (!d || !d.card) return new Response('not found', { status: 404 });
   const img = await cardImage(d.card.name, m[2] && m[2] !== 'en' ? m[2] : null, ctx, 6000, m[3] ? decodeURIComponent(m[3]) : null);
   if (!img) return new Response(null, { status: 302, headers: { location: ORIGIN + '/og.jpg', 'cache-control': 'no-store' } });
-  try {      // card as PNG: transparent rounded corners
-    const r = await fetch(img.art || img.img, { cf: { image: { width: 1200, height: 630, fit: 'cover', blur: 45, brightness: 0.45, format: 'jpeg', quality: 84,
-      draw: [{ url: ORIGIN + '/og-badge.png', left: 64, top: 165 }, { url: img.png || img.img, height: 574, right: 80, top: 28 }] } } });
-    if (r.ok && r.headers.get('cf-resized') && !/err=/.test(r.headers.get('cf-resized'))) {
+  try {
+    const r = await fetch(img.img);
+    if (r.ok) {
       const out = new Response(r.body, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=604800' } });
       ctx.waitUntil(cache.put(key, out.clone()).catch(() => { }));
       return out;
@@ -113,11 +112,14 @@ export default {
       .on('html', new Set_(e => { e.setAttribute('lang', 'en'); e.setAttribute('data-ssr', url.pathname); }));
     if (m.title) rw = rw.on('title', new Set_(e => e.setInnerContent(m.title))).on('meta[property="og:title"]', new Set_(e => e.setAttribute('content', img && img.name !== m.card.name ? `${img.name} (${m.card.name}) – MTG rules` : ogTitle)));
     if (m.description) rw = rw.on('meta[name="description"]', new Set_(e => e.setAttribute('content', m.description))).on('meta[property="og:description"]', new Set_(e => e.setAttribute('content', m.description)));
-    if (m.card) {   // 1200×630 composition (see cardShareImage), so Facebook, X and LinkedIn show the whole card.
-                    // Always set, even when Scryfall was slow just now: the image URL only needs the slug, and the
-                    // image route retries. (Mastodon: every instance fetches at once; one miss = generic preview, cached for weeks.)
-      const share = `${ORIGIN}/og/card/${path.split('/')[2]}${m.card.lang || m.card.print ? '/' + (m.card.lang || 'en') : ''}${m.card.print ? '/' + encodeURIComponent(m.card.print) : ''}.jpg?v=3`;
+    if (m.card) {   // the whole printed card (see cardShareImage). Always set, even when Scryfall was slow just now: the image
+                    // URL only needs the slug, and the image route retries. (Mastodon: every instance fetches at once; one
+                    // miss = generic preview, cached for weeks.)
+      const share = `${ORIGIN}/og/card/${path.split('/')[2]}${m.card.lang || m.card.print ? '/' + (m.card.lang || 'en') : ''}${m.card.print ? '/' + encodeURIComponent(m.card.print) : ''}.jpg?v=4`;
       rw = rw.on('meta[property="og:image"]', new Set_(e => e.setAttribute('content', share)))
+        .on('meta[property="og:image:width"]', new Set_(e => e.setAttribute('content', String(img ? img.w : 672))))
+        .on('meta[property="og:image:height"]', new Set_(e => e.setAttribute('content', String(img ? img.h : 936))))
+        .on('meta[name="twitter:card"]', new Set_(e => e.setAttribute('content', 'summary')))      // X: a large portrait would be cropped to 2:1
         .on('meta[property="og:image:alt"]', new Set_(e => e.setAttribute('content', `${(img && img.name) || m.card.name} – Magic: The Gathering card${img && img.artist ? ', art by ' + img.artist : ''}`)));
     }
     rw = rw.on('link[rel="canonical"]', new Set_(e => e.setAttribute('href', canon)))
