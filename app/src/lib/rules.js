@@ -18,6 +18,13 @@ export function section(sec) {
   return (SEC_CACHE[sec] = R.order.filter(function (n) { return re.test(n); }));
 }
 
+/** the start of a keyword's own rule (701.38a for Vote), for keywords that never got reminder text on a card */
+export function ruleGist(k, max = 300) {
+  const kw = R.keywords[k]; if (!kw) return '';
+  const n = section(kw.sec)[1] || kw.sec, s = R.rules[n].split('\n')[0];
+  return s.length <= max ? s : s.slice(0, max).replace(/\s+\S*$/, '').replace(/[,;:]$/, '') + ' …';
+}
+
 /* the rule plus its sub-rules: 704 -> 704, 704.1 …; 704.5 -> 704.5, 704.5a … */
 export function subtree(num) {
   if (/^\d{3}$/.test(num)) return R.order.filter(function (n) { return n === num || n.indexOf(num + '.') === 0; });
@@ -51,7 +58,7 @@ export function isAbilityWord(kw) {
 
 /* keywords named in oracle text but not in Scryfall's keyword list ("Creatures you control have flying") */
 const NO_MENTION = { Activate: 1, Cast: 1, Play: 1, Counter: 1, Create: 1, Reveal: 1, Attach: 1, 'Tap and Untap': 1, Double: 1, Triple: 1,
-  Exchange: 1, Vote: 1, Search: 1, Shuffle: 1, Discard: 1, Transform: 1, Convert: 1, Heal: 1, Recruit: 1, Support: 1, Learn: 1,
+  Exchange: 1, Search: 1, Shuffle: 1, Discard: 1, Transform: 1, Convert: 1, Heal: 1, Recruit: 1, Support: 1, Learn: 1,
   Abandon: 1, Clash: 1, Harness: 1, Forage: 1, Blight: 1, Endure: 1, Assemble: 1, Behold: 1 };
 let MENTION_RE = null;
 export function mentions(oracle, have) {

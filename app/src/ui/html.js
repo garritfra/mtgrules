@@ -10,6 +10,7 @@ import { thumbHTML } from '../thumbs.js';
 import { cName, CG, kwSearch, fuzzyCards } from '../model.js';
 import * as C from '../lib/concepts.js';
 import { linkify } from '../lib/linker.js';
+import { ruleGist } from '../lib/rules.js';
 import { searchCards } from '../lib/search.js';
 import { CRUMB } from '../pages/index.js';
 
@@ -62,10 +63,10 @@ export function kwRow(k, via) {
   const kw = R.keywords[k], local = kwName(k, via && via !== 'en' ? via : settings.lang);
   return `<a class="item" href="${kwHref(k)}"><span class="main"><span class="t">${esc(k)}${local && local.toLowerCase() !== k.toLowerCase() ? ` <span class="alt">· ${esc(local)}</span>` : ''}</span><span class="s">${kw ? kw.sec + ' · ' + kindLabel(kw) : t('kind.aw')}</span></span><span class="r">›</span></a>`;
 }
-/** keyword with its reminder text (card page); m = only mentioned in the text */
+/** keyword with its reminder text, else the start of its rule (card page); m = only mentioned in the text */
 export function kwLine(k, m) {
   const rem = REM[k] || {}, l = settings.lang, x = (rem[l] && rem[l].text) ? rem[l] : rem.en, kw = R.keywords[k];
-  return `<a class="item" href="${kwHref(k)}"><span class="main"><span class="t">${esc(kwLabel(k))}${kwLabel(k) !== k ? ` <span class="alt">· ${esc(k)}</span>` : ''}${m ? `<span class="badge">${t('c.mentioned')}</span>` : ''}</span><span class="s">${x && x.text ? esc(x.text.replace(/^[^(（]*[(（]/, '').replace(/[)）]\s*$/, '')) : kw ? t('ruleN', { n: kw.sec }) : t('kind.aw')}</span></span><span class="r">›</span></a>`;
+  return `<a class="item" href="${kwHref(k)}"><span class="main"><span class="t">${esc(kwLabel(k))}${kwLabel(k) !== k ? ` <span class="alt">· ${esc(k)}</span>` : ''}${m ? `<span class="badge">${t('c.mentioned')}</span>` : ''}</span><span class="s full">${x && x.text ? esc(x.text.replace(/^[^(（]*[(（]/, '').replace(/[)）]\s*$/, '')) : kw ? `<span lang="en">${esc(ruleGist(k))}</span>` : t('kind.aw')}</span></span><span class="r">›</span></a>`;
 }
 export function topicRow(id) {
   const c = C.get(id);

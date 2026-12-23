@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { R } from './helpers.js';
-import { section, subtree, parentOf, crName, isAbilityWord, mentions, interact } from '../../app/src/lib/rules.js';
+import { section, subtree, parentOf, crName, isAbilityWord, mentions, ruleGist, interact } from '../../app/src/lib/rules.js';
 
 test('sections and sub-rules', () => {
   assert.deepEqual(section('702.19').slice(0, 3), ['702.19', '702.19a', '702.19b']);
@@ -21,6 +21,13 @@ test('Scryfall keyword names map to CR keywords', () => {
 test('keywords mentioned in text, but not the ones the card has', () => {
   assert.deepEqual(mentions('Creatures you control have flying and first strike.', []).sort(), ['First Strike', 'Flying']);
   assert.deepEqual(mentions('Flying', ['Flying']), []);
+  assert.deepEqual(mentions('Starting with you, each player votes for time or knowledge.', ['Will of the council']), ['Vote']);
+});
+
+test('keywords without reminder text are explained by the start of their rule', () => {
+  assert.match(ruleGist('Planeswalk'), /^A player may planeswalk only during a Planechase game\./);
+  assert.match(ruleGist('Vote'), /^Some spells and abilities instruct players to vote/);
+  for (const k of Object.keys(R.keywords)) { const g = ruleGist(k); assert.ok(g.length > 20 && g.length <= 302, `${k}: ${g}`); }
 });
 
 // the decisive rule for classic keyword pairs must be among the first three (PRD v1 validation cases)
