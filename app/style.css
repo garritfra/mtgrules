@@ -199,6 +199,7 @@ a.chip:hover,button.chip:hover{border-color:var(--border-strong);background:var(
 .item .main{flex:1;min-width:0}
 .item .t{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .s{display:block;font-size:var(--fs-2);color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:var(--s-0)}
+.item .s.full{white-space:normal}   /* explanations (keywords on a card) are read, not skimmed: never cut off */
 .item .r{color:var(--text-3);font-size:var(--fs-3);white-space:nowrap}
 .item .badge,.badge{display:inline-flex;align-items:center;height:18px;vertical-align:middle;font:600 var(--fs-1)/1 var(--font-ui);color:var(--text-2);border:var(--hairline) solid var(--border-strong);border-radius:var(--r-xs);padding:0 var(--s-1);margin-left:var(--s-2);vertical-align:1px}
 .item.ext{margin-top:var(--s-2);background:var(--surface);border:var(--hairline) solid var(--border);border-radius:var(--r-md)}

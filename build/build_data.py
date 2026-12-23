@@ -76,7 +76,7 @@ def kw_name(pre):
 
 
 NO_MENTION = {'Activate', 'Cast', 'Play', 'Counter', 'Create', 'Reveal', 'Attach', 'Tap and Untap', 'Double', 'Triple', 'Exchange',
-              'Vote', 'Search', 'Shuffle', 'Discard', 'Transform', 'Convert', 'Heal', 'Recruit', 'Support', 'Learn', 'Abandon',
+              'Search', 'Shuffle', 'Discard', 'Transform', 'Convert', 'Heal', 'Recruit', 'Support', 'Learn', 'Abandon',
               'Clash', 'Harness', 'Forage', 'Blight', 'Endure', 'Assemble', 'Behold'}
 MENTION_RX = [(k, re.compile(r'\b' + re.escape(k.lower()) + (r'(s|d|ed|es)?' if v['kind'] == 'action' else '') + r'\b'))
               for k, v in R['keywords'].items() if k not in NO_MENTION]

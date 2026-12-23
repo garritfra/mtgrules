@@ -15,6 +15,17 @@ test.describe('card page', () => {
     await expect(page).toHaveTitle(/Questing Beast/);
   });
 
+  test('explains keywords without reminder text and links the Planechase rules', async ({ page }) => {
+    await page.goto('/card/path-of-the-ghosthunter');
+    const v = view(page);
+    await expect(v.locator('.ctext')).toContainText('chaos ensues');
+    await expect(v.locator('.list a.item[href="/kw/vote"] .s')).toContainText('instruct players to vote');
+    await expect(v.locator('.list a.item[href="/kw/planeswalk"] .s')).toContainText('only during a Planechase game');
+    expect(await v.locator('.list a.item[href^="/kw/"] .s').evaluateAll(es => es.filter(e => e.scrollWidth > e.clientWidth).length)).toBe(0);   // not cut off
+    await expect(v.locator('.list a.item[href="/topic/planechase"]')).toContainText('311.7');
+    await expect(v.locator('.spin')).toHaveCount(0);
+  });
+
   test('links to the card on EDHREC (front face for two-faced cards)', async ({ page }) => {
     test.slow();                                                       // four card pages
     const open = async path => { await page.goto(path); await expect(view(page).locator('.spin')).toHaveCount(0); };   // text + rulings loaded

@@ -784,6 +784,21 @@
     "704.6c"
    ],
    "o": "\\bcommanders?\\b|color identity|command zone"
+  },
+  {
+   "id": "planechase",
+   "g": "variant",
+   "name": {
+    "en": "Planechase",
+    "de": "Planechase"
+   },
+   "rules": [
+    "311.7",
+    "701.31a",
+    "701.31b",
+    "901"
+   ],
+   "o": "\\bchaos ensues\\b|\\bplaneswalks?\\b|\\bplanar di(e|ce)\\b"
   }
  ],
  "pairs": [

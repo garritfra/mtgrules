@@ -25,6 +25,9 @@ const EXPECT = {
   'Thassa, Deep-Dwelling': [['creature', 'legendary', 'triggered', 'exile'], []],
   'Merfolk Secretkeeper // Venture Deeper': [['creature', 'sorcery', 'adventure'], ['omen']],
   'Bonecrusher Giant // Stomp': [['adventure'], []],
+  'Path of the Ghosthunter': [['planechase', 'token', 'x'], []],
+  'TARDIS': [['planechase'], []],
+  'Oath of Nissa': [[], ['planechase']],            // "planeswalker" is not "planeswalk"
 };
 for (const [name, [inc, exc]] of Object.entries(EXPECT)) {
   test(`concepts of ${name}`, () => {
